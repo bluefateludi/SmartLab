@@ -1,0 +1,44 @@
+import type { RouteRecordRaw } from 'vue-router'
+
+const commonRoutes: RouteRecordRaw[] = [
+  {
+    path: '/login',
+    component: () => import('@/layouts/BlankLayout.vue'),
+    meta: { guest: true },
+    children: [
+      {
+        path: '',
+        name: 'Login',
+        component: () => import('@/views/auth/LoginView.vue'),
+        meta: { title: '登录', guest: true },
+      },
+    ],
+  },
+  {
+    path: '/register',
+    component: () => import('@/layouts/BlankLayout.vue'),
+    meta: { guest: true },
+    children: [
+      {
+        path: '',
+        name: 'Register',
+        component: () => import('@/views/auth/RegisterView.vue'),
+        meta: { title: '注册', guest: true },
+      },
+    ],
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    component: () => import('@/layouts/BlankLayout.vue'),
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/auth/LoginView.vue'),
+        meta: { title: '页面未找到' },
+      },
+    ],
+  },
+]
+
+export default commonRoutes

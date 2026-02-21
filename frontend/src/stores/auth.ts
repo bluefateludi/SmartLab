@@ -1,0 +1,95 @@
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import type { UserInfo } from '@/api/types/user'
+import { getCurrentUser, logout as logoutApi, refreshToken as refreshTokenApi } from '@/api/modules/auth'
+import router from '@/router'
+
+interface LogoutOptions {
+  redirect?: boolean
+}
+
+export const useAuthStore = defineStore('auth', () => {
+  const accessToken = ref<string | null>(sessionStorage.getItem('access_token'))
+  const refreshTokenValue = ref<string | null>(sessionStorage.getItem('refresh_token'))
+  const user = ref<UserInfo | null>(null)
+  const permissions = ref<string[]>([])
+
+  const isLoggedIn = computed(() => !!accessToken.value)
+  const userRole = computed(() => user.value?.role ?? null)
+
+  function clearAuth() {
+    accessToken.value = null
+    refreshTokenValue.value = null
+    user.value = null
+    permissions.value = []
+    sessionStorage.removeItem('access_token')
+    sessionStorage.removeItem('refresh_token')
+  }
+
+  function setTokens(access: string, refresh: string) {
+    accessToken.value = access
+    refreshTokenValue.value = refresh
+    sessionStorage.setItem('access_token', access)
+    sessionStorage.setItem('refresh_token', refresh)
+  }
+
+  function setUser(userInfo: UserInfo) {
+    user.value = userInfo
+    permissions.value = userInfo.permissions ?? []
+  }
+
+  function setPermissions(perms: string[]) {
+    permissions.value = perms
+  }
+
+  async function fetchUserInfo() {
+    const { data } = await getCurrentUser()
+    setUser(data.data)
+    return data.data
+  }
+
+  async function refreshAccessToken(): Promise<string> {
+    if (!refreshTokenValue.value) {
+      throw new Error('No refresh token')
+    }
+    const { data } = await refreshTokenApi(refreshTokenValue.value)
+    accessToken.value = data.data.accessToken
+    sessionStorage.setItem('access_token', data.data.accessToken)
+    return data.data.accessToken
+  }
+
+  function logout(options: LogoutOptions = {}) {
+    logoutApi().catch(() => {})
+    clearAuth()
+    if (options.redirect !== false) {
+      router.push('/login')
+    }
+  }
+
+  function hasPermission(permission: string): boolean {
+    if (userRole.value === 'admin') return true
+    return permissions.value.includes(permission)
+  }
+
+  function hasRole(role: string | string[]): boolean {
+    if (!userRole.value) return false
+    const roles = Array.isArray(role) ? role : [role]
+    return roles.includes(userRole.value)
+  }
+
+  return {
+    accessToken,
+    user,
+    permissions,
+    isLoggedIn,
+    userRole,
+    setTokens,
+    setUser,
+    setPermissions,
+    fetchUserInfo,
+    refreshAccessToken,
+    logout,
+    hasPermission,
+    hasRole,
+  }
+})

@@ -1,0 +1,30 @@
+{
+  "name": "campus-lab-equipment-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0",
+    "pinia": "^2.3.0",
+    "naive-ui": "^2.41.0",
+    "@vicons/ionicons5": "^0.12.0",
+    "@tanstack/vue-query": "^5.65.0",
+    "axios": "^1.7.0",
+    "@vueuse/core": "^12.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.0",
+    "typescript": "~5.7.0",
+    "@types/node": "^22.0.0",
+    "vite": "^6.1.0",
+    "vue-tsc": "^2.2.0",
+    "tailwindcss": "^4.0.0",
+    "@tailwindcss/vite": "^4.0.0"
+  }
+}
