@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    username: root
+    password: root123
+
+jwt:
+  secret: lab-reservation-dev-secret-key-must-be-at-least-256-bits-long-for-hs256
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

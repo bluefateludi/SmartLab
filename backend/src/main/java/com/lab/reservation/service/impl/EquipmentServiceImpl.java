@@ -1,0 +1,156 @@
+package com.lab.reservation.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.lab.reservation.common.BusinessException;
+import com.lab.reservation.common.ErrorCode;
+import com.lab.reservation.common.PageResult;
+import com.lab.reservation.dto.EquipmentDTO;
+import com.lab.reservation.entity.Equipment;
+import com.lab.reservation.entity.Lab;
+import com.lab.reservation.mapper.EquipmentMapper;
+import com.lab.reservation.mapper.LabMapper;
+import com.lab.reservation.service.EquipmentService;
+import com.lab.reservation.util.ConvertUtil;
+import com.lab.reservation.vo.EquipmentVO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class EquipmentServiceImpl implements EquipmentService {
+
+    private final EquipmentMapper equipmentMapper;
+    private final LabMapper labMapper;
+
+    @Override
+    public PageResult<EquipmentVO> getEquipmentList(String keyword, String category,
+                                                     Long labId, String status,
+                                                     int page, int size) {
+        Page<Equipment> pageParam = new Page<>(page, size);
+        LambdaQueryWrapper<Equipment> wrapper = new LambdaQueryWrapper<>();
+
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.like(Equipment::getName, keyword);
+        }
+        if (category != null && !category.isEmpty()) {
+            wrapper.eq(Equipment::getCategory, category);
+        }
+        if (labId != null) {
+            wrapper.eq(Equipment::getLabId, labId);
+        }
+        if (status != null && !status.isEmpty()) {
+            wrapper.eq(Equipment::getStatus, status);
+        }
+        wrapper.orderByDesc(Equipment::getCreatedAt);
+
+        Page<Equipment> result = equipmentMapper.selectPage(pageParam, wrapper);
+        List<EquipmentVO> records = result.getRecords().stream()
+                .map(this::toVO)
+                .collect(Collectors.toList());
+
+        return new PageResult<>(records, result.getTotal(), result.getCurrent(),
+                result.getSize(), result.getPages());
+    }
+
+    @Override
+    public EquipmentVO getEquipmentDetail(Long id) {
+        Equipment equipment = equipmentMapper.selectById(id);
+        if (equipment == null) {
+            throw new BusinessException(ErrorCode.EQUIPMENT_NOT_FOUND);
+        }
+        return toVO(equipment);
+    }
+
+    @Override
+    public EquipmentVO createEquipment(EquipmentDTO.CreateRequest request) {
+        Equipment equipment = new Equipment();
+        equipment.setName(request.getName());
+        equipment.setModel(request.getModel());
+        equipment.setSerialNumber(request.getSerialNumber());
+        equipment.setCategory(request.getCategory());
+        equipment.setLabId(request.getLabId());
+        equipment.setDescription(request.getDescription());
+        equipment.setManufacturer(request.getManufacturer());
+        if (request.getPurchaseDate() != null && !request.getPurchaseDate().isEmpty()) {
+            equipment.setPurchaseDate(LocalDate.parse(request.getPurchaseDate()));
+        }
+        equipment.setValue(request.getValue());
+        equipment.setStatus("available");
+
+        equipmentMapper.insert(equipment);
+        return toVO(equipment);
+    }
+
+    @Override
+    public EquipmentVO updateEquipment(Long id, EquipmentDTO.CreateRequest request) {
+        Equipment equipment = equipmentMapper.selectById(id);
+        if (equipment == null) {
+            throw new BusinessException(ErrorCode.EQUIPMENT_NOT_FOUND);
+        }
+
+        equipment.setName(request.getName());
+        equipment.setModel(request.getModel());
+        equipment.setSerialNumber(request.getSerialNumber());
+        equipment.setCategory(request.getCategory());
+        equipment.setLabId(request.getLabId());
+        equipment.setDescription(request.getDescription());
+        equipment.setManufacturer(request.getManufacturer());
+        if (request.getPurchaseDate() != null && !request.getPurchaseDate().isEmpty()) {
+            equipment.setPurchaseDate(LocalDate.parse(request.getPurchaseDate()));
+        }
+        equipment.setValue(request.getValue());
+
+        equipmentMapper.updateById(equipment);
+        return toVO(equipment);
+    }
+
+    @Override
+    public void deleteEquipment(Long id) {
+        equipmentMapper.deleteById(id);
+    }
+
+    @Override
+    public String uploadImage(Long id, String filePath) {
+        Equipment equipment = equipmentMapper.selectById(id);
+        if (equipment == null) {
+            throw new BusinessException(ErrorCode.EQUIPMENT_NOT_FOUND);
+        }
+        equipment.setImage(filePath);
+        equipmentMapper.updateById(equipment);
+        return filePath;
+    }
+
+    private EquipmentVO toVO(Equipment equipment) {
+        EquipmentVO vo = new EquipmentVO();
+        vo.setId(equipment.getId());
+        vo.setName(equipment.getName());
+        vo.setModel(equipment.getModel());
+        vo.setSerialNumber(equipment.getSerialNumber());
+        vo.setCategory(equipment.getCategory());
+        vo.setLabId(equipment.getLabId());
+        vo.setStatus(equipment.getStatus());
+        vo.setDescription(equipment.getDescription());
+        vo.setImage(equipment.getImage());
+        vo.setManufacturer(equipment.getManufacturer());
+        vo.setPurchaseDate(equipment.getPurchaseDate() != null
+                ? equipment.getPurchaseDate().toString() : null);
+        vo.setValue(equipment.getValue());
+        vo.setManualUrl(equipment.getManualUrl());
+        vo.setCreatedAt(ConvertUtil.formatDateTime(equipment.getCreatedAt()));
+
+        // Enrich lab name
+        if (equipment.getLabId() != null) {
+            Lab lab = labMapper.selectById(equipment.getLabId());
+            if (lab != null) {
+                vo.setLabName(lab.getName());
+            }
+        }
+
+        return vo;
+    }
+}
