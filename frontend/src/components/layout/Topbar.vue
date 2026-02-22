@@ -63,7 +63,7 @@ function handleUserAction(key: string) {
 <template>
   <NLayoutHeader
     bordered
-    class="h-16 flex items-center justify-between px-6 bg-white/80 backdrop-blur sticky top-0 z-10 shadow-sm border-b border-gray-100"
+    class="h-16 flex items-center justify-between px-6 bg-white/80 backdrop-blur sticky top-0 z-10 shadow-sm border-b border-green-100"
   >
     <div class="flex items-center gap-4">
       <NButton text @click="emit('toggle-sidebar')">
@@ -96,7 +96,7 @@ function handleUserAction(key: string) {
       <NotificationBell />
 
       <NDropdown :options="userOptions" placement="bottom-end" trigger="click" @select="handleUserAction">
-        <div class="flex items-center gap-2 cursor-pointer hover:bg-gray-50 px-3 py-1.5 rounded-full transition-colors">
+        <div class="flex items-center gap-2 cursor-pointer hover:bg-green-50 px-3 py-1.5 rounded-full transition-colors">
           <NAvatar round size="small" />
           <span class="text-sm font-semibold text-gray-700 hidden sm:block">
             {{ authStore.user?.realName ?? '用户' }}

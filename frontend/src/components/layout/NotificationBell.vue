@@ -30,8 +30,8 @@ function markAllRead() {
         </NButton>
       </NBadge>
     </template>
-    <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-      <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-[#F8FAFC]">
+    <div class="bg-white rounded-2xl shadow-lg shadow-green-100/40 border border-green-100 overflow-hidden">
+      <div class="p-4 border-b border-green-100 flex justify-between items-center bg-[#FAFDF7]">
         <span class="font-semibold text-gray-800">消息通知</span>
         <NButton text type="primary" size="small" @click="markAllRead">
           全部已读
@@ -50,8 +50,8 @@ function markAllRead() {
       <div v-else class="py-8 text-center text-sm text-gray-400">
         暂无新消息
       </div>
-      <div class="p-3 text-center border-t border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors">
-        <span class="text-sm font-medium text-[#4F46E5]">查看全部通知</span>
+      <div class="p-3 text-center border-t border-green-100 cursor-pointer hover:bg-green-50 transition-colors">
+        <span class="text-sm font-medium text-green-700">查看全部通知</span>
       </div>
     </div>
   </NPopover>

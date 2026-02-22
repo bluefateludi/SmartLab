@@ -16,15 +16,47 @@ const appStore = useAppStore()
 
 const themeOverrides: GlobalThemeOverrides = {
   common: {
-    primaryColor: '#4F46E5',
-    primaryColorHover: '#4338CA',
-    primaryColorPressed: '#3730A3',
-    primaryColorSuppl: '#6366F1',
-    borderRadius: '8px',
+    primaryColor: '#22C55E',
+    primaryColorHover: '#16A34A',
+    primaryColorPressed: '#15803D',
+    primaryColorSuppl: '#4ADE80',
+    borderRadius: '16px',
     fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
   },
   Button: {
     textColorPrimary: '#FFFFFF',
+    borderRadiusMedium: '16px',
+    borderRadiusLarge: '16px',
+    borderRadiusSmall: '12px',
+  },
+  Card: {
+    borderRadius: '24px',
+    borderColor: '#BBF7D0',
+  },
+  Input: {
+    borderRadius: '16px',
+    borderColor: '#BBF7D0',
+    borderHover: '#4ADE80',
+    borderFocus: '#22C55E',
+  },
+  Tag: {
+    borderRadius: '16px',
+  },
+  DataTable: {
+    borderRadius: '16px',
+  },
+  Dialog: {
+    borderRadius: '24px',
+  },
+  Drawer: {
+    borderRadius: '24px',
+  },
+  Select: {
+    peers: {
+      InternalSelection: {
+        borderRadius: '16px',
+      },
+    },
   },
 }
 

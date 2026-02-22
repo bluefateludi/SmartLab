@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { NCard, NStatistic, NIcon, NTimeline, NTimelineItem, NButton, NTag, NSpin } from 'naive-ui'
+import { computed, ref } from 'vue'
+import { NCard, NStatistic, NIcon, NTimeline, NTimelineItem, NButton, NTag, NSpin, NResult } from 'naive-ui'
 import {
   CheckmarkDoneOutline,
   HardwareChipOutline,
@@ -9,6 +9,7 @@ import {
   AddOutline,
 } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
 import { getPendingReviews } from '@/api/modules/review'
 import { getEquipmentList } from '@/api/modules/equipment'
 import { getReservationList } from '@/api/modules/reservation'
@@ -16,47 +17,48 @@ import type { Reservation } from '@/api/types/reservation'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 
 const router = useRouter()
-const loading = ref(true)
 
-const stats = ref({
-  pendingReviews: 0,
-  totalEquipment: 0,
-  todayReservations: 0,
-  activeUsers: 0,
+const today = new Date().toISOString().slice(0, 10)
+
+const { data: reviewData, isLoading: reviewLoading, isError: reviewError } = useQuery({
+  queryKey: ['dashboard', 'admin', 'pending-reviews'],
+  queryFn: () => getPendingReviews({ page: 1, size: 1 }).then(r => r.data.data),
 })
 
-const todayReservations = ref<Reservation[]>([])
+const { data: equipData, isLoading: equipLoading, isError: equipError } = useQuery({
+  queryKey: ['dashboard', 'admin', 'equipment-count'],
+  queryFn: () => getEquipmentList({ page: 1, size: 1 }).then(r => r.data.data),
+})
+
+const { data: reserveData, isLoading: reserveLoading, isError: reserveError } = useQuery({
+  queryKey: ['dashboard', 'admin', 'today-reservations'],
+  queryFn: () => getReservationList({
+    dateFrom: today,
+    dateTo: today,
+    page: 1,
+    size: 10,
+  }).then(r => r.data.data),
+})
+
+const loading = computed(() => reviewLoading.value || equipLoading.value || reserveLoading.value)
+const hasError = computed(() => reviewError.value || equipError.value || reserveError.value)
+
+const stats = computed(() => ({
+  pendingReviews: reviewData.value?.total ?? 0,
+  totalEquipment: equipData.value?.total ?? 0,
+  todayReservations: reserveData.value?.total ?? 0,
+  activeUsers: 0,
+}))
+
+const todayReservations = computed(() => reserveData.value?.records ?? [])
 
 const equipmentStatusDist = ref<{ available: number; inUse: number; maintenance: number }>({
   available: 0, inUse: 0, maintenance: 0,
 })
 
-onMounted(async () => {
-  try {
-    const [reviewRes, equipRes, reserveRes] = await Promise.all([
-      getPendingReviews({ page: 1, size: 1 }),
-      getEquipmentList({ page: 1, size: 1 }),
-      getReservationList({
-        dateFrom: new Date().toISOString().slice(0, 10),
-        dateTo: new Date().toISOString().slice(0, 10),
-        page: 1,
-        size: 10,
-      }),
-    ])
-    stats.value.pendingReviews = reviewRes.data.data.total
-    stats.value.totalEquipment = equipRes.data.data.total
-    stats.value.todayReservations = reserveRes.data.data.total
-    todayReservations.value = reserveRes.data.data.records
-  } catch {
-    // API not available yet
-  } finally {
-    loading.value = false
-  }
-})
-
 const statCards = [
   { key: 'pendingReviews', label: '待审核预约', icon: CheckmarkDoneOutline, color: 'border-amber-400', textColor: 'text-amber-600' },
-  { key: 'totalEquipment', label: '设备总数', icon: HardwareChipOutline, color: 'border-indigo-400', textColor: 'text-indigo-600' },
+  { key: 'totalEquipment', label: '设备总数', icon: HardwareChipOutline, color: 'border-green-400', textColor: 'text-green-600' },
   { key: 'todayReservations', label: '今日预约', icon: CalendarOutline, color: 'border-emerald-400', textColor: 'text-emerald-600' },
   { key: 'activeUsers', label: '活跃用户', icon: PeopleOutline, color: 'border-rose-400', textColor: 'text-rose-600' },
 ] as const
@@ -79,10 +81,11 @@ const statCards = [
     </div>
 
     <NSpin :show="loading">
+      <NResult v-if="hasError" status="error" title="加载失败" description="无法获取仪表盘数据，请稍后重试" />
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <NCard v-for="card in statCards" :key="card.key" class="border-l-4" :class="card.color">
+        <NCard v-for="card in statCards" :key="card.key" class="border-l-4 bg-white/80 border border-green-200 rounded-2xl shadow-md shadow-green-100/40" :class="card.color">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-lg bg-gray-50 flex items-center justify-center" :class="card.textColor">
+            <div class="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center" :class="card.textColor">
               <NIcon size="24"><component :is="card.icon" /></NIcon>
             </div>
             <NStatistic :value="stats[card.key]" :label="card.label" />

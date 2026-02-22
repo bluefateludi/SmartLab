@@ -52,7 +52,7 @@ const menuOptions = [
 </script>
 
 <template>
-  <NLayout has-sider class="h-screen bg-[#F8FAFC]">
+  <NLayout has-sider class="h-screen bg-[#FAFDF7]">
     <!-- Desktop Sidebar -->
     <Sidebar
       v-if="!isMobile"
@@ -73,7 +73,7 @@ const menuOptions = [
 
     <NLayout class="bg-transparent">
       <Topbar :collapsed="collapsed" @toggle-sidebar="handleToggleSidebar" />
-      <NLayoutContent class="p-4 sm:p-6 bg-[#F8FAFC]">
+      <NLayoutContent class="p-4 sm:p-6 bg-[#FAFDF7]">
         <RouterView v-slot="{ Component: viewComponent }">
           <transition name="fade-transform" mode="out-in">
             <component :is="viewComponent" />

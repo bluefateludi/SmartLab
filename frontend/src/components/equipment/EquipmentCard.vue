@@ -22,10 +22,10 @@ const categoryLabel = computed(() => dictStore.getDictLabel('equipmentCategory',
 <template>
   <NCard
     hoverable
-    class="group cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-100/50"
+    class="group cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-green-200/40"
     @click="emit('detail', equipment.id)"
   >
-    <div class="aspect-video bg-gradient-to-br from-gray-100 to-gray-50 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
+    <div class="aspect-video bg-gradient-to-br from-green-50 to-green-100/30 rounded-2xl mb-4 flex items-center justify-center overflow-hidden">
       <img
         v-if="equipment.image"
         :src="equipment.image"

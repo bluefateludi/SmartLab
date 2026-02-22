@@ -5,14 +5,12 @@ import {
   NLayout,
   NLayoutHeader,
   NLayoutContent,
-  NInput,
   NIcon,
   NAvatar,
   NDropdown,
   NButton,
 } from 'naive-ui'
 import {
-  SearchOutline,
   CalendarOutline,
   PersonCircleOutline,
   LogOutOutline,
@@ -23,6 +21,7 @@ import {
   FlaskOutline,
 } from '@vicons/ionicons5'
 import NotificationBell from '@/components/layout/NotificationBell.vue'
+import SearchBar from '@/components/common/SearchBar.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
@@ -68,14 +67,14 @@ function navigateTo(path: string) {
 </script>
 
 <template>
-  <NLayout class="min-h-screen bg-[#F8FAFC]">
+  <NLayout class="min-h-screen bg-[#FAFDF7]">
     <NLayoutHeader
       bordered
-      class="h-16 flex items-center justify-between px-6 sm:px-12 bg-white/70 backdrop-blur-md sticky top-0 z-50 border-b border-gray-100"
+      class="h-16 flex items-center justify-between px-6 sm:px-12 bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-green-100"
     >
       <div class="flex items-center gap-10">
         <div class="flex items-center gap-2 cursor-pointer" @click="navigateTo('/dashboard')">
-          <div class="h-8 w-8 rounded-lg bg-gradient-to-tr from-[#4F46E5] to-[#818CF8] shadow-md shadow-indigo-200" />
+          <div class="h-8 w-8 rounded-2xl bg-gradient-to-tr from-green-500 to-emerald-400 shadow-md shadow-green-200/40" />
           <span class="font-extrabold text-xl text-gray-900 tracking-tight hidden sm:block">CampusLab</span>
         </div>
 
@@ -84,7 +83,7 @@ function navigateTo(path: string) {
             v-for="item in navItems"
             :key="item.path"
             class="cursor-pointer transition-colors hover:text-gray-900"
-            :class="$route.path === item.path ? 'text-[#4F46E5]' : ''"
+            :class="$route.path === item.path ? 'text-green-700' : ''"
             @click="navigateTo(item.path)"
           >
             {{ item.label }}
@@ -93,15 +92,9 @@ function navigateTo(path: string) {
       </div>
 
       <div class="flex items-center gap-5">
-        <div class="w-48 lg:w-64 hidden sm:block">
-          <NInput round placeholder="搜索设备 (Cmd+K)" clearable>
-            <template #prefix>
-              <NIcon class="text-gray-400"><SearchOutline /></NIcon>
-            </template>
-          </NInput>
-        </div>
+        <SearchBar />
 
-        <div class="flex items-center gap-3 border-l border-gray-200 pl-4">
+        <div class="flex items-center gap-3 border-l border-green-200 pl-4">
           <NButton text circle @click="appStore.toggleDark">
             <template #icon>
               <NIcon size="20">
@@ -117,7 +110,7 @@ function navigateTo(path: string) {
             <NAvatar
               round
               size="medium"
-              class="cursor-pointer hover:ring-2 ring-[#4F46E5]/50 ring-offset-2 transition-all"
+              class="cursor-pointer hover:ring-2 ring-green-600/50 ring-offset-2 transition-all"
             />
           </NDropdown>
         </div>
@@ -133,13 +126,13 @@ function navigateTo(path: string) {
     </NLayoutContent>
 
     <!-- Mobile Bottom Navigation -->
-    <nav class="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white/90 backdrop-blur-md border-t border-gray-200 safe-area-pb">
+    <nav class="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white/90 backdrop-blur-md border-t border-green-200 safe-area-pb">
       <div class="flex items-center justify-around h-16">
         <button
           v-for="item in navItems"
           :key="item.path"
           class="flex flex-col items-center justify-center gap-1 flex-1 h-full transition-colors"
-          :class="$route.path === item.path ? 'text-[#4F46E5]' : 'text-gray-400'"
+          :class="$route.path === item.path ? 'text-green-700' : 'text-gray-400'"
           @click="navigateTo(item.path)"
         >
           <NIcon :size="22"><component :is="item.icon" /></NIcon>

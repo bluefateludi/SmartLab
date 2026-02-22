@@ -94,11 +94,11 @@ async function handleSubmit() {
 
 <template>
   <div class="w-full max-w-lg">
-    <div class="bg-white rounded-2xl shadow-xl shadow-indigo-100/50 overflow-hidden">
-      <div class="h-2 bg-gradient-to-r from-[#4F46E5] to-[#818CF8]" />
+    <div class="bg-white/80 border border-green-200 rounded-3xl shadow-md shadow-green-100/40 overflow-hidden">
+      <div class="h-2 bg-gradient-to-r from-green-400 to-emerald-600" />
       <div class="p-8 pt-6">
         <div class="text-center mb-6">
-          <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-tr from-[#4F46E5] to-[#818CF8] shadow-lg shadow-indigo-200 mb-3">
+          <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-green-400 to-emerald-600 shadow-lg shadow-green-200/40 mb-3">
             <span class="text-white text-xl font-bold">C</span>
           </div>
           <h1 class="text-2xl font-bold text-gray-900 tracking-tight">创建账号</h1>
@@ -148,7 +148,7 @@ async function handleSubmit() {
 
         <p class="text-center text-sm text-gray-500 mt-6">
           已有账号？
-          <RouterLink to="/login" class="text-[#4F46E5] font-medium hover:underline">立即登录</RouterLink>
+          <RouterLink to="/login" class="text-green-700 font-medium hover:underline">立即登录</RouterLink>
         </p>
       </div>
     </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, h } from 'vue'
+import { ref, reactive, computed, h } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
 import {
   NCard,
   NDataTable,
@@ -9,6 +10,7 @@ import {
   NSelect,
   NIcon,
   NPagination,
+  NResult,
   type DataTableColumns,
 } from 'naive-ui'
 import { SearchOutline } from '@vicons/ionicons5'
@@ -16,12 +18,10 @@ import { useRouter } from 'vue-router'
 import { getUserList } from '@/api/modules/user'
 import type { UserInfo } from '@/api/types/user'
 import { useDictStore } from '@/stores/dict'
+import { refDebounced } from '@vueuse/core'
 
 const router = useRouter()
 const dictStore = useDictStore()
-const loading = ref(true)
-const users = ref<UserInfo[]>([])
-const total = ref(0)
 
 const query = reactive({
   keyword: '',
@@ -29,6 +29,25 @@ const query = reactive({
   page: 1,
   size: 20,
 })
+
+const keywordRef = computed(() => query.keyword)
+const debouncedKeyword = refDebounced(keywordRef, 300)
+
+const queryParams = computed(() => ({
+  keyword: debouncedKeyword.value || undefined,
+  role: query.role ?? undefined,
+  page: query.page,
+  size: query.size,
+}))
+
+const { data: pageData, isLoading: loading, isError } = useQuery({
+  queryKey: ['users', 'list', queryParams],
+  queryFn: () => getUserList(queryParams.value).then(r => r.data.data),
+  placeholderData: (prev: unknown) => prev,
+})
+
+const users = computed(() => pageData.value?.records ?? [])
+const total = computed(() => pageData.value?.total ?? 0)
 
 const roleOptions = dictStore.getDict('userRole').map((d) => ({
   label: d.label,
@@ -64,29 +83,8 @@ const columns: DataTableColumns<UserInfo> = [
   },
 ]
 
-async function fetchData() {
-  loading.value = true
-  try {
-    const { data } = await getUserList({
-      keyword: query.keyword || undefined,
-      role: query.role ?? undefined,
-      page: query.page,
-      size: query.size,
-    })
-    users.value = data.data.records
-    total.value = data.data.total
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(fetchData)
-
 function handleSearch() {
   query.page = 1
-  fetchData()
 }
 </script>
 
@@ -102,11 +100,12 @@ function handleSearch() {
     </div>
 
     <NCard>
-      <NDataTable :columns="columns" :data="users" :loading="loading" :bordered="false" />
+      <NResult v-if="isError" status="error" title="加载失败" description="无法获取用户列表，请稍后重试" />
+      <NDataTable v-else :columns="columns" :data="users" :loading="loading" :bordered="false" />
     </NCard>
 
     <div v-if="total > query.size" class="flex justify-center">
-      <NPagination :page="query.page" :page-count="Math.ceil(total / query.size)" @update:page="(p) => { query.page = p; fetchData() }" />
+      <NPagination :page="query.page" :page-count="Math.ceil(total / query.size)" @update:page="(p) => { query.page = p }" />
     </div>
   </div>
 </template>

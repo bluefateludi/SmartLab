@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import {
   NCard,
   NForm,
@@ -19,13 +19,14 @@ import { useRoute, useRouter } from 'vue-router'
 import { getEquipmentDetail, createEquipment, updateEquipment } from '@/api/modules/equipment'
 import { getLabList } from '@/api/modules/lab'
 import { useDictStore } from '@/stores/dict'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 
 const route = useRoute()
 const router = useRouter()
 const message = useMessage()
 const dictStore = useDictStore()
+const queryClient = useQueryClient()
 const formRef = ref<FormInst | null>(null)
-const loading = ref(false)
 const saving = ref(false)
 
 const isEdit = computed(() => !!route.params.id)
@@ -43,7 +44,38 @@ const model = reactive({
   value: null as number | null,
 })
 
-const labOptions = ref<{ label: string; value: number }[]>([])
+const { data: labData, isLoading: labLoading } = useQuery({
+  queryKey: ['labs', 'list', { page: 1, size: 100 }],
+  queryFn: () => getLabList({ page: 1, size: 100 }).then(r => r.data.data),
+})
+const labOptions = computed(() =>
+  (labData.value?.records ?? []).map((l) => ({ label: l.name, value: l.id }))
+)
+
+const equipmentId = computed(() => {
+  const n = Number(route.params.id)
+  return Number.isFinite(n) ? n : 0
+})
+const { data: equipmentData, isLoading: equipLoading } = useQuery({
+  queryKey: ['equipment', 'detail', equipmentId],
+  queryFn: () => getEquipmentDetail(equipmentId.value).then(r => r.data.data),
+  enabled: isEdit,
+})
+
+const loading = computed(() => labLoading.value || (isEdit.value && equipLoading.value))
+
+watch(equipmentData, (e) => {
+  if (!e) return
+  model.name = e.name
+  model.model = e.model
+  model.serialNumber = e.serialNumber
+  model.category = e.category
+  model.labId = e.labId
+  model.description = e.description ?? ''
+  model.manufacturer = e.manufacturer ?? ''
+  model.purchaseDate = e.purchaseDate ? new Date(e.purchaseDate).getTime() : null
+  model.value = e.value ?? null
+}, { immediate: true })
 
 const categoryOptions = dictStore.getDict('equipmentCategory').map((d) => ({
   label: d.label,
@@ -57,32 +89,6 @@ const rules: FormRules = {
   category: { required: true, message: '请选择设备类型', trigger: 'change' },
   labId: { required: true, type: 'number', message: '请选择所属实验室', trigger: 'change' },
 }
-
-onMounted(async () => {
-  loading.value = true
-  try {
-    const labRes = await getLabList({ page: 1, size: 100 })
-    labOptions.value = labRes.data.data.records.map((l) => ({ label: l.name, value: l.id }))
-
-    if (isEdit.value) {
-      const { data } = await getEquipmentDetail(Number(route.params.id))
-      const e = data.data
-      model.name = e.name
-      model.model = e.model
-      model.serialNumber = e.serialNumber
-      model.category = e.category
-      model.labId = e.labId
-      model.description = e.description ?? ''
-      model.manufacturer = e.manufacturer ?? ''
-      model.purchaseDate = e.purchaseDate ? new Date(e.purchaseDate).getTime() : null
-      model.value = e.value ?? null
-    }
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
-})
 
 async function handleSubmit() {
   try {
@@ -110,9 +116,10 @@ async function handleSubmit() {
       await createEquipment(params)
       message.success('设备创建成功')
     }
+    queryClient.invalidateQueries({ queryKey: ['equipment'] })
     router.push('/admin/equipment')
   } catch (error) {
-    message.error(error instanceof Error ? error.message : '操作失败')
+    message.error('操作失败')
   } finally {
     saving.value = false
   }

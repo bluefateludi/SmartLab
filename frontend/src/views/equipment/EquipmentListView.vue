@@ -1,23 +1,21 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch } from 'vue'
-import { NInput, NSelect, NButton, NIcon, NSpin, NEmpty, NPagination } from 'naive-ui'
-import { SearchOutline, GridOutline, ListOutline } from '@vicons/ionicons5'
+import { reactive, computed, ref } from 'vue'
+import { NInput, NSelect, NButton, NIcon, NSpin, NEmpty, NPagination, NResult } from 'naive-ui'
+import { SearchOutline } from '@vicons/ionicons5'
+import { useQuery } from '@tanstack/vue-query'
 import { useRouter, useRoute } from 'vue-router'
 import { getEquipmentList } from '@/api/modules/equipment'
-import type { Equipment, EquipmentStatus } from '@/api/types/equipment'
+import type { EquipmentStatus } from '@/api/types/equipment'
 import { useDictStore } from '@/stores/dict'
 import { usePermission } from '@/composables/usePermission'
 import EquipmentCard from '@/components/equipment/EquipmentCard.vue'
+import { refDebounced } from '@vueuse/core'
 
 const router = useRouter()
 const route = useRoute()
 const dictStore = useDictStore()
 const { hasRole } = usePermission()
 const isAdmin = hasRole('admin')
-
-const loading = ref(true)
-const equipment = ref<Equipment[]>([])
-const total = ref(0)
 
 const query = reactive({
   keyword: '',
@@ -26,6 +24,24 @@ const query = reactive({
   page: 1,
   size: 12,
 })
+
+const keywordRef = computed(() => query.keyword)
+const debouncedKeyword = refDebounced(keywordRef, 300)
+
+const queryParams = computed(() => ({
+  keyword: debouncedKeyword.value || undefined,
+  category: query.category ?? undefined,
+  status: query.status ?? undefined,
+  page: query.page,
+  size: query.size,
+}))
+const { data: pageData, isLoading: loading, isError } = useQuery({
+  queryKey: ['equipment', 'list', queryParams],
+  queryFn: () => getEquipmentList(queryParams.value).then(r => r.data.data),
+  placeholderData: (prev) => prev,
+})
+const equipment = computed(() => pageData.value?.records ?? [])
+const total = computed(() => pageData.value?.total ?? 0)
 
 const categoryOptions = dictStore.getDict('equipmentCategory').map((d) => ({
   label: d.label,
@@ -37,30 +53,8 @@ const statusOptions = dictStore.getDict('equipmentStatus').map((d) => ({
   value: d.value as string,
 }))
 
-async function fetchData() {
-  loading.value = true
-  try {
-    const { data } = await getEquipmentList({
-      keyword: query.keyword || undefined,
-      category: query.category ?? undefined,
-      status: query.status ?? undefined,
-      page: query.page,
-      size: query.size,
-    })
-    equipment.value = data.data.records
-    total.value = data.data.total
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(fetchData)
-
 function handleSearch() {
   query.page = 1
-  fetchData()
 }
 
 function handleBook(id: number) {
@@ -82,7 +76,7 @@ function handleDetail(id: number) {
       </NButton>
     </div>
 
-    <div class="flex gap-3 flex-wrap">
+    <div class="bg-white/80 border border-green-200 rounded-2xl shadow-md shadow-green-100/40 p-4 flex gap-3 flex-wrap">
       <NInput v-model:value="query.keyword" placeholder="搜索设备..." clearable class="w-52" @keydown.enter="handleSearch">
         <template #prefix><NIcon><SearchOutline /></NIcon></template>
       </NInput>
@@ -91,7 +85,8 @@ function handleDetail(id: number) {
     </div>
 
     <NSpin :show="loading">
-      <div v-if="equipment.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <NResult v-if="isError" status="error" title="加载失败" description="无法获取设备列表，请稍后重试" />
+      <div v-else-if="equipment.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         <EquipmentCard
           v-for="e in equipment"
           :key="e.id"
@@ -107,7 +102,7 @@ function handleDetail(id: number) {
       <NPagination
         :page="query.page"
         :page-count="Math.ceil(total / query.size)"
-        @update:page="(p) => { query.page = p; fetchData() }"
+        @update:page="(p) => { query.page = p }"
       />
     </div>
   </div>

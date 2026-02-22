@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { ref, onMounted, h } from 'vue'
+import { ref, computed, h } from 'vue'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import {
   NCard,
   NDataTable,
   NButton,
   NTag,
   NIcon,
+  NResult,
   NSwitch,
   NModal,
   NForm,
@@ -23,8 +25,13 @@ import { getRuleList, createRule, updateRule, deleteRule, toggleRule } from '@/a
 import type { ReservationRule, RuleCreateParams } from '@/api/types/rules'
 
 const message = useMessage()
-const loading = ref(true)
-const rules = ref<ReservationRule[]>([])
+const queryClient = useQueryClient()
+
+const { data: rulesData, isLoading: loading, isError } = useQuery({
+  queryKey: ['rules', 'list'],
+  queryFn: () => getRuleList({ page: 1, size: 100 }).then(r => r.data.data),
+})
+const rules = computed(() => rulesData.value?.records ?? [])
 
 const showModal = ref(false)
 const editingRule = ref<ReservationRule | null>(null)
@@ -83,20 +90,6 @@ const columns: DataTableColumns<ReservationRule> = [
   },
 ]
 
-async function fetchData() {
-  loading.value = true
-  try {
-    const { data } = await getRuleList({ page: 1, size: 100 })
-    rules.value = data.data.records
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(fetchData)
-
 function openCreate() {
   editingRule.value = null
   model.value = { name: '', targetRole: 'all', maxDuration: 4, maxAdvanceDays: 7, minCancelHours: 24, maxActiveReservations: 3, priority: 0, minCreditScore: 60 }
@@ -120,43 +113,58 @@ function openEdit(rule: ReservationRule) {
   showModal.value = true
 }
 
+const saveMutation = useMutation({
+  mutationFn: (params: { id?: number; data: RuleCreateParams }) =>
+    params.id ? updateRule(params.id, params.data) : createRule(params.data),
+  onSuccess: () => {
+    message.success(editingRule.value ? '规则已更新' : '规则已创建')
+    showModal.value = false
+    queryClient.invalidateQueries({ queryKey: ['rules'] })
+  },
+  onError: () => {
+    message.error('操作失败')
+  },
+  onSettled: () => {
+    saving.value = false
+  },
+})
+
 async function handleSave() {
   try { await formRef.value?.validate() } catch { return }
   saving.value = true
-  try {
-    if (editingRule.value) {
-      await updateRule(editingRule.value.id, model.value)
-      message.success('规则已更新')
-    } else {
-      await createRule(model.value)
-      message.success('规则已创建')
-    }
-    showModal.value = false
-    fetchData()
-  } catch (error) {
-    message.error(error instanceof Error ? error.message : '操作失败')
-  } finally {
-    saving.value = false
-  }
+  saveMutation.mutate({
+    id: editingRule.value?.id,
+    data: model.value,
+  })
 }
 
-async function handleToggle(id: number, enabled: boolean) {
-  try {
-    await toggleRule(id, enabled)
-    fetchData()
-  } catch (error) {
-    message.error(error instanceof Error ? error.message : '操作失败')
-  }
+const toggleMutation = useMutation({
+  mutationFn: ({ id, enabled }: { id: number; enabled: boolean }) => toggleRule(id, enabled),
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['rules'] })
+  },
+  onError: () => {
+    message.error('操作失败')
+  },
+})
+
+function handleToggle(id: number, enabled: boolean) {
+  toggleMutation.mutate({ id, enabled })
 }
 
-async function handleDelete(id: number) {
-  try {
-    await deleteRule(id)
+const deleteMutation = useMutation({
+  mutationFn: deleteRule,
+  onSuccess: () => {
     message.success('规则已删除')
-    fetchData()
-  } catch (error) {
-    message.error(error instanceof Error ? error.message : '删除失败')
-  }
+    queryClient.invalidateQueries({ queryKey: ['rules'] })
+  },
+  onError: () => {
+    message.error('删除失败')
+  },
+})
+
+function handleDelete(id: number) {
+  deleteMutation.mutate(id)
 }
 </script>
 
@@ -171,7 +179,8 @@ async function handleDelete(id: number) {
     </div>
 
     <NCard>
-      <NDataTable :columns="columns" :data="rules" :loading="loading" :bordered="false" />
+      <NResult v-if="isError" status="error" title="加载失败" description="无法获取规则列表，请稍后重试" />
+      <NDataTable v-else :columns="columns" :data="rules" :loading="loading" :bordered="false" />
     </NCard>
 
     <NModal v-model:show="showModal" preset="card" :title="editingRule ? '编辑规则' : '新增规则'" class="max-w-lg">

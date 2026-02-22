@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { NCard, NButton, NIcon, NDatePicker, NSpin, useMessage } from 'naive-ui'
+import { useQuery } from '@tanstack/vue-query'
+import { NCard, NButton, NIcon, NDatePicker, NSpin, NResult, useMessage } from 'naive-ui'
 import { ArrowBackOutline } from '@vicons/ionicons5'
 import { getEquipmentDetail } from '@/api/modules/equipment'
 import { getTimeSlots } from '@/api/modules/reservation'
@@ -14,14 +15,27 @@ const route = useRoute()
 const router = useRouter()
 const message = useMessage()
 
-const loading = ref(true)
-const equipment = ref<Equipment | null>(null)
-const timeSlots = ref<TimeSlot[]>([])
 const selectedSlots = ref<string[]>([])
 const selectedDate = ref<number>(Date.now())
 
-const equipmentId = computed(() => Number(route.params.equipmentId))
+const equipmentId = computed(() => {
+  const n = Number(route.params.equipmentId)
+  return Number.isFinite(n) ? n : 0
+})
 const dateStr = computed(() => new Date(selectedDate.value).toISOString().slice(0, 10))
+
+const { data: equipment, isLoading: equipLoading, isError: equipError } = useQuery<Equipment>({
+  queryKey: ['equipment', 'detail', equipmentId],
+  queryFn: () => getEquipmentDetail(equipmentId.value).then(r => r.data.data),
+})
+
+const { data: timeSlots, isLoading: slotsLoading, isError: slotsError } = useQuery<TimeSlot[]>({
+  queryKey: ['time-slots', equipmentId, dateStr],
+  queryFn: () => getTimeSlots(equipmentId.value, dateStr.value).then(r => r.data.data),
+})
+
+const loading = computed(() => equipLoading.value || slotsLoading.value)
+const hasError = computed(() => equipError.value || slotsError.value)
 
 function toMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number)
@@ -44,37 +58,9 @@ const selectedTimeRange = computed(() => {
 
 const hasGapSelection = computed(() => selectedSlots.value.length > 1 && !selectedTimeRange.value)
 
-async function fetchData() {
-  loading.value = true
-  try {
-    const [equipRes, slotRes] = await Promise.all([
-      getEquipmentDetail(equipmentId.value),
-      getTimeSlots(equipmentId.value, dateStr.value),
-    ])
-    equipment.value = equipRes.data.data
-    timeSlots.value = slotRes.data.data
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
-}
-
-async function fetchSlots() {
-  selectedSlots.value = []
-  try {
-    const { data } = await getTimeSlots(equipmentId.value, dateStr.value)
-    timeSlots.value = data.data
-  } catch {
-    // API not available
-  }
-}
-
-onMounted(fetchData)
-
 function handleDateChange(value: number) {
   selectedDate.value = value
-  fetchSlots()
+  selectedSlots.value = []
 }
 
 async function handleSubmit() {
@@ -106,7 +92,8 @@ async function handleSubmit() {
     </NButton>
 
     <NSpin :show="loading">
-      <template v-if="equipment">
+      <NResult v-if="hasError" status="error" title="加载失败" description="无法获取预约信息，请稍后重试" />
+      <template v-else-if="equipment">
         <NCard>
           <div class="flex items-center justify-between">
             <div>
@@ -127,16 +114,16 @@ async function handleSubmit() {
             />
 
             <TimeSlotGrid
-              :slots="timeSlots"
+              :slots="timeSlots ?? []"
               :selected-slots="selectedSlots"
               @update:selected-slots="selectedSlots = $event"
             />
             <p v-if="hasGapSelection" class="text-xs text-rose-500 mt-2">请仅选择连续时段，避免跨空档提交。</p>
 
-            <div v-if="selectedTimeRange" class="bg-indigo-50 rounded-lg p-4 flex items-center justify-between">
+            <div v-if="selectedTimeRange" class="bg-green-50 rounded-2xl p-4 flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-indigo-900">已选时段</p>
-                <p class="text-lg font-bold text-indigo-700">
+                <p class="text-sm font-medium text-green-900">已选时段</p>
+                <p class="text-lg font-bold text-green-700">
                   {{ dateStr }} {{ selectedTimeRange.start }} - {{ selectedTimeRange.end }}
                 </p>
               </div>

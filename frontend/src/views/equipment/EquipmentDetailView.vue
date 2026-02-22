@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   NCard,
@@ -9,10 +9,11 @@ import {
   NIcon,
   NSpin,
   NImage,
+  NResult,
 } from 'naive-ui'
 import { ArrowBackOutline, CalendarOutline, CreateOutline } from '@vicons/ionicons5'
 import { getEquipmentDetail } from '@/api/modules/equipment'
-import type { Equipment } from '@/api/types/equipment'
+import { useQuery } from '@tanstack/vue-query'
 import { useDictStore } from '@/stores/dict'
 import { usePermission } from '@/composables/usePermission'
 import StatusBadge from '@/components/common/StatusBadge.vue'
@@ -22,18 +23,13 @@ const route = useRoute()
 const router = useRouter()
 const dictStore = useDictStore()
 const { hasRole } = usePermission()
-const loading = ref(true)
-const equipment = ref<Equipment | null>(null)
-
-onMounted(async () => {
-  try {
-    const { data } = await getEquipmentDetail(Number(route.params.id))
-    equipment.value = data.data
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
+const equipmentId = computed(() => {
+  const n = Number(route.params.id)
+  return Number.isFinite(n) ? n : 0
+})
+const { data: equipment, isLoading: loading, isError } = useQuery({
+  queryKey: ['equipment', 'detail', equipmentId],
+  queryFn: () => getEquipmentDetail(equipmentId.value).then(r => r.data.data),
 })
 </script>
 
@@ -45,10 +41,11 @@ onMounted(async () => {
     </NButton>
 
     <NSpin :show="loading">
-      <template v-if="equipment">
+      <NResult v-if="isError" status="error" title="加载失败" description="无法获取设备详情，请稍后重试" />
+      <template v-else-if="equipment">
         <NCard>
           <div class="flex flex-col lg:flex-row gap-6">
-            <div class="w-full lg:w-80 aspect-video bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
+            <div class="w-full lg:w-80 aspect-video bg-green-50 rounded-2xl overflow-hidden flex-shrink-0">
               <NImage
                 v-if="equipment.image"
                 :src="equipment.image"
@@ -56,7 +53,7 @@ onMounted(async () => {
                 object-fit="cover"
                 class="w-full h-full"
               />
-              <div v-else class="w-full h-full flex items-center justify-center text-gray-300">
+              <div v-else class="w-full h-full flex items-center justify-center text-green-300">
                 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <rect x="2" y="6" width="20" height="12" rx="2" />
                   <circle cx="12" cy="12" r="3" />

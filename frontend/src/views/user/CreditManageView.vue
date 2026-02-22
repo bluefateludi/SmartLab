@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, h } from 'vue'
+import { ref, computed, h } from 'vue'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
 import {
   NCard,
@@ -14,6 +15,7 @@ import {
   NInputNumber,
   NTag,
   NSpin,
+  NResult,
   useMessage,
   type DataTableColumns,
   type FormInst,
@@ -27,10 +29,7 @@ import { formatDateTime } from '@/utils/date'
 const route = useRoute()
 const router = useRouter()
 const message = useMessage()
-const loading = ref(true)
-const user = ref<UserInfo | null>(null)
-const records = ref<CreditRecord[]>([])
-const total = ref(0)
+const queryClient = useQueryClient()
 
 const showModal = ref(false)
 const formRef = ref<FormInst | null>(null)
@@ -53,40 +52,45 @@ const columns: DataTableColumns<CreditRecord> = [
   { title: '时间', key: 'createdAt', width: 180, render: (row) => formatDateTime(row.createdAt) },
 ]
 
-const userId = Number(route.params.id)
+const userId = computed(() => {
+  const n = Number(route.params.id)
+  return Number.isFinite(n) ? n : 0
+})
 
-async function fetchData() {
-  loading.value = true
-  try {
-    const [userRes, creditRes] = await Promise.all([
-      getUser(userId),
-      getCreditRecords(userId, { page: 1, size: 50 }),
-    ])
-    user.value = userRes.data.data
-    records.value = creditRes.data.data.records
-    total.value = creditRes.data.data.total
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
-}
+const { data: user, isLoading: userLoading, isError: userError } = useQuery({
+  queryKey: ['users', 'detail', userId],
+  queryFn: () => getUser(userId.value).then(r => r.data.data),
+})
 
-onMounted(fetchData)
+const { data: creditData, isLoading: creditLoading, isError: creditError } = useQuery({
+  queryKey: ['users', 'credit-records', userId, { page: 1, size: 50 }],
+  queryFn: () => getCreditRecords(userId.value, { page: 1, size: 50 }).then(r => r.data.data),
+})
+
+const records = computed(() => creditData.value?.records ?? [])
+const total = computed(() => creditData.value?.total ?? 0)
+const loading = computed(() => userLoading.value || creditLoading.value)
+const hasError = computed(() => userError.value || creditError.value)
+
+const adjustMutation = useMutation({
+  mutationFn: (params: { change: number; reason: string }) => adjustCredit(userId.value, params),
+  onSuccess: () => {
+    message.success('积分已调整')
+    showModal.value = false
+    queryClient.invalidateQueries({ queryKey: ['users'] })
+  },
+  onError: () => {
+    message.error('操作失败')
+  },
+  onSettled: () => {
+    saving.value = false
+  },
+})
 
 async function handleAdjust() {
   try { await formRef.value?.validate() } catch { return }
   saving.value = true
-  try {
-    await adjustCredit(userId, adjustModel.value)
-    message.success('积分已调整')
-    showModal.value = false
-    fetchData()
-  } catch (error) {
-    message.error(error instanceof Error ? error.message : '操作失败')
-  } finally {
-    saving.value = false
-  }
+  adjustMutation.mutate(adjustModel.value)
 }
 </script>
 
@@ -98,7 +102,8 @@ async function handleAdjust() {
     </NButton>
 
     <NSpin :show="loading">
-      <template v-if="user">
+      <NResult v-if="hasError" status="error" title="加载失败" description="无法获取信用信息，请稍后重试" />
+      <template v-else-if="user">
         <div class="flex items-center justify-between">
           <h1 class="text-2xl font-bold text-gray-900">{{ user.realName }} 的信用管理</h1>
           <NButton type="primary" @click="showModal = true; adjustModel = { change: 0, reason: '' }">

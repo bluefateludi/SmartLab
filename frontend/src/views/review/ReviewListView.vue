@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, h } from 'vue'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import {
   NCard,
   NDataTable,
@@ -8,6 +9,7 @@ import {
   NButton,
   NTag,
   NIcon,
+  NResult,
   NModal,
   NInput,
   NRadioGroup,
@@ -23,11 +25,24 @@ import type { ReviewAction } from '@/api/types/review'
 
 const router = useRouter()
 const message = useMessage()
-const loading = ref(true)
-const pendingList = ref<Reservation[]>([])
-const reviewedList = ref<Reservation[]>([])
-const pendingTotal = ref(0)
-const reviewedTotal = ref(0)
+const queryClient = useQueryClient()
+
+const { data: pendingData, isLoading: pendingLoading, isError: pendingError } = useQuery({
+  queryKey: ['reviews', 'pending', { page: 1, size: 50 }],
+  queryFn: () => getPendingReviews({ page: 1, size: 50 }).then(r => r.data.data),
+})
+
+const { data: reviewedData, isLoading: reviewedLoading, isError: reviewedError } = useQuery({
+  queryKey: ['reviews', 'reviewed', { page: 1, size: 50 }],
+  queryFn: () => getReviewedList({ page: 1, size: 50 }).then(r => r.data.data),
+})
+
+const loading = computed(() => pendingLoading.value || reviewedLoading.value)
+const hasError = computed(() => pendingError.value || reviewedError.value)
+const pendingList = computed(() => pendingData.value?.records ?? [])
+const pendingTotal = computed(() => pendingData.value?.total ?? 0)
+const reviewedList = computed(() => reviewedData.value?.records ?? [])
+const reviewedTotal = computed(() => reviewedData.value?.total ?? 0)
 
 const showModal = ref(false)
 const reviewTarget = ref<Reservation | null>(null)
@@ -71,27 +86,20 @@ const columns: DataTableColumns<Reservation> = [
   },
 ]
 
-import { h } from 'vue'
-
-async function fetchData() {
-  loading.value = true
-  try {
-    const [pendRes, revRes] = await Promise.all([
-      getPendingReviews({ page: 1, size: 50 }),
-      getReviewedList({ page: 1, size: 50 }),
-    ])
-    pendingList.value = pendRes.data.data.records
-    pendingTotal.value = pendRes.data.data.total
-    reviewedList.value = revRes.data.data.records
-    reviewedTotal.value = revRes.data.data.total
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(fetchData)
+const reviewMutation = useMutation({
+  mutationFn: submitReview,
+  onSuccess: () => {
+    message.success(reviewAction.value === 'approve' ? '已通过' : '已拒绝')
+    showModal.value = false
+    queryClient.invalidateQueries({ queryKey: ['reviews'] })
+  },
+  onError: () => {
+    message.error('操作失败')
+  },
+  onSettled: () => {
+    reviewing.value = false
+  },
+})
 
 function openReview(reservation: Reservation, action: ReviewAction) {
   reviewTarget.value = reservation
@@ -103,20 +111,11 @@ function openReview(reservation: Reservation, action: ReviewAction) {
 async function handleReview() {
   if (!reviewTarget.value) return
   reviewing.value = true
-  try {
-    await submitReview({
-      reservationId: reviewTarget.value.id,
-      action: reviewAction.value,
-      comment: reviewComment.value || undefined,
-    })
-    message.success(reviewAction.value === 'approve' ? '已通过' : '已拒绝')
-    showModal.value = false
-    fetchData()
-  } catch (error) {
-    message.error(error instanceof Error ? error.message : '操作失败')
-  } finally {
-    reviewing.value = false
-  }
+  reviewMutation.mutate({
+    reservationId: reviewTarget.value.id,
+    action: reviewAction.value,
+    comment: reviewComment.value || undefined,
+  })
 }
 </script>
 
@@ -124,7 +123,9 @@ async function handleReview() {
   <div class="space-y-6">
     <h1 class="text-2xl font-bold text-gray-900">预约审核</h1>
 
-    <NTabs type="line" animated>
+    <NResult v-if="hasError" status="error" title="加载失败" description="无法获取审核列表，请稍后重试" />
+
+    <NTabs v-else type="line" animated>
       <NTabPane name="pending" :tab="`待审核 (${pendingTotal})`">
         <NDataTable :columns="columns" :data="pendingList" :loading="loading" :bordered="false" />
       </NTabPane>

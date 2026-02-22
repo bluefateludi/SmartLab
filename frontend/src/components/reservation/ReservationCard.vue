@@ -35,7 +35,7 @@ const canCancel = computed(() => ['pending', 'approved'].includes(props.reservat
 </script>
 
 <template>
-  <NCard hoverable size="small" class="transition-all hover:shadow-md">
+  <NCard hoverable size="small" class="transition-all hover:shadow-xl hover:shadow-green-300/50 rounded-2xl">
     <div class="space-y-3">
       <div class="flex items-start justify-between">
         <h4 class="font-semibold text-gray-900 truncate">{{ reservation.equipmentName }}</h4>

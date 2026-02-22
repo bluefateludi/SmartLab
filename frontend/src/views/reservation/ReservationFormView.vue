@@ -83,9 +83,9 @@ async function handleSubmit() {
     </NButton>
 
     <NCard title="提交预约">
-      <div class="mb-4 rounded-lg bg-indigo-50 px-4 py-3 text-sm">
-        <p class="text-indigo-600">已选时段</p>
-        <p class="font-medium text-indigo-800">{{ selectedPeriod }}</p>
+      <div class="mb-4 rounded-2xl bg-green-50 px-4 py-3 text-sm">
+        <p class="text-green-700">已选时段</p>
+        <p class="font-medium text-green-800">{{ selectedPeriod }}</p>
       </div>
       <NForm ref="formRef" :model="model" :rules="rules" label-placement="top" class="max-w-lg">
         <NFormItem path="purpose" label="使用目的">

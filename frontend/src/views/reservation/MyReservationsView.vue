@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { NSelect, NEmpty, NSpin, NPagination, useMessage, NPopconfirm } from 'naive-ui'
+import { reactive, computed } from 'vue'
+import { NSelect, NEmpty, NSpin, NPagination, NResult, useMessage, NPopconfirm } from 'naive-ui'
 import { useRouter } from 'vue-router'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import { getReservationList, cancelReservation } from '@/api/modules/reservation'
 import { useAuthStore } from '@/stores/auth'
 import { useDictStore } from '@/stores/dict'
@@ -12,10 +13,8 @@ const router = useRouter()
 const authStore = useAuthStore()
 const dictStore = useDictStore()
 const message = useMessage()
+const queryClient = useQueryClient()
 
-const loading = ref(true)
-const reservations = ref<Reservation[]>([])
-const total = ref(0)
 const query = reactive({
   status: null as ReservationStatus | null,
   page: 1,
@@ -27,40 +26,38 @@ const statusOptions = dictStore.getDict('reservationStatus').map((d) => ({
   value: d.value as string,
 }))
 
-async function fetchData() {
-  loading.value = true
-  try {
-    const currentUserId = authStore.user?.id
-    if (!currentUserId) {
-      reservations.value = []
-      total.value = 0
-      return
-    }
-    const { data } = await getReservationList({
-      userId: currentUserId,
-      status: query.status ?? undefined,
-      page: query.page,
-      size: query.size,
-    })
-    reservations.value = data.data.records
-    total.value = data.data.total
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
-}
+const currentUserId = computed(() => authStore.user?.id)
 
-onMounted(fetchData)
+const queryParams = computed(() => ({
+  userId: currentUserId.value!,
+  status: query.status ?? undefined,
+  page: query.page,
+  size: query.size,
+}))
 
-async function handleCancel(id: number) {
-  try {
-    await cancelReservation(id)
+const { data: pageData, isLoading: loading, isError } = useQuery({
+  queryKey: ['reservations', 'list', queryParams],
+  queryFn: () => getReservationList(queryParams.value).then(r => r.data.data),
+  enabled: computed(() => !!currentUserId.value),
+  placeholderData: (prev: unknown) => prev,
+})
+
+const reservations = computed(() => pageData.value?.records ?? [])
+const total = computed(() => pageData.value?.total ?? 0)
+
+const cancelMutation = useMutation({
+  mutationFn: cancelReservation,
+  onSuccess: () => {
     message.success('预约已取消')
-    fetchData()
-  } catch (error) {
-    message.error(error instanceof Error ? error.message : '取消失败')
-  }
+    queryClient.invalidateQueries({ queryKey: ['reservations'] })
+  },
+  onError: () => {
+    message.error('取消失败')
+  },
+})
+
+function handleCancel(id: number) {
+  cancelMutation.mutate(id)
 }
 
 function handleDetail(id: number) {
@@ -78,12 +75,13 @@ function handleDetail(id: number) {
         placeholder="全部状态"
         clearable
         class="w-36"
-        @update:value="() => { query.page = 1; fetchData() }"
+        @update:value="() => { query.page = 1 }"
       />
     </div>
 
     <NSpin :show="loading">
-      <div v-if="reservations.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <NResult v-if="isError" status="error" title="加载失败" description="无法获取预约列表，请稍后重试" />
+      <div v-else-if="reservations.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <ReservationCard
           v-for="r in reservations"
           :key="r.id"
@@ -99,7 +97,7 @@ function handleDetail(id: number) {
       <NPagination
         :page="query.page"
         :page-count="Math.ceil(total / query.size)"
-        @update:page="(p) => { query.page = p; fetchData() }"
+        @update:page="(p: number) => { query.page = p }"
       />
     </div>
   </div>

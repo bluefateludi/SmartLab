@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { NCard, NButton, NIcon, NTag, NInput, NSpin, NEmpty, NPagination } from 'naive-ui'
+import { ref, computed } from 'vue'
+import { NCard, NButton, NIcon, NTag, NInput, NSpin, NEmpty, NPagination, NResult } from 'naive-ui'
 import { SearchOutline, LocationOutline, TimeOutline } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
 import { getLabList } from '@/api/modules/lab'
 import type { Lab } from '@/api/types/lab'
 
 const router = useRouter()
-const loading = ref(true)
-const labs = ref<Lab[]>([])
-const total = ref(0)
 const page = ref(1)
 const keyword = ref('')
 
@@ -19,24 +17,17 @@ const statusTag: Record<string, { type: 'success' | 'error' | 'warning'; text: s
   maintenance: { type: 'warning', text: '维护中' },
 }
 
-async function fetchLabs() {
-  loading.value = true
-  try {
-    const { data } = await getLabList({ page: page.value, size: 12 })
-    labs.value = data.data.records
-    total.value = data.data.total
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(fetchLabs)
+const queryParams = computed(() => ({ page: page.value, size: 12 }))
+const { data: pageData, isLoading: loading, isError } = useQuery({
+  queryKey: ['labs', 'list', queryParams],
+  queryFn: () => getLabList(queryParams.value).then(r => r.data.data),
+  placeholderData: (prev: unknown) => prev,
+})
+const labs = computed<Lab[]>(() => pageData.value?.records ?? [])
+const total = computed(() => pageData.value?.total ?? 0)
 
 function handlePageChange(p: number) {
   page.value = p
-  fetchLabs()
 }
 </script>
 
@@ -50,12 +41,13 @@ function handlePageChange(p: number) {
     </div>
 
     <NSpin :show="loading">
-      <div v-if="labs.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <NResult v-if="isError" status="error" title="加载失败" description="无法获取实验室列表，请稍后重试" />
+      <div v-else-if="labs.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <NCard
           v-for="lab in labs"
           :key="lab.id"
           hoverable
-          class="cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md"
+          class="cursor-pointer transition-all hover:-translate-y-0.5"
           @click="router.push(`${$route.path.startsWith('/admin') ? '/admin' : ''}/labs/${lab.id}`)"
         >
           <div class="space-y-3">

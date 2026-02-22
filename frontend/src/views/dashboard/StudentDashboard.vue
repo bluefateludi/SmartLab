@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { NCard, NButton, NIcon, NProgress, NEmpty, NSpin } from 'naive-ui'
+import { computed } from 'vue'
+import { NCard, NButton, NIcon, NProgress, NEmpty, NSpin, NResult } from 'naive-ui'
 import { AddOutline, CalendarOutline } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
 import { useAuthStore } from '@/stores/auth'
 import { getReservationList } from '@/api/modules/reservation'
 import { getEquipmentList } from '@/api/modules/equipment'
@@ -13,29 +14,24 @@ import EquipmentCard from '@/components/equipment/EquipmentCard.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
-const loading = ref(true)
-const myReservations = ref<Reservation[]>([])
-const availableEquipment = ref<Equipment[]>([])
 
-onMounted(async () => {
-  const currentUserId = authStore.user?.id
-  if (!currentUserId) {
-    loading.value = false
-    return
-  }
-  try {
-    const [resRes, equipRes] = await Promise.all([
-      getReservationList({ userId: currentUserId, page: 1, size: 4 }),
-      getEquipmentList({ status: 'available', page: 1, size: 4 }),
-    ])
-    myReservations.value = resRes.data.data.records
-    availableEquipment.value = equipRes.data.data.records
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
+const currentUserId = computed(() => authStore.user?.id)
+
+const { data: reserveData, isLoading: resLoading, isError: resError } = useQuery({
+  queryKey: ['dashboard', 'student', currentUserId],
+  queryFn: () => getReservationList({ userId: currentUserId.value!, page: 1, size: 4 }).then(r => r.data.data),
+  enabled: computed(() => !!currentUserId.value),
 })
+
+const { data: equipData, isLoading: equipLoading, isError: equipError } = useQuery({
+  queryKey: ['equipment', 'list', { status: 'available', page: 1, size: 4 }],
+  queryFn: () => getEquipmentList({ status: 'available', page: 1, size: 4 }).then(r => r.data.data),
+})
+
+const loading = computed(() => resLoading.value || equipLoading.value)
+const hasError = computed(() => resError.value || equipError.value)
+const myReservations = computed(() => reserveData.value?.records ?? [])
+const availableEquipment = computed(() => equipData.value?.records ?? [])
 
 function handleBookEquipment(id: number) {
   router.push(`/reservation/${id}`)
@@ -48,13 +44,13 @@ function handleReservationDetail(id: number) {
 
 <template>
   <div class="space-y-8">
-    <div class="bg-gradient-to-r from-[#4F46E5] to-[#818CF8] rounded-2xl p-6 text-white">
+    <div class="bg-gradient-to-r from-green-400 to-emerald-600 rounded-3xl p-6 text-white">
       <div class="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 class="text-2xl font-bold">
             {{ authStore.user?.realName ?? '同学' }}，你好！
           </h1>
-          <p class="text-indigo-100 mt-1">欢迎使用校园实验室设备预约系统</p>
+          <p class="text-green-100 mt-1">欢迎使用校园实验室设备预约系统</p>
         </div>
         <div class="flex items-center gap-6">
           <div class="text-center">
@@ -74,7 +70,7 @@ function handleReservationDetail(id: number) {
             >
               {{ authStore.user?.creditScore ?? 100 }}
             </NProgress>
-            <p class="text-xs text-indigo-200 mt-1">信用积分</p>
+            <p class="text-xs text-green-200 mt-1">信用积分</p>
           </div>
           <NButton type="primary" ghost class="!text-white !border-white/50" @click="router.push('/equipment')">
             <template #icon><NIcon><AddOutline /></NIcon></template>
@@ -85,7 +81,8 @@ function handleReservationDetail(id: number) {
     </div>
 
     <NSpin :show="loading">
-      <section>
+      <NResult v-if="hasError" status="error" title="加载失败" description="无法获取数据，请稍后重试" />
+      <section v-else>
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-semibold text-gray-900">
             <NIcon class="align-middle mr-1"><CalendarOutline /></NIcon>

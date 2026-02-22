@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   NCard,
@@ -10,19 +10,17 @@ import {
   NIcon,
   NSpin,
   NEmpty,
+  NResult,
 } from 'naive-ui'
 import { ArrowBackOutline, LocationOutline, TimeOutline, PeopleOutline, HardwareChipOutline } from '@vicons/ionicons5'
+import { useQuery } from '@tanstack/vue-query'
 import { getLabDetail } from '@/api/modules/lab'
 import { getEquipmentList } from '@/api/modules/equipment'
-import type { Lab } from '@/api/types/lab'
 import type { Equipment } from '@/api/types/equipment'
 import EquipmentCard from '@/components/equipment/EquipmentCard.vue'
 
 const route = useRoute()
 const router = useRouter()
-const loading = ref(true)
-const lab = ref<Lab | null>(null)
-const equipmentList = ref<Equipment[]>([])
 
 const statusTag: Record<string, { type: 'success' | 'error' | 'warning'; text: string }> = {
   open: { type: 'success', text: '开放中' },
@@ -30,21 +28,24 @@ const statusTag: Record<string, { type: 'success' | 'error' | 'warning'; text: s
   maintenance: { type: 'warning', text: '维护中' },
 }
 
-onMounted(async () => {
-  const id = Number(route.params.id)
-  try {
-    const [labRes, equipRes] = await Promise.all([
-      getLabDetail(id),
-      getEquipmentList({ labId: id, page: 1, size: 20 }),
-    ])
-    lab.value = labRes.data.data
-    equipmentList.value = equipRes.data.data.records
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
+const labId = computed(() => {
+  const n = Number(route.params.id)
+  return Number.isFinite(n) ? n : 0
 })
+
+const { data: lab, isLoading: labLoading, isError: labError } = useQuery({
+  queryKey: ['labs', 'detail', labId],
+  queryFn: () => getLabDetail(labId.value).then(r => r.data.data),
+})
+
+const { data: equipPageData, isLoading: equipLoading, isError: equipError } = useQuery({
+  queryKey: ['equipment', 'list', { labId: labId }],
+  queryFn: () => getEquipmentList({ labId: labId.value, page: 1, size: 20 }).then(r => r.data.data),
+})
+
+const equipmentList = computed<Equipment[]>(() => equipPageData.value?.records ?? [])
+const loading = computed(() => labLoading.value || equipLoading.value)
+const hasError = computed(() => labError.value || equipError.value)
 
 function handleBook(equipmentId: number) {
   router.push(`/reservation/${equipmentId}`)
@@ -59,7 +60,8 @@ function handleBook(equipmentId: number) {
     </NButton>
 
     <NSpin :show="loading">
-      <template v-if="lab">
+      <NResult v-if="hasError" status="error" title="加载失败" description="无法获取实验室详情，请稍后重试" />
+      <template v-else-if="lab">
         <NCard>
           <div class="flex items-start justify-between mb-4">
             <div>

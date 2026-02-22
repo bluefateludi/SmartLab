@@ -24,7 +24,7 @@ function getConfig(status: string) {
     <div
       v-for="item in items"
       :key="item.equipmentId"
-      class="rounded-xl border border-gray-100 p-4 transition-all hover:shadow-md"
+      class="rounded-2xl border border-green-200 p-4 transition-all hover:shadow-lg hover:shadow-green-200/40"
       :class="getConfig(item.status).bg"
     >
       <div class="flex items-center gap-2 mb-2">

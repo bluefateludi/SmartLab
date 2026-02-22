@@ -3,8 +3,8 @@ import { NLayout, NLayoutContent } from 'naive-ui'
 </script>
 
 <template>
-  <NLayout class="min-h-screen relative overflow-hidden bg-gradient-to-br from-[#F8FAFC] to-[#EEF2F6]">
-    <div class="absolute top-[-15%] left-[-10%] w-[40rem] h-[40rem] bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+  <NLayout class="min-h-screen relative overflow-hidden bg-gradient-to-br from-[#FAFDF7] to-[#ECFDF5]">
+    <div class="absolute top-[-15%] left-[-10%] w-[40rem] h-[40rem] bg-green-500/10 rounded-full blur-3xl pointer-events-none" />
     <div class="absolute bottom-[-15%] right-[-5%] w-[45rem] h-[45rem] bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
     <NLayoutContent class="bg-transparent flex items-center justify-center min-h-screen p-4 z-10 relative">

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
 import {
   NCard,
   NDescriptions,
@@ -11,6 +12,7 @@ import {
   NButton,
   NIcon,
   NSpin,
+  NResult,
 } from 'naive-ui'
 import { ArrowBackOutline } from '@vicons/ionicons5'
 import { getOrderByReservation } from '@/api/modules/review'
@@ -21,9 +23,24 @@ import { formatDateTime } from '@/utils/date'
 
 const route = useRoute()
 const router = useRouter()
-const loading = ref(true)
-const reservation = ref<Reservation | null>(null)
-const order = ref<Order | null>(null)
+
+const reservationId = computed(() => {
+  const n = Number(route.params.id)
+  return Number.isFinite(n) ? n : 0
+})
+
+const { data: reservation, isLoading: resLoading, isError: resError } = useQuery({
+  queryKey: ['reservations', 'detail', reservationId],
+  queryFn: () => getReservation(reservationId.value).then(r => r.data.data),
+})
+
+const { data: order, isLoading: orderLoading, isError: orderError } = useQuery({
+  queryKey: ['order', reservationId],
+  queryFn: () => getOrderByReservation(reservationId.value).then(r => r.data.data).catch(() => null),
+})
+
+const loading = computed(() => resLoading.value || orderLoading.value)
+const hasError = computed(() => resError.value || orderError.value)
 
 const statusType: Record<string, 'warning' | 'success' | 'error' | 'default' | 'info'> = {
   pending: 'warning', approved: 'success', rejected: 'error',
@@ -33,22 +50,6 @@ const statusLabel: Record<string, string> = {
   pending: '待审核', approved: '已通过', rejected: '已拒绝',
   cancelled: '已取消', completed: '已完成', 'in-use': '使用中',
 }
-
-onMounted(async () => {
-  const id = Number(route.params.id)
-  try {
-    const [resRes, orderRes] = await Promise.all([
-      getReservation(id),
-      getOrderByReservation(id).catch(() => null),
-    ])
-    reservation.value = resRes.data.data
-    if (orderRes) order.value = orderRes.data.data
-  } catch {
-    // API not available
-  } finally {
-    loading.value = false
-  }
-})
 </script>
 
 <template>
@@ -59,7 +60,8 @@ onMounted(async () => {
     </NButton>
 
     <NSpin :show="loading">
-      <template v-if="reservation">
+      <NResult v-if="hasError" status="error" title="加载失败" description="无法获取订单详情，请稍后重试" />
+      <template v-else-if="reservation">
         <NCard title="预约详情">
           <div class="flex items-start justify-between mb-4">
             <h2 class="text-xl font-bold text-gray-900">{{ reservation.equipmentName }}</h2>
