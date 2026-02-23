@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router'
 import { createReservation } from '@/api/modules/reservation'
 import type { ReservationCreateParams } from '@/api/types/reservation'
 import { useMessage } from 'naive-ui'
+import { RESERVATION_COMPOSABLE_TEXT } from '@/constants/reservation'
 
 export function useReservation() {
   const router = useRouter()
@@ -13,10 +14,10 @@ export function useReservation() {
     submitting.value = true
     try {
       await createReservation(params)
-      message.success('预约提交成功，请等待审核')
+      message.success(RESERVATION_COMPOSABLE_TEXT.submitSuccess)
       router.push('/my-reservations')
     } catch (error) {
-      message.error(error instanceof Error ? error.message : '预约失败')
+      message.error(error instanceof Error ? error.message : RESERVATION_COMPOSABLE_TEXT.submitFailed)
     } finally {
       submitting.value = false
     }

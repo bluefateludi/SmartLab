@@ -1,6 +1,7 @@
 import { useAuthStore } from '@/stores/auth'
 import { login as loginApi } from '@/api/modules/auth'
 import type { LoginParams } from '@/api/types/user'
+import { getDashboardPathByRole } from '@/constants/roles'
 import { useRouter } from 'vue-router'
 
 function getSafeRedirect(value: unknown): string | undefined {
@@ -20,11 +21,7 @@ export function useAuth() {
     authStore.setUser(result.user)
 
     const redirect = getSafeRedirect(router.currentRoute.value.query.redirect)
-    if (result.user.role === 'admin') {
-      router.push(redirect ?? '/admin/dashboard')
-    } else {
-      router.push(redirect ?? '/dashboard')
-    }
+    router.push(redirect ?? getDashboardPathByRole(result.user.role))
   }
 
   function logout() {

@@ -50,8 +50,8 @@ function markAllRead() {
       <div v-else class="py-8 text-center text-sm text-gray-400">
         暂无新消息
       </div>
-      <div class="p-3 text-center border-t border-green-100 cursor-pointer hover:bg-green-50 transition-colors">
-        <span class="text-sm font-medium text-green-700">查看全部通知</span>
+      <div class="p-3 text-center border-t border-green-100 bg-gray-50/40">
+        <span class="text-sm text-gray-500">查看全部通知</span>
       </div>
     </div>
   </NPopover>

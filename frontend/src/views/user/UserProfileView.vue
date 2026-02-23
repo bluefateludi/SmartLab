@@ -93,54 +93,62 @@ async function handleChangePassword() {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4">
     <h1 class="text-2xl font-bold text-gray-900">个人中心</h1>
 
-    <NCard>
-      <div class="flex items-center gap-4 mb-6">
-        <NAvatar :size="64" round>{{ authStore.user?.realName?.charAt(0) ?? 'U' }}</NAvatar>
-        <div>
-          <h2 class="text-lg font-semibold text-gray-900">{{ authStore.user?.realName }}</h2>
-          <div class="flex items-center gap-2 mt-1">
-            <NTag size="small" :bordered="false" type="info">{{ authStore.user?.role }}</NTag>
-            <span class="text-sm text-gray-500">{{ authStore.user?.department }}</span>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="space-y-4">
+        <NCard>
+          <div class="flex items-center gap-4 mb-6">
+            <NAvatar :size="64" round>{{ authStore.user?.realName?.charAt(0) ?? 'U' }}</NAvatar>
+            <div>
+              <h2 class="text-lg font-semibold text-gray-900">{{ authStore.user?.realName }}</h2>
+              <div class="flex items-center gap-2 mt-1">
+                <NTag size="small" :bordered="false" type="info">{{ authStore.user?.role }}</NTag>
+                <span class="text-sm text-gray-500">{{ authStore.user?.department }}</span>
+              </div>
+            </div>
           </div>
-        </div>
+          <NDescriptions :column="1" label-placement="left" bordered>
+            <NDescriptionsItem label="用户名">{{ authStore.user?.username }}</NDescriptionsItem>
+            <NDescriptionsItem label="邮箱">{{ authStore.user?.email }}</NDescriptionsItem>
+            <NDescriptionsItem label="手机号">{{ authStore.user?.phone }}</NDescriptionsItem>
+            <NDescriptionsItem label="信用积分">{{ authStore.user?.creditScore }}</NDescriptionsItem>
+          </NDescriptions>
+        </NCard>
       </div>
-      <NDescriptions :column="2" label-placement="left" bordered>
-        <NDescriptionsItem label="用户名">{{ authStore.user?.username }}</NDescriptionsItem>
-        <NDescriptionsItem label="信用积分">{{ authStore.user?.creditScore }}</NDescriptionsItem>
-      </NDescriptions>
-    </NCard>
 
-    <NCard title="编辑信息">
-      <NForm ref="profileRef" :model="profileModel" :rules="profileRules" label-placement="top" class="max-w-lg">
-        <NFormItem path="realName" label="姓名">
-          <NInput v-model:value="profileModel.realName" />
-        </NFormItem>
-        <NFormItem path="email" label="邮箱">
-          <NInput v-model:value="profileModel.email" />
-        </NFormItem>
-        <NFormItem path="phone" label="手机号">
-          <NInput v-model:value="profileModel.phone" />
-        </NFormItem>
-        <NButton type="primary" :loading="savingProfile" @click="handleSaveProfile">保存</NButton>
-      </NForm>
-    </NCard>
+      <div class="space-y-4">
+        <NCard title="编辑信息">
+          <NForm ref="profileRef" :model="profileModel" :rules="profileRules" label-placement="top">
+            <NFormItem path="realName" label="姓名">
+              <NInput v-model:value="profileModel.realName" />
+            </NFormItem>
+            <NFormItem path="email" label="邮箱">
+              <NInput v-model:value="profileModel.email" />
+            </NFormItem>
+            <NFormItem path="phone" label="手机号">
+              <NInput v-model:value="profileModel.phone" />
+            </NFormItem>
+            <NButton type="primary" :loading="savingProfile" @click="handleSaveProfile">保存</NButton>
+          </NForm>
+        </NCard>
 
-    <NCard title="修改密码">
-      <NForm ref="passwordRef" :model="passwordModel" :rules="passwordRules" label-placement="top" class="max-w-lg">
-        <NFormItem path="oldPassword" label="当前密码">
-          <NInput v-model:value="passwordModel.oldPassword" type="password" show-password-on="click" />
-        </NFormItem>
-        <NFormItem path="newPassword" label="新密码">
-          <NInput v-model:value="passwordModel.newPassword" type="password" show-password-on="click" />
-        </NFormItem>
-        <NFormItem path="confirmPassword" label="确认新密码">
-          <NInput v-model:value="passwordModel.confirmPassword" type="password" show-password-on="click" />
-        </NFormItem>
-        <NButton type="primary" :loading="savingPassword" @click="handleChangePassword">修改密码</NButton>
-      </NForm>
-    </NCard>
+        <NCard title="修改密码">
+          <NForm ref="passwordRef" :model="passwordModel" :rules="passwordRules" label-placement="top">
+            <NFormItem path="oldPassword" label="当前密码">
+              <NInput v-model:value="passwordModel.oldPassword" type="password" show-password-on="click" />
+            </NFormItem>
+            <NFormItem path="newPassword" label="新密码">
+              <NInput v-model:value="passwordModel.newPassword" type="password" show-password-on="click" />
+            </NFormItem>
+            <NFormItem path="confirmPassword" label="确认新密码">
+              <NInput v-model:value="passwordModel.confirmPassword" type="password" show-password-on="click" />
+            </NFormItem>
+            <NButton type="primary" :loading="savingPassword" @click="handleChangePassword">修改密码</NButton>
+          </NForm>
+        </NCard>
+      </div>
+    </div>
   </div>
 </template>

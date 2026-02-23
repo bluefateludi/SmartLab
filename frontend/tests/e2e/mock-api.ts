@@ -1,0 +1,614 @@
+import type { Page, Route } from '@playwright/test'
+
+interface MockTimeSlot {
+  startTime: string
+  endTime: string
+  available: boolean
+}
+
+interface CalendarMockOptions {
+  equipmentId?: number
+  slots?: MockTimeSlot[]
+}
+
+interface CalendarFailureMockOptions {
+  equipmentId?: number
+  failEquipment?: boolean
+  failSlots?: boolean
+  failMessage?: string
+}
+
+interface MockEquipmentRecord {
+  id: number
+  name: string
+  model: string
+  serialNumber: string
+  category: string
+  labId: number
+  labName: string
+  status: 'available' | 'in-use' | 'maintenance' | 'scrapped'
+  description?: string
+  image?: string
+  manufacturer?: string
+  purchaseDate?: string
+  value?: number
+  manualUrl?: string
+  createdAt: string
+}
+
+interface StudentEquipmentMockOptions {
+  equipmentList?: MockEquipmentRecord[]
+}
+
+interface MyReservationsMockOptions {
+  records?: MockReservationRecord[]
+  onCancel?: (id: number) => void
+}
+
+type MockUserRole = 'student' | 'teacher' | 'admin'
+
+interface AuthSessionOptions {
+  role?: MockUserRole
+  permissions?: string[]
+}
+
+interface MockReservationRecord {
+  id: number
+  userId: number
+  userName: string
+  equipmentId: number
+  equipmentName: string
+  labName: string
+  date: string
+  startTime: string
+  endTime: string
+  purpose: string
+  participants: number
+  remark?: string
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled' | 'completed' | 'in-use'
+  reviewerId?: number
+  reviewerName?: string
+  reviewComment?: string
+  createdAt: string
+  updatedAt: string
+}
+
+interface ReviewMockOptions {
+  pendingRecords?: MockReservationRecord[]
+  reviewedRecords?: MockReservationRecord[]
+  onSubmitReview?: () => void
+}
+
+interface MockRuleRecord {
+  id: number
+  name: string
+  equipmentId?: number
+  labId?: number
+  targetRole: 'all' | 'teacher' | 'student'
+  maxDuration: number
+  maxAdvanceDays: number
+  minCancelHours: number
+  maxActiveReservations: number
+  priority: number
+  minCreditScore: number
+  enabled: boolean
+  createdAt: string
+}
+
+interface RulesMockOptions {
+  rules?: MockRuleRecord[]
+}
+
+const defaultEquipmentId = 1
+
+const baseMockUser = {
+  id: 1001,
+  username: 'e2e-user',
+  realName: 'E2E User',
+  email: 'e2e.user@example.com',
+  phone: '13800000000',
+  department: 'Computer Science',
+  creditScore: 100,
+  status: 'active',
+  createdAt: '2026-01-01T00:00:00.000Z',
+}
+
+function createMockUser(role: MockUserRole, permissions: string[]) {
+  return {
+    ...baseMockUser,
+    role,
+    permissions,
+  }
+}
+
+const mockUserByRole: Record<MockUserRole, ReturnType<typeof createMockUser>> = {
+  student: createMockUser('student', ['reservation:create']),
+  teacher: createMockUser('teacher', ['reservation:create', 'reservation:review']),
+  admin: createMockUser('admin', ['*']),
+}
+
+const mockEquipment = {
+  id: defaultEquipmentId,
+  name: '示波器',
+  model: 'TBS2000',
+  serialNumber: 'E2E-SN-001',
+  category: 'electronic',
+  labId: 1,
+  labName: '电子实验室',
+  status: 'available',
+  createdAt: '2026-01-01T00:00:00.000Z',
+}
+
+const mockUnavailableEquipment: MockEquipmentRecord = {
+  id: 2,
+  name: '离心机',
+  model: 'CF-3000',
+  serialNumber: 'E2E-SN-002',
+  category: 'mechanical',
+  labId: 1,
+  labName: '电子实验室',
+  status: 'maintenance',
+  createdAt: '2026-01-01T00:00:00.000Z',
+}
+
+const defaultStudentEquipmentList: MockEquipmentRecord[] = [mockEquipment, mockUnavailableEquipment]
+
+const defaultMyReservationRecords: MockReservationRecord[] = [
+  {
+    id: 501,
+    userId: baseMockUser.id,
+    userName: baseMockUser.realName,
+    equipmentId: defaultEquipmentId,
+    equipmentName: mockEquipment.name,
+    labName: mockEquipment.labName,
+    date: '2026-03-01',
+    startTime: '09:00',
+    endTime: '10:00',
+    purpose: '课程实验',
+    participants: 3,
+    status: 'pending',
+    createdAt: '2026-02-20T09:00:00.000Z',
+    updatedAt: '2026-02-20T09:00:00.000Z',
+  },
+  {
+    id: 502,
+    userId: baseMockUser.id,
+    userName: baseMockUser.realName,
+    equipmentId: 2,
+    equipmentName: mockUnavailableEquipment.name,
+    labName: mockUnavailableEquipment.labName,
+    date: '2026-02-25',
+    startTime: '14:00',
+    endTime: '15:00',
+    purpose: '实验复盘',
+    participants: 2,
+    status: 'completed',
+    createdAt: '2026-02-18T10:00:00.000Z',
+    updatedAt: '2026-02-18T10:00:00.000Z',
+  },
+]
+
+export const mockSlotsWithGap: MockTimeSlot[] = [
+  { startTime: '09:00', endTime: '10:00', available: true },
+  { startTime: '10:00', endTime: '11:00', available: true },
+  { startTime: '11:00', endTime: '12:00', available: true },
+  { startTime: '13:00', endTime: '14:00', available: true },
+]
+
+export const mockSlotsWithUnavailable: MockTimeSlot[] = [
+  { startTime: '09:00', endTime: '10:00', available: true },
+  { startTime: '10:00', endTime: '11:00', available: false },
+  { startTime: '11:00', endTime: '12:00', available: true },
+  { startTime: '13:00', endTime: '14:00', available: true },
+]
+
+const mockPendingReviews: MockReservationRecord[] = [
+  {
+    id: 2001,
+    userId: 3001,
+    userName: '李同学',
+    equipmentId: 1,
+    equipmentName: '示波器',
+    labName: '电子实验室',
+    date: '2026-03-01',
+    startTime: '09:00',
+    endTime: '10:00',
+    purpose: '课程实验',
+    participants: 2,
+    status: 'pending',
+    createdAt: '2026-02-20T08:30:00.000Z',
+    updatedAt: '2026-02-20T08:30:00.000Z',
+  },
+]
+
+const mockReviewedReviews: MockReservationRecord[] = [
+  {
+    id: 2002,
+    userId: 3002,
+    userName: '王老师',
+    equipmentId: 1,
+    equipmentName: '示波器',
+    labName: '电子实验室',
+    date: '2026-02-28',
+    startTime: '14:00',
+    endTime: '16:00',
+    purpose: '科研测试',
+    participants: 1,
+    status: 'approved',
+    reviewerId: 9001,
+    reviewerName: '管理员A',
+    reviewComment: '时段合理',
+    createdAt: '2026-02-18T09:00:00.000Z',
+    updatedAt: '2026-02-18T10:00:00.000Z',
+  },
+]
+
+const mockRules: MockRuleRecord[] = [
+  {
+    id: 501,
+    name: '通用预约规则',
+    targetRole: 'all',
+    maxDuration: 4,
+    maxAdvanceDays: 7,
+    minCancelHours: 2,
+    maxActiveReservations: 2,
+    priority: 10,
+    minCreditScore: 60,
+    enabled: true,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 502,
+    name: '学生晚间预约限制',
+    targetRole: 'student',
+    maxDuration: 2,
+    maxAdvanceDays: 3,
+    minCancelHours: 6,
+    maxActiveReservations: 1,
+    priority: 20,
+    minCreditScore: 80,
+    enabled: false,
+    createdAt: '2026-01-02T00:00:00.000Z',
+  },
+]
+
+function success<T>(data: T) {
+  return { code: 200, message: 'ok', data }
+}
+
+function pageResult<T>(records: T[], page = 1, size = 10) {
+  const total = records.length
+  const pages = total === 0 ? 0 : Math.ceil(total / Math.max(size, 1))
+  return { records, total, page, size, pages }
+}
+
+function fulfillJson(route: Route, body: unknown) {
+  return route.fulfill({
+    status: 200,
+    contentType: 'application/json; charset=utf-8',
+    body: JSON.stringify(body),
+  })
+}
+
+function fail(route: Route, message = 'mock failed') {
+  return route.fulfill({
+    status: 200,
+    contentType: 'application/json; charset=utf-8',
+    body: JSON.stringify({ code: 500, message, data: null }),
+  })
+}
+
+function parsePositiveInteger(value: string | null, fallback: number) {
+  const parsed = Number(value)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
+}
+
+function buildPagedData<T>(records: T[], requestUrl: string) {
+  const url = new URL(requestUrl)
+  const page = parsePositiveInteger(url.searchParams.get('page'), 1)
+  const size = parsePositiveInteger(url.searchParams.get('size'), 12)
+  const startIndex = (page - 1) * size
+
+  return {
+    records: records.slice(startIndex, startIndex + size),
+    total: records.length,
+    page,
+    size,
+    pages: Math.ceil(records.length / size),
+  }
+}
+
+function resolveMockUser(options: AuthSessionOptions = {}) {
+  const role = options.role ?? 'student'
+  const user = mockUserByRole[role]
+  return {
+    ...user,
+    permissions: options.permissions ?? user.permissions,
+  }
+}
+
+export async function setupAuthenticatedSession(page: Page, options: AuthSessionOptions = {}) {
+  await page.addInitScript(() => {
+    sessionStorage.setItem('access_token', 'e2e-access-token')
+    sessionStorage.setItem('refresh_token', 'e2e-refresh-token')
+  })
+
+  const user = resolveMockUser(options)
+  await page.route('**/api/auth/me', (route) => fulfillJson(route, success(user)))
+}
+
+export async function mockReservationCalendarApis(page: Page, options: CalendarMockOptions = {}) {
+  const equipmentId = options.equipmentId ?? defaultEquipmentId
+  const slots = options.slots ?? mockSlotsWithGap
+
+  await page.route(new RegExp(`/api/equipment/${equipmentId}$`), (route) =>
+    fulfillJson(route, success({ ...mockEquipment, id: equipmentId })),
+  )
+  await page.route(new RegExp(`/api/equipment/${equipmentId}/slots(?:\\?.*)?$`), (route) =>
+    fulfillJson(route, success(slots)),
+  )
+}
+
+export async function mockReservationCalendarFailureApis(page: Page, options: CalendarFailureMockOptions = {}) {
+  const equipmentId = options.equipmentId ?? defaultEquipmentId
+  const failEquipment = options.failEquipment ?? false
+  const failSlots = options.failSlots ?? true
+  const failMessage = options.failMessage ?? '预约信息加载失败'
+
+  await page.route(new RegExp(`/api/equipment/${equipmentId}$`), (route) =>
+    failEquipment ? fail(route, failMessage) : fulfillJson(route, success({ ...mockEquipment, id: equipmentId })),
+  )
+  await page.route(new RegExp(`/api/equipment/${equipmentId}/slots(?:\\?.*)?$`), (route) =>
+    failSlots ? fail(route, failMessage) : fulfillJson(route, success(mockSlotsWithGap)),
+  )
+}
+
+export async function mockStudentEquipmentApis(page: Page, options: StudentEquipmentMockOptions = {}) {
+  const equipmentList = options.equipmentList ?? defaultStudentEquipmentList
+  const equipmentById = new Map<number, MockEquipmentRecord>(equipmentList.map((item) => [item.id, item]))
+
+  await page.route(/\/api\/equipment(?:\?.*)?$/, (route) => {
+    if (route.request().method() !== 'GET') {
+      return route.continue()
+    }
+
+    const requestUrl = new URL(route.request().url())
+    const status = requestUrl.searchParams.get('status')
+    const category = requestUrl.searchParams.get('category')
+    const labId = requestUrl.searchParams.get('labId')
+    const keyword = requestUrl.searchParams.get('keyword')?.trim().toLowerCase()
+
+    let records = equipmentList
+    if (status) {
+      records = records.filter((item) => item.status === status)
+    }
+    if (category) {
+      records = records.filter((item) => item.category === category)
+    }
+    if (labId) {
+      records = records.filter((item) => String(item.labId) === labId)
+    }
+    if (keyword) {
+      records = records.filter((item) =>
+        [item.name, item.model, item.labName].some((text) => text.toLowerCase().includes(keyword)),
+      )
+    }
+
+    return fulfillJson(route, success(buildPagedData(records, route.request().url())))
+  })
+
+  await page.route(/\/api\/equipment\/\d+(?:\?.*)?$/, (route) => {
+    if (route.request().method() !== 'GET') {
+      return route.continue()
+    }
+
+    const matched = route.request().url().match(/\/api\/equipment\/(\d+)(?:\?.*)?$/)
+    const equipmentId = matched ? Number(matched[1]) : NaN
+    const equipment = equipmentById.get(equipmentId)
+
+    if (!equipment) {
+      return fail(route, '设备不存在')
+    }
+    return fulfillJson(route, success(equipment))
+  })
+}
+
+export async function mockMyReservationsApis(page: Page, options: MyReservationsMockOptions = {}) {
+  const records = options.records ?? defaultMyReservationRecords
+
+  await page.route(/\/api\/reservations(?:\?.*)?$/, (route) => {
+    if (route.request().method() !== 'GET') {
+      return route.continue()
+    }
+
+    const requestUrl = new URL(route.request().url())
+    const status = requestUrl.searchParams.get('status')
+    const userId = requestUrl.searchParams.get('userId')
+
+    let filteredRecords = records
+    if (status) {
+      filteredRecords = filteredRecords.filter((item) => item.status === status)
+    }
+    if (userId) {
+      filteredRecords = filteredRecords.filter((item) => String(item.userId) === userId)
+    }
+
+    return fulfillJson(route, success(buildPagedData(filteredRecords, route.request().url())))
+  })
+
+  await page.route(/\/api\/reservations\/\d+\/cancel(?:\?.*)?$/, (route) => {
+    if (route.request().method() !== 'POST') {
+      return route.continue()
+    }
+
+    const matched = route.request().url().match(/\/api\/reservations\/(\d+)\/cancel(?:\?.*)?$/)
+    const reservationId = matched ? Number(matched[1]) : NaN
+    if (Number.isFinite(reservationId)) {
+      options.onCancel?.(reservationId)
+    }
+
+    return fulfillJson(route, success(null))
+  })
+}
+
+export async function mockReservationSubmitApis(page: Page, onCreateReservation: () => void) {
+  await page.route('**/api/reservations', (route) => {
+    const method = route.request().method()
+    if (method === 'POST') {
+      onCreateReservation()
+      return fulfillJson(
+        route,
+        success({
+          id: 9527,
+          equipmentId: defaultEquipmentId,
+        }),
+      )
+    }
+
+    if (method === 'GET') {
+      return fulfillJson(
+        route,
+        success({
+          records: [],
+          total: 0,
+          page: 1,
+          size: 12,
+          pages: 0,
+        }),
+      )
+    }
+
+    return route.continue()
+  })
+}
+
+export async function mockReservationSubmitDelayedApis(
+  page: Page,
+  delayMs: number,
+  onCreateReservation: () => void,
+) {
+  await page.route('**/api/reservations', async (route) => {
+    const method = route.request().method()
+    if (method === 'POST') {
+      onCreateReservation()
+      await new Promise((resolve) => setTimeout(resolve, delayMs))
+      return fulfillJson(
+        route,
+        success({
+          id: 9527,
+          equipmentId: defaultEquipmentId,
+        }),
+      )
+    }
+
+    if (method === 'GET') {
+      return fulfillJson(
+        route,
+        success({
+          records: [],
+          total: 0,
+          page: 1,
+          size: 12,
+          pages: 0,
+        }),
+      )
+    }
+
+    return route.continue()
+  })
+}
+
+export async function mockReservationSubmitFailureApis(
+  page: Page,
+  onCreateReservation: () => void,
+  failMessage = '预约失败模拟',
+) {
+  await page.route('**/api/reservations', (route) => {
+    const method = route.request().method()
+    if (method === 'POST') {
+      onCreateReservation()
+      return fail(route, failMessage)
+    }
+
+    if (method === 'GET') {
+      return fulfillJson(
+        route,
+        success({
+          records: [],
+          total: 0,
+          page: 1,
+          size: 12,
+          pages: 0,
+        }),
+      )
+    }
+
+    return route.continue()
+  })
+}
+
+export async function mockAdminReviewApis(page: Page, options: ReviewMockOptions = {}) {
+  const pendingRecords = options.pendingRecords ?? mockPendingReviews
+  const reviewedRecords = options.reviewedRecords ?? mockReviewedReviews
+
+  await page.route(new RegExp('/api/reviews/pending(?:\\?.*)?$'), (route) =>
+    fulfillJson(route, success(pageResult(pendingRecords, 1, 50))),
+  )
+  await page.route(new RegExp('/api/reviews/completed(?:\\?.*)?$'), (route) =>
+    fulfillJson(route, success(pageResult(reviewedRecords, 1, 50))),
+  )
+  await page.route('**/api/reviews', (route) => {
+    if (route.request().method() === 'POST') {
+      options.onSubmitReview?.()
+      return fulfillJson(route, success(null))
+    }
+    return route.continue()
+  })
+}
+
+export async function mockAdminRulesApis(page: Page, options: RulesMockOptions = {}) {
+  let records = (options.rules ?? mockRules).map((rule) => ({ ...rule }))
+
+  await page.route(new RegExp('/api/rules(?:\\?.*)?$'), (route) => {
+    const method = route.request().method()
+    if (method === 'GET') {
+      return fulfillJson(route, success(pageResult(records, 1, 100)))
+    }
+    return route.continue()
+  })
+
+  await page.route(new RegExp('/api/rules/\\d+/toggle$'), (route) => {
+    if (route.request().method() !== 'PATCH') {
+      return route.continue()
+    }
+    const id = Number(route.request().url().match(/\/rules\/(\d+)\/toggle$/)?.[1])
+    const payload = route.request().postDataJSON() as { enabled?: boolean } | null
+    const nextEnabled = payload?.enabled
+    if (Number.isFinite(id) && typeof nextEnabled === 'boolean') {
+      records = records.map((rule) => (rule.id === id ? { ...rule, enabled: nextEnabled } : rule))
+    }
+    return fulfillJson(route, success(null))
+  })
+
+  await page.route(new RegExp('/api/rules/\\d+$'), (route) => {
+    const method = route.request().method()
+    if (method === 'DELETE') {
+      const id = Number(route.request().url().match(/\/rules\/(\d+)$/)?.[1])
+      if (Number.isFinite(id)) {
+        records = records.filter((rule) => rule.id !== id)
+      }
+      return fulfillJson(route, success(null))
+    }
+
+    if (method === 'PUT') {
+      const id = Number(route.request().url().match(/\/rules\/(\d+)$/)?.[1])
+      const payload = route.request().postDataJSON() as Partial<MockRuleRecord> | null
+      if (Number.isFinite(id) && payload) {
+        records = records.map((rule) => (rule.id === id ? { ...rule, ...payload } : rule))
+      }
+      return fulfillJson(route, success(null))
+    }
+
+    return route.continue()
+  })
+}

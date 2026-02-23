@@ -2,13 +2,12 @@ import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig 
 import type { ApiResponse } from './types/common'
 import { getErrorMessage } from '@/utils/error-codes'
 import { useAuthStore } from '@/stores/auth'
+import { AUTH_NON_REFRESH_PATHS } from './paths'
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   _retried?: boolean
   _skipRefresh?: boolean
 }
-
-const AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout']
 
 const client: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -30,7 +29,7 @@ function getFreshAccessToken(): Promise<string> {
 
 client.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const req = config as RetryableRequestConfig
-  req._skipRefresh = AUTH_PATHS.some((p) => req.url?.includes(p))
+  req._skipRefresh = AUTH_NON_REFRESH_PATHS.some((p) => req.url?.includes(p))
   const authStore = useAuthStore()
   if (authStore.accessToken) {
     req.headers.Authorization = `Bearer ${authStore.accessToken}`

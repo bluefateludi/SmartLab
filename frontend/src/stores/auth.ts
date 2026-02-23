@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { UserInfo } from '@/api/types/user'
 import { getCurrentUser, logout as logoutApi, refreshToken as refreshTokenApi } from '@/api/modules/auth'
+import { ROLE_ADMIN } from '@/constants/roles'
 import router from '@/router'
 
 interface LogoutOptions {
@@ -67,7 +68,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function hasPermission(permission: string): boolean {
-    if (userRole.value === 'admin') return true
+    if (userRole.value === ROLE_ADMIN) return true
     return permissions.value.includes(permission)
   }
 

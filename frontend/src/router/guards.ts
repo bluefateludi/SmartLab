@@ -1,5 +1,6 @@
 import type { Router } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { getDashboardPathByRole } from '@/constants/roles'
 
 export function setupGuards(router: Router) {
   router.beforeEach(async (to, _from, next) => {
@@ -20,7 +21,7 @@ export function setupGuards(router: Router) {
         }
       }
       const role = authStore.userRole
-      next(role === 'admin' ? '/admin/dashboard' : '/dashboard')
+      next(getDashboardPathByRole(role))
       return
     }
 
@@ -50,7 +51,7 @@ export function setupGuards(router: Router) {
 
     if (requiredRoles.length > 0 && !authStore.hasRole(requiredRoles)) {
       const role = authStore.userRole
-      next(role === 'admin' ? '/admin/dashboard' : '/dashboard')
+      next(getDashboardPathByRole(role))
       return
     }
 

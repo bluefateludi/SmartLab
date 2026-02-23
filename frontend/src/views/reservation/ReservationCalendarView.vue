@@ -10,6 +10,8 @@ import type { Equipment } from '@/api/types/equipment'
 import type { TimeSlot } from '@/api/types/reservation'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import TimeSlotGrid from '@/components/reservation/TimeSlotGrid.vue'
+import { RESERVATION_CALENDAR_TEXT } from '@/constants/reservation'
+import { formatDate } from '@/utils/date'
 
 const route = useRoute()
 const router = useRouter()
@@ -22,7 +24,7 @@ const equipmentId = computed(() => {
   const n = Number(route.params.equipmentId)
   return Number.isFinite(n) ? n : 0
 })
-const dateStr = computed(() => new Date(selectedDate.value).toISOString().slice(0, 10))
+const dateStr = computed(() => formatDate(new Date(selectedDate.value)))
 
 const { data: equipment, isLoading: equipLoading, isError: equipError } = useQuery<Equipment>({
   queryKey: ['equipment', 'detail', equipmentId],
@@ -63,17 +65,27 @@ function handleDateChange(value: number) {
   selectedSlots.value = []
 }
 
+function isDateDisabled(ts: number): boolean {
+  const current = new Date(ts)
+  current.setHours(0, 0, 0, 0)
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  return current.getTime() < today.getTime()
+}
+
 async function handleSubmit() {
   if (selectedSlots.value.length === 0) {
-    message.warning('请选择预约时段')
+    message.warning(RESERVATION_CALENDAR_TEXT.selectTimeSlotWarning)
     return
   }
   if (!selectedTimeRange.value) {
-    message.error('请选择连续的预约时段')
+    message.error(RESERVATION_CALENDAR_TEXT.selectContinuousSlotError)
     return
   }
   router.push({
-    path: '/reservation/form',
+    path: '/reservation/submit',
     query: {
       equipmentId: String(equipmentId.value),
       date: dateStr.value,
@@ -88,28 +100,33 @@ async function handleSubmit() {
   <div class="space-y-6">
     <NButton text @click="router.back()">
       <template #icon><NIcon><ArrowBackOutline /></NIcon></template>
-      返回
+      {{ RESERVATION_CALENDAR_TEXT.back }}
     </NButton>
 
     <NSpin :show="loading">
-      <NResult v-if="hasError" status="error" title="加载失败" description="无法获取预约信息，请稍后重试" />
+      <NResult
+        v-if="hasError"
+        status="error"
+        :title="RESERVATION_CALENDAR_TEXT.loadFailedTitle"
+        :description="RESERVATION_CALENDAR_TEXT.loadFailedDescription"
+      />
       <template v-else-if="equipment">
         <NCard>
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-xl font-bold text-gray-900">预约：{{ equipment.name }}</h1>
+              <h1 class="text-xl font-bold text-gray-900">{{ RESERVATION_CALENDAR_TEXT.titlePrefix }}{{ equipment.name }}</h1>
               <p class="text-sm text-gray-500 mt-1">{{ equipment.model }} · {{ equipment.labName }}</p>
             </div>
             <StatusBadge :status="equipment.status" />
           </div>
         </NCard>
 
-        <NCard title="选择预约日期与时段">
+        <NCard :title="RESERVATION_CALENDAR_TEXT.selectDateAndSlotTitle">
           <div class="space-y-6">
             <NDatePicker
               :value="selectedDate"
               type="date"
-              :is-date-disabled="(ts: number) => ts < Date.now() - 86400000"
+              :is-date-disabled="isDateDisabled"
               @update:value="handleDateChange"
             />
 
@@ -118,25 +135,28 @@ async function handleSubmit() {
               :selected-slots="selectedSlots"
               @update:selected-slots="selectedSlots = $event"
             />
-            <p v-if="hasGapSelection" class="text-xs text-rose-500 mt-2">请仅选择连续时段，避免跨空档提交。</p>
+            <p v-if="hasGapSelection" class="text-xs text-rose-500 mt-2">{{ RESERVATION_CALENDAR_TEXT.continuousSlotHint }}</p>
 
             <div v-if="selectedTimeRange" class="bg-green-50 rounded-2xl p-4 flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-green-900">已选时段</p>
+                <p class="text-sm font-medium text-green-900">{{ RESERVATION_CALENDAR_TEXT.selectedSlotLabel }}</p>
                 <p class="text-lg font-bold text-green-700">
                   {{ dateStr }} {{ selectedTimeRange.start }} - {{ selectedTimeRange.end }}
                 </p>
               </div>
               <NButton type="primary" class="hidden md:inline-flex" @click="handleSubmit">
-                下一步：填写用途
+                {{ RESERVATION_CALENDAR_TEXT.nextStepButton }}
               </NButton>
             </div>
           </div>
         </NCard>
 
         <!-- Sticky mobile submit -->
-        <div v-if="selectedTimeRange" class="fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-md p-4 border-t border-gray-100 z-50 md:hidden safe-area-pb">
-          <NButton type="primary" block size="large" @click="handleSubmit">下一步：填写用途</NButton>
+        <div
+          v-if="selectedTimeRange"
+          class="fixed bottom-[72px] left-0 w-full bg-white/90 backdrop-blur-md p-4 border-t border-gray-100 z-50 md:hidden safe-area-pb"
+        >
+          <NButton type="primary" block size="large" @click="handleSubmit">{{ RESERVATION_CALENDAR_TEXT.nextStepButton }}</NButton>
         </div>
       </template>
     </NSpin>

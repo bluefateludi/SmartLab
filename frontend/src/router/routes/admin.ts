@@ -1,10 +1,11 @@
 import type { RouteRecordRaw } from 'vue-router'
+import { ROLE_ADMIN } from '@/constants/roles'
 
 const adminRoutes: RouteRecordRaw[] = [
   {
     path: '/admin',
     component: () => import('@/layouts/AdminLayout.vue'),
-    meta: { requiresAuth: true, roles: ['admin'] },
+    meta: { requiresAuth: true, roles: [ROLE_ADMIN] },
     children: [
       {
         path: '',

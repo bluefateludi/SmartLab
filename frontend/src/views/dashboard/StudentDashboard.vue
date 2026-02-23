@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { NCard, NButton, NIcon, NProgress, NEmpty, NSpin, NResult } from 'naive-ui'
-import { AddOutline, CalendarOutline } from '@vicons/ionicons5'
+import { NCard, NButton, NIcon, NProgress, NSpin, NResult } from 'naive-ui'
+import { AddOutline, CalendarOutline, TimeOutline, CheckmarkCircleOutline, HardwareChipOutline, InformationCircleOutline } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { useAuthStore } from '@/stores/auth'
@@ -33,6 +33,9 @@ const hasError = computed(() => resError.value || equipError.value)
 const myReservations = computed(() => reserveData.value?.records ?? [])
 const availableEquipment = computed(() => equipData.value?.records ?? [])
 
+const pendingCount = computed(() => myReservations.value.filter(r => r.status === 'pending').length)
+const approvedCount = computed(() => myReservations.value.filter(r => ['approved', 'in-use'].includes(r.status)).length)
+
 function handleBookEquipment(id: number) {
   router.push(`/reservation/${id}`)
 }
@@ -43,7 +46,7 @@ function handleReservationDetail(id: number) {
 </script>
 
 <template>
-  <div class="space-y-8">
+  <div class="space-y-5">
     <div class="bg-gradient-to-r from-green-400 to-emerald-600 rounded-3xl p-6 text-white">
       <div class="flex items-center justify-between flex-wrap gap-4">
         <div>
@@ -80,6 +83,36 @@ function handleReservationDetail(id: number) {
       </div>
     </div>
 
+    <div class="grid grid-cols-3 gap-4">
+      <div class="animate-fade-in-up stagger-1 bg-white/80 border border-green-200 rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-green-600">
+          <NIcon size="22"><CalendarOutline /></NIcon>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-gray-900">{{ reserveData?.total ?? 0 }}</div>
+          <div class="text-xs text-gray-500">总预约数</div>
+        </div>
+      </div>
+      <div class="animate-fade-in-up stagger-2 bg-white/80 border border-amber-200 rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
+          <NIcon size="22"><TimeOutline /></NIcon>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-gray-900">{{ pendingCount }}</div>
+          <div class="text-xs text-gray-500">待审核</div>
+        </div>
+      </div>
+      <div class="animate-fade-in-up stagger-3 bg-white/80 border border-emerald-200 rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+          <NIcon size="22"><CheckmarkCircleOutline /></NIcon>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-gray-900">{{ approvedCount }}</div>
+          <div class="text-xs text-gray-500">已通过</div>
+        </div>
+      </div>
+    </div>
+
     <NSpin :show="loading">
       <NResult v-if="hasError" status="error" title="加载失败" description="无法获取数据，请稍后重试" />
       <section v-else>
@@ -91,32 +124,47 @@ function handleReservationDetail(id: number) {
           <NButton text type="primary" @click="router.push('/my-reservations')">查看全部</NButton>
         </div>
         <div v-if="myReservations.length" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <ReservationCard
-            v-for="r in myReservations"
-            :key="r.id"
-            :reservation="r"
-            @detail="handleReservationDetail"
-          />
+          <div v-for="(r, i) in myReservations" :key="r.id" class="animate-fade-in-up" :style="{ animationDelay: `${(i + 1) * 50}ms` }">
+            <ReservationCard :reservation="r" @detail="handleReservationDetail" />
+          </div>
         </div>
-        <NEmpty v-else description="暂无预约记录" />
+        <div v-else class="flex flex-col items-center py-8">
+          <div class="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mb-3">
+            <NIcon size="28" color="#22C55E"><CalendarOutline /></NIcon>
+          </div>
+          <p class="text-sm text-gray-500 mb-3">暂无预约记录</p>
+          <NButton type="primary" size="small" @click="router.push('/equipment')">去预约设备</NButton>
+        </div>
       </section>
 
-      <section class="mt-8">
+      <section class="mt-5">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-semibold text-gray-900">推荐可用设备</h2>
           <NButton text type="primary" @click="router.push('/equipment')">浏览全部</NButton>
         </div>
         <div v-if="availableEquipment.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <EquipmentCard
-            v-for="e in availableEquipment"
-            :key="e.id"
-            :equipment="e"
-            @book="handleBookEquipment"
-            @detail="(id) => router.push(`/equipment/${id}`)"
-          />
+          <div v-for="(e, i) in availableEquipment" :key="e.id" class="animate-fade-in-up" :style="{ animationDelay: `${(i + 1) * 50}ms` }">
+            <EquipmentCard :equipment="e" @book="handleBookEquipment" @detail="(id) => router.push(`/equipment/${id}`)" />
+          </div>
         </div>
-        <NEmpty v-else description="暂无可用设备" />
+        <div v-else class="flex flex-col items-center py-8">
+          <div class="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mb-3">
+            <NIcon size="28" color="#22C55E"><HardwareChipOutline /></NIcon>
+          </div>
+          <p class="text-sm text-gray-500 mb-3">暂无可用设备</p>
+          <NButton type="primary" size="small" @click="router.push('/labs')">浏览实验室</NButton>
+        </div>
       </section>
     </NSpin>
+
+    <div class="animate-fade-in-up stagger-6 bg-green-50 border border-green-200 rounded-2xl p-4 flex items-start gap-3">
+      <div class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center text-green-600 shrink-0 mt-0.5">
+        <NIcon size="18"><InformationCircleOutline /></NIcon>
+      </div>
+      <div class="text-sm text-green-800">
+        <p class="font-medium mb-1">使用提示</p>
+        <p class="text-green-600">保持良好的信用积分可享受更多预约权限。请按时使用已预约的设备，取消预约请提前操作。</p>
+      </div>
+    </div>
   </div>
 </template>

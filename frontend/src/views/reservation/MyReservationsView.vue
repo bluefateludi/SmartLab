@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, computed } from 'vue'
-import { NSelect, NEmpty, NSpin, NPagination, NResult, useMessage, NPopconfirm } from 'naive-ui'
+import { NSelect, NButton, NIcon, NSpin, NPagination, NResult, useMessage, NPopconfirm } from 'naive-ui'
+import { CalendarOutline } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import { getReservationList, cancelReservation } from '@/api/modules/reservation'
@@ -8,6 +9,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useDictStore } from '@/stores/dict'
 import type { Reservation, ReservationStatus } from '@/api/types/reservation'
 import ReservationCard from '@/components/reservation/ReservationCard.vue'
+import { MY_RESERVATIONS_TEXT } from '@/constants/reservation'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -48,11 +50,11 @@ const total = computed(() => pageData.value?.total ?? 0)
 const cancelMutation = useMutation({
   mutationFn: cancelReservation,
   onSuccess: () => {
-    message.success('预约已取消')
+    message.success(MY_RESERVATIONS_TEXT.cancelSuccess)
     queryClient.invalidateQueries({ queryKey: ['reservations'] })
   },
   onError: () => {
-    message.error('取消失败')
+    message.error(MY_RESERVATIONS_TEXT.cancelFailed)
   },
 })
 
@@ -66,31 +68,46 @@ function handleDetail(id: number) {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-900">我的预约</h1>
+      <h1 class="text-2xl font-bold text-gray-900">{{ MY_RESERVATIONS_TEXT.title }}</h1>
       <NSelect
         v-model:value="query.status"
         :options="statusOptions"
-        placeholder="全部状态"
+        :placeholder="MY_RESERVATIONS_TEXT.statusPlaceholder"
         clearable
         class="w-36"
         @update:value="() => { query.page = 1 }"
       />
     </div>
 
+    <div class="flex items-center gap-3 text-sm text-gray-500">
+      <span>{{ MY_RESERVATIONS_TEXT.totalPrefix }} <strong class="text-gray-900">{{ total }}</strong> {{ MY_RESERVATIONS_TEXT.totalSuffix }}</span>
+    </div>
+
     <NSpin :show="loading">
-      <NResult v-if="isError" status="error" title="加载失败" description="无法获取预约列表，请稍后重试" />
+      <NResult
+        v-if="isError"
+        status="error"
+        :title="MY_RESERVATIONS_TEXT.loadFailedTitle"
+        :description="MY_RESERVATIONS_TEXT.loadFailedDescription"
+      />
       <div v-else-if="reservations.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <ReservationCard
-          v-for="r in reservations"
-          :key="r.id"
-          :reservation="r"
-          @cancel="handleCancel"
-          @detail="handleDetail"
-        />
+        <div v-for="(r, index) in reservations" :key="r.id" class="animate-fade-in-up" :style="{ animationDelay: `${(index + 1) * 50}ms` }">
+          <ReservationCard
+            :reservation="r"
+            @cancel="handleCancel"
+            @detail="handleDetail"
+          />
+        </div>
       </div>
-      <NEmpty v-else description="暂无预约记录" />
+      <div v-else class="flex flex-col items-center py-10">
+        <div class="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mb-3">
+          <NIcon size="28" color="#22C55E"><CalendarOutline /></NIcon>
+        </div>
+        <p class="text-sm text-gray-500 mb-3">{{ MY_RESERVATIONS_TEXT.emptyText }}</p>
+        <NButton type="primary" size="small" @click="router.push('/equipment')">{{ MY_RESERVATIONS_TEXT.toReservationButton }}</NButton>
+      </div>
     </NSpin>
 
     <div v-if="total > query.size" class="flex justify-center">

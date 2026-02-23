@@ -6,12 +6,15 @@ import {
   NInput,
   NButton,
   NSelect,
+  NIcon,
   useMessage,
   type FormInst,
   type FormRules,
 } from 'naive-ui'
+import { PersonOutline, FlashOutline, StarOutline } from '@vicons/ionicons5'
 import { RouterLink, useRouter } from 'vue-router'
 import { register } from '@/api/modules/auth'
+import { ROLE_STUDENT, ROLE_TEACHER } from '@/constants/roles'
 
 const formRef = ref<FormInst | null>(null)
 const loading = ref(false)
@@ -25,12 +28,12 @@ const model = reactive({
   realName: '',
   email: '',
   phone: '',
-  role: null as 'teacher' | 'student' | null,
+  role: null as typeof ROLE_TEACHER | typeof ROLE_STUDENT | null,
   department: '',
   studentId: '',
 })
 
-const showStudentId = computed(() => model.role === 'student')
+const showStudentId = computed(() => model.role === ROLE_STUDENT)
 
 const rules: FormRules = {
   username: [
@@ -60,8 +63,8 @@ const rules: FormRules = {
 }
 
 const roleOptions = [
-  { label: '学生', value: 'student' },
-  { label: '教师', value: 'teacher' },
+  { label: '学生', value: ROLE_STUDENT },
+  { label: '教师', value: ROLE_TEACHER },
 ]
 
 async function handleSubmit() {
@@ -93,12 +96,53 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="w-full max-w-lg">
-    <div class="bg-white/80 border border-green-200 rounded-3xl shadow-md shadow-green-100/40 overflow-hidden">
-      <div class="h-2 bg-gradient-to-r from-green-400 to-emerald-600" />
-      <div class="p-8 pt-6">
+  <div class="w-full max-w-5xl">
+    <div class="bg-white/80 border border-green-200 rounded-3xl shadow-2xl shadow-green-100/40 overflow-hidden grid grid-cols-1 md:grid-cols-5">
+      <!-- Left panel: brand/features (hidden on mobile), 2 cols -->
+      <div class="hidden md:flex md:col-span-2 flex-col justify-center bg-gradient-to-br from-green-400 to-emerald-600 p-10 text-white">
+        <div class="mb-8">
+          <div class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur mb-4">
+            <span class="text-white text-2xl font-bold">C</span>
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight">加入我们</h2>
+          <p class="text-green-100 mt-2 text-sm leading-relaxed">注册即可开始预约实验室设备</p>
+        </div>
+        <div class="space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0 mt-0.5">
+              <NIcon size="16" color="#fff"><PersonOutline /></NIcon>
+            </div>
+            <div>
+              <p class="font-medium text-sm">多角色支持</p>
+              <p class="text-green-200 text-xs">支持学生和教师身份注册</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0 mt-0.5">
+              <NIcon size="16" color="#fff"><FlashOutline /></NIcon>
+            </div>
+            <div>
+              <p class="font-medium text-sm">快速开始</p>
+              <p class="text-green-200 text-xs">注册后即可浏览和预约设备</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0 mt-0.5">
+              <NIcon size="16" color="#fff"><StarOutline /></NIcon>
+            </div>
+            <div>
+              <p class="font-medium text-sm">信用初始</p>
+              <p class="text-green-200 text-xs">新用户默认 100 信用积分</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right panel: register form, 3 cols -->
+      <div class="md:col-span-3 p-8 pt-6">
+        <div class="md:hidden h-2 bg-gradient-to-r from-green-400 to-emerald-600 -mx-8 -mt-6 mb-6" />
         <div class="text-center mb-6">
-          <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-green-400 to-emerald-600 shadow-lg shadow-green-200/40 mb-3">
+          <div class="md:hidden inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-green-400 to-emerald-600 shadow-lg shadow-green-200/40 mb-3">
             <span class="text-white text-xl font-bold">C</span>
           </div>
           <h1 class="text-2xl font-bold text-gray-900 tracking-tight">创建账号</h1>

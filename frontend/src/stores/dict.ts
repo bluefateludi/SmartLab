@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { ROLE_ADMIN, ROLE_STUDENT, ROLE_TEACHER } from '@/constants/roles'
 
 interface DictItem {
   label: string
@@ -33,9 +34,9 @@ export const useDictStore = defineStore('dict', () => {
       { label: '使用中', value: 'in-use' },
     ],
     userRole: [
-      { label: '管理员', value: 'admin' },
-      { label: '教师', value: 'teacher' },
-      { label: '学生', value: 'student' },
+      { label: '管理员', value: ROLE_ADMIN },
+      { label: '教师', value: ROLE_TEACHER },
+      { label: '学生', value: ROLE_STUDENT },
     ],
   })
 

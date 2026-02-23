@@ -15,6 +15,7 @@ import {
 import { ArrowBackOutline } from '@vicons/ionicons5'
 import { useRoute, useRouter } from 'vue-router'
 import { useReservation } from '@/composables/useReservation'
+import { RESERVATION_FORM_TEXT } from '@/constants/reservation'
 
 const route = useRoute()
 const router = useRouter()
@@ -33,14 +34,14 @@ const model = reactive({
 })
 
 const rules: FormRules = {
-  purpose: { required: true, message: '请输入使用目的', trigger: 'blur' },
-  participants: { required: true, type: 'number', min: 1, message: '请输入参与人数', trigger: 'blur' },
+  purpose: { required: true, message: RESERVATION_FORM_TEXT.purposeRequired, trigger: 'blur' },
+  participants: { required: true, type: 'number', min: 1, message: RESERVATION_FORM_TEXT.participantsRequired, trigger: 'blur' },
 }
 
 const selectedPeriod = computed(() =>
   model.date && model.startTime && model.endTime
     ? `${model.date} ${model.startTime} - ${model.endTime}`
-    : '未选择，请返回上一步选择时段',
+    : RESERVATION_FORM_TEXT.noSelectedPeriod,
 )
 
 const canSubmit = computed(() => !!model.equipmentId && !!model.date && !!model.startTime && !!model.endTime)
@@ -60,7 +61,7 @@ async function handleSubmit() {
     return
   }
   if (!model.equipmentId || !model.date || !model.startTime || !model.endTime) {
-    message.warning('缺少必要参数，请从设备预约页面进入')
+    message.warning(RESERVATION_FORM_TEXT.missingParamsWarning)
     return
   }
   await submit({
@@ -76,30 +77,30 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4">
     <NButton text @click="router.back()">
       <template #icon><NIcon><ArrowBackOutline /></NIcon></template>
-      返回
+      {{ RESERVATION_FORM_TEXT.back }}
     </NButton>
 
-    <NCard title="提交预约">
+    <NCard :title="RESERVATION_FORM_TEXT.cardTitle">
       <div class="mb-4 rounded-2xl bg-green-50 px-4 py-3 text-sm">
-        <p class="text-green-700">已选时段</p>
+        <p class="text-green-700">{{ RESERVATION_FORM_TEXT.selectedSlotLabel }}</p>
         <p class="font-medium text-green-800">{{ selectedPeriod }}</p>
       </div>
-      <NForm ref="formRef" :model="model" :rules="rules" label-placement="top" class="max-w-lg">
-        <NFormItem path="purpose" label="使用目的">
-          <NInput v-model:value="model.purpose" type="textarea" :rows="3" placeholder="请描述预约用途" />
+      <NForm ref="formRef" :model="model" :rules="rules" label-placement="top" class="max-w-2xl">
+        <NFormItem path="purpose" :label="RESERVATION_FORM_TEXT.purposeLabel">
+          <NInput v-model:value="model.purpose" type="textarea" :rows="3" :placeholder="RESERVATION_FORM_TEXT.purposePlaceholder" />
         </NFormItem>
-        <NFormItem path="participants" label="参与人数">
+        <NFormItem path="participants" :label="RESERVATION_FORM_TEXT.participantsLabel">
           <NInputNumber v-model:value="model.participants" :min="1" :max="50" class="w-full" />
         </NFormItem>
-        <NFormItem path="remark" label="备注">
-          <NInput v-model:value="model.remark" type="textarea" :rows="2" placeholder="可选备注" />
+        <NFormItem path="remark" :label="RESERVATION_FORM_TEXT.remarkLabel">
+          <NInput v-model:value="model.remark" type="textarea" :rows="2" :placeholder="RESERVATION_FORM_TEXT.remarkPlaceholder" />
         </NFormItem>
         <div class="flex gap-3">
-          <NButton type="primary" :loading="submitting" :disabled="!canSubmit" @click="handleSubmit">提交预约</NButton>
-          <NButton @click="router.back()">取消</NButton>
+          <NButton type="primary" :loading="submitting" :disabled="!canSubmit" @click="handleSubmit">{{ RESERVATION_FORM_TEXT.submitButton }}</NButton>
+          <NButton @click="router.back()">{{ RESERVATION_FORM_TEXT.cancelButton }}</NButton>
         </div>
       </NForm>
     </NCard>

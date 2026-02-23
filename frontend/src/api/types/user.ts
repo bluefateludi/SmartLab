@@ -1,3 +1,5 @@
+import type { UserRole } from '@/constants/roles'
+
 export interface UserInfo {
   id: number
   username: string
@@ -5,7 +7,7 @@ export interface UserInfo {
   email: string
   phone: string
   avatar?: string
-  role: 'admin' | 'teacher' | 'student'
+  role: UserRole
   department: string
   creditScore: number
   status: 'active' | 'disabled'
@@ -30,7 +32,7 @@ export interface RegisterParams {
   realName: string
   email: string
   phone: string
-  role: 'teacher' | 'student'
+  role: Exclude<UserRole, 'admin'>
   department: string
   studentId?: string
 }

@@ -95,7 +95,7 @@ async function handleAdjust() {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4">
     <NButton text @click="router.back()">
       <template #icon><NIcon><ArrowBackOutline /></NIcon></template>
       返回
@@ -115,6 +115,9 @@ async function handleAdjust() {
         <div class="grid grid-cols-3 gap-4">
           <NCard>
             <NStatistic label="当前积分" :value="user.creditScore" />
+            <span v-if="user.creditScore >= 80" class="text-xs text-green-600">信用良好</span>
+            <span v-else-if="user.creditScore >= 60" class="text-xs text-yellow-600">信用一般</span>
+            <span v-else class="text-xs text-red-600">信用较低</span>
           </NCard>
           <NCard>
             <NStatistic label="用户角色" :value="user.role" />

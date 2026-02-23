@@ -1,10 +1,11 @@
 import type { RouteRecordRaw } from 'vue-router'
+import { ROLE_STUDENT, ROLE_TEACHER } from '@/constants/roles'
 
 const studentRoutes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/layouts/StudentLayout.vue'),
-    meta: { requiresAuth: true, roles: ['student', 'teacher'] },
+    meta: { requiresAuth: true, roles: [ROLE_STUDENT, ROLE_TEACHER] },
     children: [
       {
         path: '',
