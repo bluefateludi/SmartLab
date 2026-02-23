@@ -152,49 +152,48 @@ async function handleSubmit() {
 <template>
   <div class="max-w-4xl mx-auto">
     <!-- Breadcrumb -->
-    <nav class="flex items-center gap-2 text-sm animate-fade-in-up">
+    <nav class="flex items-center gap-2 text-sm font-mono">
       <button
-        class="flex items-center gap-1 text-gray-500 hover:text-emerald-600 transition-colors"
+        class="flex items-center gap-1 text-black font-bold hover:text-[#ff006e] transition-colors uppercase"
         @click="router.push('/admin/equipment')"
       >
         <NIcon :size="16"><ArrowBackOutline /></NIcon>
         设备列表
       </button>
-      <span class="text-gray-300">/</span>
-      <span class="text-gray-500">{{ pageTitle }}</span>
+      <span class="text-black font-black">/</span>
+      <span class="text-black/60 font-bold">{{ pageTitle }}</span>
     </nav>
 
     <!-- Page Header -->
-    <div class="mt-4 animate-fade-in-up" style="animation-delay: 60ms">
-      <h1 class="text-2xl lg:text-3xl font-bold text-gray-900">{{ pageTitle }}</h1>
-      <p class="text-gray-500 mt-1">{{ pageSubtitle }}</p>
+    <div class="mt-4">
+      <h1 class="text-2xl lg:text-3xl font-black uppercase text-black font-mono">{{ pageTitle }}</h1>
+      <p class="font-mono text-black/60 mt-1 font-bold">{{ pageSubtitle }}</p>
     </div>
 
     <!-- Form Card -->
     <div
-      class="bg-white/70 backdrop-blur-xl border border-gray-100/80 rounded-3xl p-6 lg:p-8 mt-6 animate-fade-in-up"
-      style="animation-delay: 120ms"
+      class="bg-white border-2 md:border-4 border-black rounded-none p-6 lg:p-8 mt-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]"
     >
       <NForm ref="formRef" :model="model" :rules="rules" label-placement="top">
         <!-- Section: Image -->
         <div>
-          <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">设备图片</h3>
+          <h3 class="text-sm font-black text-black uppercase tracking-wider mb-4 font-mono bg-[#ffbe0b] border-2 border-black rounded-none inline-block px-3 py-1">设备图片</h3>
           <div
-            class="w-48 h-36 rounded-2xl border-2 border-dashed border-gray-200 hover:border-emerald-400 transition-colors cursor-pointer flex items-center justify-center overflow-hidden relative group"
+            class="w-48 h-36 rounded-none border-2 md:border-4 border-dashed border-black hover:border-[#ff006e] transition-colors cursor-pointer flex items-center justify-center overflow-hidden relative group"
             @click="fileInputRef?.click()"
           >
             <template v-if="imagePreview">
               <img :src="imagePreview" class="w-full h-full object-cover" />
-              <div class="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <div class="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <NIcon :size="24" color="#fff"><ImageOutline /></NIcon>
-                <span class="text-xs text-white mt-1">更换图片</span>
+                <span class="text-xs text-white mt-1 font-mono font-bold uppercase">更换图片</span>
               </div>
             </template>
             <template v-else>
               <div class="flex flex-col items-center">
-                <NIcon :size="32" class="text-gray-300"><ImageOutline /></NIcon>
-                <span class="text-xs text-gray-400 mt-2">点击上传图片</span>
-                <span class="text-xs text-gray-300 mt-0.5">支持 JPG、PNG，最大 10MB</span>
+                <NIcon :size="32" class="text-black/30"><ImageOutline /></NIcon>
+                <span class="text-xs font-mono font-bold text-black/50 mt-2 uppercase">点击上传图片</span>
+                <span class="text-xs font-mono text-black/30 mt-0.5">支持 JPG、PNG，最大 10MB</span>
               </div>
             </template>
           </div>
@@ -207,11 +206,11 @@ async function handleSubmit() {
           />
         </div>
 
-        <div class="border-t border-gray-100 my-6" />
+        <div class="border-t-2 border-black/20 my-6" />
 
         <!-- Section: Basic Info -->
         <div>
-          <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">基本信息</h3>
+          <h3 class="text-sm font-black text-black uppercase tracking-wider mb-4 font-mono bg-[#00b4d8] border-2 border-black rounded-none inline-block px-3 py-1">基本信息</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
             <NFormItem path="name" label="设备名称">
               <NInput v-model:value="model.name" placeholder="请输入设备名称" />
@@ -228,11 +227,11 @@ async function handleSubmit() {
           </div>
         </div>
 
-        <div class="border-t border-gray-100 my-6" />
+        <div class="border-t-2 border-black/20 my-6" />
 
         <!-- Section: Affiliation -->
         <div>
-          <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">归属与来源</h3>
+          <h3 class="text-sm font-black text-black uppercase tracking-wider mb-4 font-mono bg-[#8338ec] text-white border-2 border-black rounded-none inline-block px-3 py-1">归属与来源</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
             <NFormItem path="labId" label="所属实验室">
               <NSelect v-model:value="model.labId" :options="labOptions" filterable placeholder="请选择实验室" />
@@ -249,21 +248,32 @@ async function handleSubmit() {
           </div>
         </div>
 
-        <div class="border-t border-gray-100 my-6" />
+        <div class="border-t-2 border-black/20 my-6" />
 
         <!-- Section: Description -->
         <div>
-          <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">描述信息</h3>
+          <h3 class="text-sm font-black text-black uppercase tracking-wider mb-4 font-mono bg-[#06d6a0] border-2 border-black rounded-none inline-block px-3 py-1">描述信息</h3>
           <NFormItem path="description" label="设备描述">
             <NInput v-model:value="model.description" type="textarea" :rows="4" placeholder="请输入设备描述" />
           </NFormItem>
         </div>
 
         <!-- Submit Row -->
-        <div class="border-t border-gray-100 pt-6 mt-6">
+        <div class="border-t-2 border-black pt-6 mt-6">
           <div class="flex justify-end gap-3">
-            <NButton size="large" round @click="router.back()">取消</NButton>
-            <NButton type="primary" size="large" round :loading="saving" @click="handleSubmit">
+            <NButton
+              size="large"
+              class="!bg-white !text-black !border-2 md:!border-4 !border-black !rounded-none !font-black !uppercase !font-mono !shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:!shadow-none hover:!translate-x-[3px] hover:!translate-y-[3px] !transition-all"
+              @click="router.back()"
+            >
+              取消
+            </NButton>
+            <NButton
+              size="large"
+              class="!bg-[#ff006e] !text-white !border-2 md:!border-4 !border-black !rounded-none !font-black !uppercase !font-mono !shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:!shadow-none hover:!translate-x-[3px] hover:!translate-y-[3px] !transition-all"
+              :loading="saving"
+              @click="handleSubmit"
+            >
               {{ isEdit ? '保存修改' : '创建设备' }}
             </NButton>
           </div>

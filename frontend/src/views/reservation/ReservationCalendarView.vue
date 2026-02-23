@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { NCard, NButton, NIcon, NDatePicker, NSpin, NResult, useMessage } from 'naive-ui'
+import { NIcon, NDatePicker, NSpin, NResult, useMessage } from 'naive-ui'
 import { ArrowBackOutline } from '@vicons/ionicons5'
 import { getEquipmentDetail } from '@/api/modules/equipment'
 import { getTimeSlots } from '@/api/modules/reservation'
@@ -98,10 +98,13 @@ async function handleSubmit() {
 
 <template>
   <div class="space-y-6">
-    <NButton text @click="router.back()">
-      <template #icon><NIcon><ArrowBackOutline /></NIcon></template>
+    <button
+      class="inline-flex items-center gap-2 border-4 border-black bg-white px-4 py-2 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+      @click="router.back()"
+    >
+      <NIcon size="18"><ArrowBackOutline /></NIcon>
       {{ RESERVATION_CALENDAR_TEXT.back }}
-    </NButton>
+    </button>
 
     <NSpin :show="loading">
       <NResult
@@ -111,17 +114,18 @@ async function handleSubmit() {
         :description="RESERVATION_CALENDAR_TEXT.loadFailedDescription"
       />
       <template v-else-if="equipment">
-        <NCard>
+        <div class="border-4 border-black bg-white p-6 rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-xl font-bold text-gray-900">{{ RESERVATION_CALENDAR_TEXT.titlePrefix }}{{ equipment.name }}</h1>
-              <p class="text-sm text-gray-500 mt-1">{{ equipment.model }} · {{ equipment.labName }}</p>
+              <h1 class="text-xl font-black uppercase font-mono text-black">{{ RESERVATION_CALENDAR_TEXT.titlePrefix }}{{ equipment.name }}</h1>
+              <p class="text-sm font-mono text-black mt-1">{{ equipment.model }} &middot; {{ equipment.labName }}</p>
             </div>
             <StatusBadge :status="equipment.status" />
           </div>
-        </NCard>
+        </div>
 
-        <NCard :title="RESERVATION_CALENDAR_TEXT.selectDateAndSlotTitle">
+        <div class="border-4 border-black bg-white p-6 rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] mt-6">
+          <h2 class="text-lg font-black uppercase font-mono text-black bg-[#ffbe0b] inline-block px-3 py-1 border-4 border-black mb-6">{{ RESERVATION_CALENDAR_TEXT.selectDateAndSlotTitle }}</h2>
           <div class="space-y-6">
             <NDatePicker
               :value="selectedDate"
@@ -135,28 +139,36 @@ async function handleSubmit() {
               :selected-slots="selectedSlots"
               @update:selected-slots="selectedSlots = $event"
             />
-            <p v-if="hasGapSelection" class="text-xs text-rose-500 mt-2">{{ RESERVATION_CALENDAR_TEXT.continuousSlotHint }}</p>
+            <p v-if="hasGapSelection" class="text-xs font-black font-mono text-[#ff006e] mt-2 border-4 border-[#ff006e] bg-[#ff006e]/10 px-3 py-2 rounded-none">{{ RESERVATION_CALENDAR_TEXT.continuousSlotHint }}</p>
 
-            <div v-if="selectedTimeRange" class="bg-green-50 rounded-2xl p-4 flex items-center justify-between">
+            <div v-if="selectedTimeRange" class="bg-[#06d6a0] border-4 border-black p-4 rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-green-900">{{ RESERVATION_CALENDAR_TEXT.selectedSlotLabel }}</p>
-                <p class="text-lg font-bold text-green-700">
+                <p class="text-sm font-black uppercase font-mono text-black">{{ RESERVATION_CALENDAR_TEXT.selectedSlotLabel }}</p>
+                <p class="text-lg font-black font-mono text-black">
                   {{ dateStr }} {{ selectedTimeRange.start }} - {{ selectedTimeRange.end }}
                 </p>
               </div>
-              <NButton type="primary" class="hidden md:inline-flex" @click="handleSubmit">
+              <button
+                class="hidden md:inline-flex items-center border-4 border-black bg-[#ff006e] text-white px-6 py-3 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+                @click="handleSubmit"
+              >
                 {{ RESERVATION_CALENDAR_TEXT.nextStepButton }}
-              </NButton>
+              </button>
             </div>
           </div>
-        </NCard>
+        </div>
 
         <!-- Sticky mobile submit -->
         <div
           v-if="selectedTimeRange"
-          class="fixed bottom-[72px] left-0 w-full bg-white/90 backdrop-blur-md p-4 border-t border-gray-100 z-50 md:hidden safe-area-pb"
+          class="fixed bottom-[72px] left-0 w-full bg-[#ffbe0b] border-t-4 border-black p-4 z-50 md:hidden safe-area-pb"
         >
-          <NButton type="primary" block size="large" @click="handleSubmit">{{ RESERVATION_CALENDAR_TEXT.nextStepButton }}</NButton>
+          <button
+            class="w-full border-4 border-black bg-[#ff006e] text-white px-6 py-3 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+            @click="handleSubmit"
+          >
+            {{ RESERVATION_CALENDAR_TEXT.nextStepButton }}
+          </button>
         </div>
       </template>
     </NSpin>

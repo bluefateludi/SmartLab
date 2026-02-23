@@ -66,6 +66,15 @@ function handleDelete() {
 }
 
 // Info cards configuration
+const infoCardColors = [
+  'bg-[#00b4d8]',
+  'bg-[#06d6a0]',
+  'bg-[#8338ec]',
+  'bg-[#ffbe0b]',
+  'bg-[#ff006e]',
+  'bg-[#00b4d8]',
+]
+
 const infoCards = computed(() => {
   if (!equipment.value) return []
   const e = equipment.value
@@ -73,22 +82,16 @@ const infoCards = computed(() => {
     {
       label: '序列号',
       value: e.serialNumber,
-      bgClass: 'bg-blue-50',
-      textClass: 'text-blue-500',
       icon: BarcodeOutline,
     },
     {
       label: '设备分类',
       value: dictStore.getDictLabel('equipmentCategory', e.category),
-      bgClass: 'bg-emerald-50',
-      textClass: 'text-emerald-500',
       icon: GridOutline,
     },
     {
       label: '所属实验室',
       value: e.labName,
-      bgClass: 'bg-purple-50',
-      textClass: 'text-purple-500',
       icon: FlaskOutline,
     },
   ]
@@ -96,8 +99,6 @@ const infoCards = computed(() => {
     cards.push({
       label: '制造商',
       value: e.manufacturer,
-      bgClass: 'bg-amber-50',
-      textClass: 'text-amber-500',
       icon: BusinessOutline,
     })
   }
@@ -105,8 +106,6 @@ const infoCards = computed(() => {
     cards.push({
       label: '购入日期',
       value: formatDate(e.purchaseDate),
-      bgClass: 'bg-cyan-50',
-      textClass: 'text-cyan-500',
       icon: CalendarOutline,
     })
   }
@@ -114,8 +113,6 @@ const infoCards = computed(() => {
     cards.push({
       label: '设备价值',
       value: `\u00A5${e.value.toLocaleString()}`,
-      bgClass: 'bg-rose-50',
-      textClass: 'text-rose-500',
       icon: CashOutline,
     })
   }
@@ -135,35 +132,34 @@ const infoCards = computed(() => {
 
     <template v-else-if="equipment">
       <!-- A. Breadcrumb Navigation -->
-      <div class="flex items-center gap-2 text-sm animate-fade-in-up">
+      <div class="flex items-center gap-2 text-sm font-mono">
         <button
-          class="flex items-center gap-1 text-gray-500 hover:text-emerald-600 transition-colors cursor-pointer"
+          class="flex items-center gap-1 text-black font-bold hover:text-[#ff006e] transition-colors cursor-pointer uppercase"
           @click="router.push(`${pathPrefix}/equipment`)"
         >
           <NIcon :size="16"><ArrowBackOutline /></NIcon>
           <span>设备列表</span>
         </button>
-        <span class="text-gray-300">/</span>
-        <span class="text-gray-500 truncate max-w-[200px]">{{ equipment.name }}</span>
+        <span class="text-black font-black">/</span>
+        <span class="text-black/60 truncate max-w-[200px] font-bold">{{ equipment.name }}</span>
       </div>
 
       <!-- B. Hero Card -->
       <div
-        class="bg-white/70 backdrop-blur-xl border border-gray-100/80 rounded-3xl overflow-hidden animate-fade-in-up"
-        style="animation-delay: 60ms"
+        class="bg-white border-2 md:border-4 border-black rounded-none overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]"
       >
         <!-- Top image banner -->
-        <div class="relative h-56 lg:h-72 overflow-hidden">
+        <div class="relative h-56 lg:h-72 overflow-hidden border-b-2 md:border-b-4 border-black">
           <img
             v-if="equipment.image"
             :src="equipment.image"
             :alt="equipment.name"
             class="w-full h-full object-cover"
           />
-          <div v-else class="w-full h-full bg-gradient-to-br from-green-400 to-emerald-600 relative">
-            <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full" />
-            <div class="absolute -bottom-6 -left-6 w-28 h-28 bg-white/10 rounded-full" />
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-white/10 rounded-full" />
+          <div v-else class="w-full h-full bg-[#8338ec] relative">
+            <div class="absolute top-6 right-8 w-32 h-32 bg-[#ffbe0b] border-2 md:border-4 border-black rounded-none rotate-12" />
+            <div class="absolute bottom-4 left-6 w-24 h-24 bg-[#ff006e] border-2 md:border-4 border-black rounded-none -rotate-6" />
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-[#00b4d8] border-2 md:border-4 border-black rounded-none" />
           </div>
           <!-- Status badge overlay -->
           <div class="absolute top-4 right-4">
@@ -174,18 +170,18 @@ const infoCards = computed(() => {
         <!-- Below image content -->
         <div class="p-6 lg:p-8 space-y-4">
           <div>
-            <h1 class="text-2xl lg:text-3xl font-bold text-gray-900">{{ equipment.name }}</h1>
-            <p v-if="equipment.model" class="text-base text-gray-500 mt-1">{{ equipment.model }}</p>
+            <h1 class="text-2xl lg:text-3xl font-black uppercase text-black font-mono">{{ equipment.name }}</h1>
+            <p v-if="equipment.model" class="text-base font-mono text-black/60 mt-1">{{ equipment.model }}</p>
           </div>
 
           <div class="flex items-center gap-3">
-            <span class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium">
+            <span class="px-3 py-1.5 rounded-none bg-[#06d6a0] border-2 border-black text-black text-xs font-black uppercase font-mono">
               {{ dictStore.getDictLabel('equipmentCategory', equipment.category) }}
             </span>
-            <span class="text-sm text-gray-400">{{ equipment.labName }}</span>
+            <span class="text-sm font-mono text-black/50">{{ equipment.labName }}</span>
           </div>
 
-          <p v-if="equipment.description" class="text-gray-600 leading-relaxed max-w-3xl">
+          <p v-if="equipment.description" class="font-mono text-black/70 leading-relaxed max-w-3xl">
             {{ equipment.description }}
           </p>
 
@@ -193,9 +189,8 @@ const infoCards = computed(() => {
           <div class="flex gap-3 pt-2">
             <NButton
               v-if="equipment.status === 'available'"
-              type="primary"
+              class="!bg-[#ff006e] !text-white !border-2 md:!border-4 !border-black !rounded-none !font-black !uppercase !font-mono !shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:!shadow-none hover:!translate-x-[3px] hover:!translate-y-[3px] !transition-all"
               size="large"
-              round
               @click="router.push(`/reservation/${equipment.id}`)"
             >
               <template #icon><NIcon><CalendarOutline /></NIcon></template>
@@ -203,9 +198,8 @@ const infoCards = computed(() => {
             </NButton>
             <NButton
               v-if="isAdmin"
-              secondary
+              class="!bg-[#ffbe0b] !text-black !border-2 md:!border-4 !border-black !rounded-none !font-black !uppercase !font-mono !shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:!shadow-none hover:!translate-x-[3px] hover:!translate-y-[3px] !transition-all"
               size="large"
-              round
               @click="router.push(`/admin/equipment/${equipment.id}/edit`)"
             >
               <template #icon><NIcon><CreateOutline /></NIcon></template>
@@ -213,9 +207,7 @@ const infoCards = computed(() => {
             </NButton>
             <NButton
               v-if="isAdmin"
-              type="error"
-              ghost
-              circle
+              class="!bg-black !text-white !border-2 md:!border-4 !border-black !rounded-none !font-black !shadow-[4px_4px_0px_0px_rgba(0,0,0,0.3)] hover:!shadow-none hover:!translate-x-[3px] hover:!translate-y-[3px] !transition-all"
               size="large"
               :loading="deleteMutation.isPending.value"
               @click="handleDelete"
@@ -231,17 +223,16 @@ const infoCards = computed(() => {
         <div
           v-for="(card, index) in infoCards"
           :key="card.label"
-          class="bg-white/70 backdrop-blur-xl border border-gray-100/80 rounded-2xl p-5 animate-fade-in-up"
-          :style="{ animationDelay: `${(index + 2) * 60}ms` }"
+          class="border-2 md:border-4 border-black rounded-none p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+          :class="infoCardColors[index % infoCardColors.length]"
         >
           <div
-            class="w-11 h-11 rounded-xl flex items-center justify-center"
-            :class="card.bgClass"
+            class="w-11 h-11 rounded-none border-2 border-black bg-white flex items-center justify-center"
           >
-            <NIcon :size="20" :class="card.textClass"><component :is="card.icon" /></NIcon>
+            <NIcon :size="20" class="text-black"><component :is="card.icon" /></NIcon>
           </div>
-          <p class="text-xs text-gray-400 uppercase tracking-wider mt-3">{{ card.label }}</p>
-          <p class="text-sm font-semibold text-gray-900 mt-1">{{ card.value }}</p>
+          <p class="text-xs font-black uppercase tracking-wider mt-3 font-mono text-black/70">{{ card.label }}</p>
+          <p class="text-sm font-black text-black mt-1 font-mono">{{ card.value }}</p>
         </div>
       </div>
 
@@ -251,17 +242,16 @@ const infoCards = computed(() => {
         :href="equipment.manualUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="bg-white/70 backdrop-blur-xl border border-gray-100/80 rounded-2xl p-4 flex items-center gap-3 cursor-pointer hover:bg-white/90 transition-colors animate-fade-in-up"
-        :style="{ animationDelay: `${(infoCards.length + 2) * 60}ms` }"
+        class="bg-white border-2 md:border-4 border-black rounded-none p-4 flex items-center gap-3 cursor-pointer shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
       >
-        <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center flex-shrink-0">
-          <NIcon :size="20" class="text-emerald-500"><DocumentTextOutline /></NIcon>
+        <div class="w-10 h-10 rounded-none border-2 border-black bg-[#06d6a0] flex items-center justify-center flex-shrink-0">
+          <NIcon :size="20" class="text-black"><DocumentTextOutline /></NIcon>
         </div>
         <div class="flex-1 min-w-0">
-          <p class="text-sm font-medium text-gray-900">查看设备手册</p>
-          <p class="text-xs text-gray-400 truncate">{{ equipment.manualUrl }}</p>
+          <p class="text-sm font-black font-mono text-black uppercase">查看设备手册</p>
+          <p class="text-xs font-mono text-black/50 truncate">{{ equipment.manualUrl }}</p>
         </div>
-        <NIcon :size="16" class="text-gray-300 flex-shrink-0"><OpenOutline /></NIcon>
+        <NIcon :size="16" class="text-black flex-shrink-0"><OpenOutline /></NIcon>
       </a>
     </template>
   </div>

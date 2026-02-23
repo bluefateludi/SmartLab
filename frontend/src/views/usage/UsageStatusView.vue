@@ -129,9 +129,9 @@ const ringCards = computed(() => {
       label: '设备总数',
       count: s.total,
       percent: 100,
-      color: '#22C55E',
-      bgColor: 'bg-green-50',
-      textColor: 'text-green-600',
+      color: '#00b4d8',
+      bgColor: 'bg-[#00b4d8]',
+      textColor: 'text-black',
       icon: HardwareChipOutline,
       dashOffset: 0,
     },
@@ -139,9 +139,9 @@ const ringCards = computed(() => {
       label: '空闲可用',
       count: s.available,
       percent: s.total ? Math.round((s.available / s.total) * 100) : 0,
-      color: '#10B981',
-      bgColor: 'bg-emerald-50',
-      textColor: 'text-emerald-600',
+      color: '#06d6a0',
+      bgColor: 'bg-[#06d6a0]',
+      textColor: 'text-black',
       icon: CheckmarkCircleOutline,
       dashOffset: getDashOffset(s.available, s.total),
     },
@@ -149,9 +149,9 @@ const ringCards = computed(() => {
       label: '使用中',
       count: s.inUse,
       percent: s.total ? Math.round((s.inUse / s.total) * 100) : 0,
-      color: '#F43F5E',
-      bgColor: 'bg-rose-50',
-      textColor: 'text-rose-600',
+      color: '#ff006e',
+      bgColor: 'bg-[#ff006e]',
+      textColor: 'text-white',
       icon: CloseCircleOutline,
       dashOffset: getDashOffset(s.inUse, s.total),
     },
@@ -159,9 +159,9 @@ const ringCards = computed(() => {
       label: '维护/锁定',
       count: s.maintenance,
       percent: s.total ? Math.round((s.maintenance / s.total) * 100) : 0,
-      color: '#F59E0B',
-      bgColor: 'bg-amber-50',
-      textColor: 'text-amber-600',
+      color: '#ffbe0b',
+      bgColor: 'bg-[#ffbe0b]',
+      textColor: 'text-black',
       icon: BuildOutline,
       dashOffset: getDashOffset(s.maintenance, s.total),
     },
@@ -173,21 +173,20 @@ useScrollAnimation()
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-6 font-mono">
     <!-- A. Hero Banner -->
-    <div class="bg-gradient-to-r from-green-400 to-emerald-600 rounded-3xl p-8 relative overflow-hidden animate-fade-in-up">
-      <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full" />
-      <div class="absolute -bottom-8 -left-8 w-32 h-32 bg-white/10 rounded-full" />
-      <div class="absolute top-1/2 right-1/4 w-20 h-20 bg-white/5 rounded-full" />
+    <div class="bg-[#8338ec] border-4 border-black rounded-none p-8 relative overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+      <div class="absolute -top-6 -right-6 w-32 h-32 border-4 border-black bg-[#ffbe0b] rotate-12" />
+      <div class="absolute -bottom-4 -left-4 w-24 h-24 border-4 border-black bg-[#ff006e] -rotate-6" />
 
       <div class="relative z-10">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
           <div>
-            <h1 class="text-3xl font-bold tracking-tight text-white">
-              设备实时状态
+            <h1 class="text-2xl md:text-4xl font-black uppercase tracking-tight text-white">
+              设备<span class="text-[#ffbe0b]">实时</span>状态
             </h1>
-            <p class="mt-2 text-white/70">
-              共 {{ statusSummary.total }} 台设备，实时监控运行状态
+            <p class="mt-2 font-mono text-white/80 font-bold">
+              共 <span class="text-[#ffbe0b] font-black text-lg">{{ statusSummary.total }}</span> 台设备，实时监控运行状态
             </p>
           </div>
         </div>
@@ -195,10 +194,10 @@ useScrollAnimation()
         <!-- Lab filter pills -->
         <div class="flex flex-wrap gap-2">
           <button
-            class="rounded-full px-4 py-2 text-sm font-medium transition-all btn-press"
+            class="rounded-none px-4 py-2 text-sm font-black uppercase transition-all border-4 border-black"
             :class="selectedLab === null
-              ? 'bg-white text-emerald-600 shadow-md'
-              : 'bg-white/20 text-white/80 hover:bg-white/30'"
+              ? 'bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'
+              : 'bg-white/20 text-white border-white/60 hover:bg-white/30 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]'"
             @click="handleLabFilter(null)"
           >
             全部实验室
@@ -206,10 +205,10 @@ useScrollAnimation()
           <button
             v-for="lab in labList"
             :key="lab.id"
-            class="rounded-full px-4 py-2 text-sm font-medium transition-all btn-press"
+            class="rounded-none px-4 py-2 text-sm font-black uppercase transition-all border-4 border-black"
             :class="selectedLab === lab.id
-              ? 'bg-white text-emerald-600 shadow-md'
-              : 'bg-white/20 text-white/80 hover:bg-white/30'"
+              ? 'bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'
+              : 'bg-white/20 text-white border-white/60 hover:bg-white/30 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]'"
             @click="handleLabFilter(lab.id)"
           >
             {{ lab.name }}
@@ -221,10 +220,9 @@ useScrollAnimation()
     <!-- B. Statistics Ring Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
       <div
-        v-for="(card, idx) in ringCards"
+        v-for="card in ringCards"
         :key="card.label"
-        class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-3xl p-6 card-hover-lift animate-fade-in-up"
-        :class="`stagger-${idx + 1}`"
+        class="bg-white border-4 border-black rounded-none p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
       >
         <!-- SVG Progress Ring -->
         <div class="relative flex justify-center mb-4">
@@ -232,74 +230,74 @@ useScrollAnimation()
             <circle
               cx="50" cy="50" r="42"
               fill="none"
-              stroke="#f3f4f6"
-              stroke-width="6"
+              stroke="#000"
+              stroke-width="8"
             />
             <circle
               cx="50" cy="50" r="42"
               fill="none"
               :stroke="card.color"
-              stroke-width="6"
-              stroke-linecap="round"
+              stroke-width="8"
+              stroke-linecap="butt"
               :stroke-dasharray="RING_CIRCUMFERENCE"
               :stroke-dashoffset="card.dashOffset"
               style="transition: stroke-dashoffset 1s cubic-bezier(0.16, 1, 0.3, 1)"
             />
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span class="text-2xl font-bold text-gray-900 animate-count-up">{{ card.count }}</span>
-            <span class="text-[10px] text-gray-400">{{ card.percent }}%</span>
+            <span class="text-2xl font-black text-black">{{ card.count }}</span>
+            <span class="text-[10px] font-bold text-black/60">{{ card.percent }}%</span>
           </div>
         </div>
 
         <!-- Icon + Label -->
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center" :class="card.bgColor">
+          <div class="w-10 h-10 rounded-none border-4 border-black flex items-center justify-center" :class="card.bgColor">
             <NIcon :component="card.icon" :size="20" :class="card.textColor" />
           </div>
-          <span class="text-sm text-gray-500 font-medium">{{ card.label }}</span>
+          <span class="text-sm font-black uppercase text-black">{{ card.label }}</span>
         </div>
       </div>
     </div>
 
     <!-- C. Connection Status Bar -->
-    <div class="glass-card rounded-2xl px-5 py-3 flex items-center justify-between animate-fade-in-up stagger-5">
+    <div class="bg-white border-4 border-black rounded-none px-5 py-3 flex items-center justify-between shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
       <div class="flex items-center gap-3">
         <span
-          class="w-2.5 h-2.5 rounded-full"
-          :class="connected ? 'bg-emerald-500 animate-status-breathe' : 'bg-gray-300'"
+          class="w-3 h-3 rounded-none border-2 border-black"
+          :class="connected ? 'bg-[#06d6a0] animate-pulse' : 'bg-[#ff006e]'"
         />
-        <span class="text-sm text-gray-600">
+        <span class="text-sm font-bold font-mono text-black">
           {{ connected ? '实时连接中' : '离线轮询模式' }}
         </span>
       </div>
       <div class="flex items-center gap-3">
-        <span v-if="lastUpdateTime" class="text-xs text-gray-400">
+        <span v-if="lastUpdateTime" class="text-xs font-mono font-bold text-black/60">
           最后更新 {{ lastUpdateTime }}
         </span>
         <button
-          class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-gray-100 transition-colors btn-press"
+          class="w-9 h-9 rounded-none border-4 border-black flex items-center justify-center bg-[#ffbe0b] shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
           :class="{ 'animate-spin': isRefreshing }"
           @click="handleRefresh"
         >
-          <NIcon :size="16" class="text-gray-500"><RefreshOutline /></NIcon>
+          <NIcon :size="16" class="text-black"><RefreshOutline /></NIcon>
         </button>
       </div>
     </div>
 
     <!-- D. Equipment Status Grid -->
     <NSpin :show="loading">
-      <div class="scroll-reveal">
+      <div>
         <EquipmentStatusGrid v-if="statusList.length" :items="statusList" />
       </div>
 
       <!-- E. Empty State -->
       <div v-if="!loading && !statusList.length" class="py-20 flex flex-col items-center">
-        <div class="w-20 h-20 rounded-3xl bg-green-50 flex items-center justify-center mb-4 animate-fade-in-scale">
-          <NIcon :size="36" color="#22C55E"><PulseOutline /></NIcon>
+        <div class="w-20 h-20 rounded-none bg-[#00b4d8] border-4 border-black flex items-center justify-center mb-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <NIcon :size="36" color="#000"><PulseOutline /></NIcon>
         </div>
-        <p class="text-base font-medium text-gray-900 mb-2">暂无设备数据</p>
-        <p class="text-sm text-gray-400">
+        <p class="text-base font-black uppercase text-black mb-2">暂无设备数据</p>
+        <p class="text-sm font-mono font-bold text-black/60">
           当前没有设备状态信息，请检查设备是否已录入系统
         </p>
       </div>

@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { reactive, ref, computed, onMounted } from 'vue'
 import {
-  NCard,
   NForm,
   NFormItem,
   NInput,
   NInputNumber,
-  NButton,
   NIcon,
   useMessage,
   type FormInst,
@@ -78,16 +76,22 @@ async function handleSubmit() {
 
 <template>
   <div class="space-y-4">
-    <NButton text @click="router.back()">
-      <template #icon><NIcon><ArrowBackOutline /></NIcon></template>
+    <button
+      class="inline-flex items-center gap-2 border-4 border-black bg-white px-4 py-2 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+      @click="router.back()"
+    >
+      <NIcon size="18"><ArrowBackOutline /></NIcon>
       {{ RESERVATION_FORM_TEXT.back }}
-    </NButton>
+    </button>
 
-    <NCard :title="RESERVATION_FORM_TEXT.cardTitle">
-      <div class="mb-4 rounded-2xl bg-green-50 px-4 py-3 text-sm">
-        <p class="text-green-700">{{ RESERVATION_FORM_TEXT.selectedSlotLabel }}</p>
-        <p class="font-medium text-green-800">{{ selectedPeriod }}</p>
+    <div class="border-4 border-black bg-white p-6 rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+      <h2 class="text-xl font-black uppercase font-mono text-black bg-[#8338ec] text-white inline-block px-3 py-1 border-4 border-black mb-6">{{ RESERVATION_FORM_TEXT.cardTitle }}</h2>
+
+      <div class="mb-6 border-4 border-black bg-[#06d6a0] px-4 py-3 rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        <p class="font-black uppercase font-mono text-black text-sm">{{ RESERVATION_FORM_TEXT.selectedSlotLabel }}</p>
+        <p class="font-black font-mono text-black">{{ selectedPeriod }}</p>
       </div>
+
       <NForm ref="formRef" :model="model" :rules="rules" label-placement="top" class="max-w-2xl">
         <NFormItem path="purpose" :label="RESERVATION_FORM_TEXT.purposeLabel">
           <NInput v-model:value="model.purpose" type="textarea" :rows="3" :placeholder="RESERVATION_FORM_TEXT.purposePlaceholder" />
@@ -99,10 +103,23 @@ async function handleSubmit() {
           <NInput v-model:value="model.remark" type="textarea" :rows="2" :placeholder="RESERVATION_FORM_TEXT.remarkPlaceholder" />
         </NFormItem>
         <div class="flex gap-3">
-          <NButton type="primary" :loading="submitting" :disabled="!canSubmit" @click="handleSubmit">{{ RESERVATION_FORM_TEXT.submitButton }}</NButton>
-          <NButton @click="router.back()">{{ RESERVATION_FORM_TEXT.cancelButton }}</NButton>
+          <button
+            type="button"
+            :disabled="!canSubmit || submitting"
+            class="border-4 border-black bg-[#ff006e] text-white px-6 py-3 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] disabled:hover:translate-x-0 disabled:hover:translate-y-0"
+            @click="handleSubmit"
+          >
+            {{ RESERVATION_FORM_TEXT.submitButton }}
+          </button>
+          <button
+            type="button"
+            class="border-4 border-black bg-white text-black px-6 py-3 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+            @click="router.back()"
+          >
+            {{ RESERVATION_FORM_TEXT.cancelButton }}
+          </button>
         </div>
       </NForm>
-    </NCard>
+    </div>
   </div>
 </template>

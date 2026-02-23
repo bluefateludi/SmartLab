@@ -1,27 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #22C55E;
-  --color-primary-hover: #16A34A;
-  --color-primary-pressed: #15803D;
-  --color-primary-light: #F0FDF4;
-  --color-secondary: #F59E0B;
-  --color-secondary-light: #FFFBEB;
-  --color-accent: #38BDF8;
-  --color-accent-light: #F0F9FF;
-  --color-background: #FAFDF7;
+  --color-primary: #ff006e;
+  --color-primary-hover: #d90062;
+  --color-primary-pressed: #b30050;
+  --color-primary-light: #fff0f6;
+  --color-secondary: #ffbe0b;
+  --color-secondary-light: #fff9e0;
+  --color-accent: #00b4d8;
+  --color-accent-light: #e0f7ff;
+  --color-purple: #8338ec;
+  --color-teal: #06d6a0;
+  --color-background: #f5f5f5;
   --color-surface: #FFFFFF;
-  --color-available: #10B981;
-  --color-in-use: #F43F5E;
-  --color-maintenance: #F59E0B;
+  --color-available: #06d6a0;
+  --color-in-use: #ff006e;
+  --color-maintenance: #ffbe0b;
   --color-scrapped: #6B7280;
-  --font-sans: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'IBM Plex Mono', 'Courier New', monospace;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
 }
 
 body {
   margin: 0;
   background-color: var(--color-background);
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -30,34 +33,113 @@ body {
   min-height: 100vh;
 }
 
+/* ===== Neo-Brutalist Playful Base Styles ===== */
+
+/* Hard shadow utility classes */
+.nb-shadow-sm {
+  box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+}
+.nb-shadow-md {
+  box-shadow: 6px 6px 0px 0px rgba(0,0,0,1);
+}
+.nb-shadow-lg {
+  box-shadow: 8px 8px 0px 0px rgba(0,0,0,1);
+}
+
+/* Neo-Brutalist card base */
+.nb-card {
+  border: 4px solid #000;
+  background: #fff;
+  box-shadow: 6px 6px 0px 0px rgba(0,0,0,1);
+  transition: all 0.3s;
+}
+.nb-card:hover {
+  box-shadow: none;
+  transform: translate(3px, 3px);
+}
+
+/* Neo-Brutalist button base */
+.nb-btn {
+  border: 4px solid #000;
+  font-weight: 900;
+  box-shadow: 6px 6px 0px 0px rgba(0,0,0,1);
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.nb-btn:hover {
+  box-shadow: none;
+  transform: translate(3px, 3px);
+}
+.nb-btn:active {
+  transform: translate(4px, 4px);
+}
+
+/* Neo-Brutalist input base */
+.nb-input {
+  border: 4px solid #000;
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  transition: all 0.3s;
+  outline: none;
+}
+.nb-input:focus {
+  box-shadow: 6px 6px 0px 0px rgba(78,205,196,1);
+}
+
+/* Colored shadow variants */
+.nb-shadow-pink {
+  box-shadow: 6px 6px 0px 0px #ff006e;
+}
+.nb-shadow-blue {
+  box-shadow: 6px 6px 0px 0px #00b4d8;
+}
+.nb-shadow-yellow {
+  box-shadow: 6px 6px 0px 0px #ffbe0b;
+}
+.nb-shadow-purple {
+  box-shadow: 6px 6px 0px 0px #8338ec;
+}
+.nb-shadow-teal {
+  box-shadow: 6px 6px 0px 0px #06d6a0;
+}
+
+/* ===== Animations (Neo-Brutalist Playful) ===== */
+
+@keyframes nb-bounce-in {
+  0% { opacity: 0; transform: scale(0.8) rotate(-2deg); }
+  50% { transform: scale(1.05) rotate(1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes nb-slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes nb-slide-left {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes nb-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-2deg); }
+  75% { transform: rotate(2deg); }
+}
+
+@keyframes nb-pulse-border {
+  0%, 100% { border-color: #000; }
+  50% { border-color: #ff006e; }
+}
+
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
 }
 
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fade-in-scale {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes slide-in-left {
-  from { opacity: 0; transform: translateX(-20px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-.animate-fade-in-up { animation: fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.animate-fade-in-scale { animation: fade-in-scale 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.animate-slide-in-left { animation: slide-in-left 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-nb-bounce-in { animation: nb-bounce-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.animate-nb-slide-up { animation: nb-slide-up 0.4s ease-out both; }
+.animate-nb-slide-left { animation: nb-slide-left 0.4s ease-out both; }
+.animate-nb-wiggle { animation: nb-wiggle 0.5s ease-in-out; }
 
 .stagger-1 { animation-delay: 50ms; }
 .stagger-2 { animation-delay: 100ms; }
@@ -68,97 +150,138 @@ body {
 .stagger-7 { animation-delay: 350ms; }
 .stagger-8 { animation-delay: 400ms; }
 
-/* Hover glow effect for cards */
-.hover-glow-green {
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.hover-glow-green:hover {
-  box-shadow: 0 8px 30px -6px rgba(34, 197, 94, 0.25), 0 0 0 1px rgba(34, 197, 94, 0.08);
-}
-
-/* Glass morphism card */
-.glass-card {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-}
-
-.card-hover-lift {
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.card-hover-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 25px -5px rgba(34, 197, 94, 0.15);
-}
-
-.btn-press:active {
-  transform: scale(0.97);
-  transition: transform 0.1s;
-}
-
-.scroll-reveal {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.scroll-reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@keyframes ring-draw {
-  from { transform: rotate(-90deg) scale(0.8); opacity: 0; }
-  to { transform: rotate(0deg) scale(1); opacity: 1; }
-}
-.animate-ring-draw { animation: ring-draw 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-
-@keyframes gentle-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.2); }
-  50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
-}
-.animate-gentle-pulse { animation: gentle-pulse 2s ease-in-out infinite; }
-
-@keyframes count-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.animate-count-up { animation: count-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
-
-/* Breathing dot for connection indicator */
+/* Status dot breathing animation */
 @keyframes status-dot-breathe {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.6; transform: scale(0.85); }
 }
 .animate-status-breathe { animation: status-dot-breathe 2s ease-in-out infinite; }
 
-/* Soft glow pulse for available equipment cards */
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.15); }
-  50% { box-shadow: 0 0 20px 4px rgba(16, 185, 129, 0.08); }
-}
-.animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
-
 /* TransitionGroup grid item transitions */
-.grid-item-enter-active { animation: fade-in-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.grid-item-enter-active { animation: nb-slide-up 0.4s ease-out both; }
 .grid-item-leave-active { transition: opacity 0.3s, transform 0.3s; }
 .grid-item-leave-to { opacity: 0; transform: scale(0.95); }
-.grid-item-move { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.grid-item-move { transition: transform 0.4s ease-out; }
+
+/* Tilted decoration element */
+.nb-tilt-left { transform: rotate(-2deg); }
+.nb-tilt-right { transform: rotate(1deg); }
+
+/* Override Naive UI global styles for Neo-Brutalist */
+:root {
+  --n-border-radius: 0px !important;
+}
+
+/* Naive UI component overrides for hard edges */
+.n-card {
+  border-radius: 0 !important;
+  border: 4px solid #000 !important;
+}
+
+.n-button {
+  border-radius: 0 !important;
+}
+
+.n-input {
+  border-radius: 0 !important;
+}
+
+.n-tag {
+  border-radius: 0 !important;
+  border: 2px solid #000 !important;
+}
+
+.n-data-table {
+  border-radius: 0 !important;
+}
+
+.n-dialog {
+  border-radius: 0 !important;
+  border: 4px solid #000 !important;
+}
+
+.n-select .n-base-selection {
+  border-radius: 0 !important;
+}
+
+.n-pagination .n-pagination-item {
+  border-radius: 0 !important;
+}
+
+/* ===== Auth Page Neo-Brutalist Overrides ===== */
+
+/* Auth page input fields: thick black border, hard focus shadow */
+.n-layout .n-input .n-input__border,
+.n-layout .n-input .n-input__state-border {
+  border-width: 3px !important;
+  border-color: #000 !important;
+  border-radius: 0 !important;
+}
+.n-layout .n-input:focus-within .n-input__state-border {
+  box-shadow: 4px 4px 0px 0px rgba(6,214,160,1) !important;
+  border-color: #000 !important;
+}
+
+/* Auth page primary button: pink bg, hard shadow, hover shift */
+.n-layout .n-button--primary-type {
+  background-color: #ff006e !important;
+  color: #fff !important;
+  border: 4px solid #000 !important;
+  border-radius: 0 !important;
+  font-weight: 900 !important;
+  font-family: 'IBM Plex Mono', 'Courier New', monospace !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  box-shadow: 6px 6px 0px 0px rgba(0,0,0,1) !important;
+  transition: all 0.2s !important;
+}
+.n-layout .n-button--primary-type:hover {
+  box-shadow: none !important;
+  transform: translate(3px, 3px) !important;
+  background-color: #d90062 !important;
+}
+.n-layout .n-button--primary-type:active {
+  transform: translate(4px, 4px) !important;
+}
+
+/* Auth page select: hard border */
+.n-layout .n-base-selection {
+  border-radius: 0 !important;
+}
+.n-layout .n-base-selection .n-base-selection__border {
+  border-width: 3px !important;
+  border-color: #000 !important;
+  border-radius: 0 !important;
+}
+.n-layout .n-base-selection:focus-within .n-base-selection__state-border {
+  box-shadow: 4px 4px 0px 0px rgba(6,214,160,1) !important;
+  border-color: #000 !important;
+}
+
+/* Auth page checkbox: hard border */
+.n-layout .n-checkbox-box {
+  border-radius: 0 !important;
+  border: 2px solid #000 !important;
+}
+
+/* Auth page form labels: mono font, bold */
+.n-layout .n-form-item-label__text {
+  font-family: 'IBM Plex Mono', 'Courier New', monospace !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.05em !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in-up,
-  .animate-fade-in-scale,
-  .animate-slide-in-left,
-  .animate-ring-draw,
-  .animate-gentle-pulse,
-  .animate-count-up,
+  .animate-nb-bounce-in,
+  .animate-nb-slide-up,
+  .animate-nb-slide-left,
+  .animate-nb-wiggle,
   .animate-status-breathe,
-  .animate-pulse-glow,
   .grid-item-enter-active,
   .grid-item-leave-active,
-  .grid-item-move,
-  .scroll-reveal,
-  .hover-glow-green {
+  .grid-item-move {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

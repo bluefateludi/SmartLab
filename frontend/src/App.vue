@@ -16,47 +16,61 @@ const appStore = useAppStore()
 
 const themeOverrides: GlobalThemeOverrides = {
   common: {
-    primaryColor: '#22C55E',
-    primaryColorHover: '#16A34A',
-    primaryColorPressed: '#15803D',
-    primaryColorSuppl: '#4ADE80',
-    borderRadius: '16px',
-    fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+    primaryColor: '#ff006e',
+    primaryColorHover: '#d90062',
+    primaryColorPressed: '#b30050',
+    primaryColorSuppl: '#ff3d8f',
+    borderRadius: '0px',
+    fontFamily: "'IBM Plex Mono', 'Courier New', monospace",
+    borderColor: '#000000',
   },
   Button: {
     textColorPrimary: '#FFFFFF',
-    borderRadiusMedium: '16px',
-    borderRadiusLarge: '16px',
-    borderRadiusSmall: '12px',
+    borderRadiusMedium: '0px',
+    borderRadiusLarge: '0px',
+    borderRadiusSmall: '0px',
+    border: '4px solid #000000',
+    borderHover: '4px solid #000000',
+    borderFocus: '4px solid #000000',
+    borderPressed: '4px solid #000000',
+    fontWeight: '900',
   },
   Card: {
-    borderRadius: '24px',
-    borderColor: '#BBF7D0',
+    borderRadius: '0px',
+    borderColor: '#000000',
   },
   Input: {
-    borderRadius: '16px',
-    borderColor: '#BBF7D0',
-    borderHover: '#4ADE80',
-    borderFocus: '#22C55E',
+    borderRadius: '0px',
+    borderColor: '#000000',
+    borderHover: '#000000',
+    borderFocus: '#000000',
+    fontSizeMedium: '14px',
   },
   Tag: {
-    borderRadius: '16px',
+    borderRadius: '0px',
   },
   DataTable: {
-    borderRadius: '16px',
+    borderRadius: '0px',
+    borderColor: '#000000',
   },
   Dialog: {
-    borderRadius: '24px',
+    borderRadius: '0px',
   },
   Drawer: {
-    borderRadius: '24px',
+    borderRadius: '0px',
   },
   Select: {
     peers: {
       InternalSelection: {
-        borderRadius: '16px',
+        borderRadius: '0px',
       },
     },
+  },
+  Menu: {
+    borderRadius: '0px',
+  },
+  Pagination: {
+    itemBorderRadius: '0px',
   },
 }
 

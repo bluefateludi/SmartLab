@@ -3,11 +3,8 @@ import { ref, computed, h } from 'vue'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  NCard,
   NDataTable,
-  NButton,
   NIcon,
-  NStatistic,
   NModal,
   NForm,
   NFormItem,
@@ -95,57 +92,104 @@ async function handleAdjust() {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <NButton text @click="router.back()">
-      <template #icon><NIcon><ArrowBackOutline /></NIcon></template>
+  <div class="space-y-6">
+    <!-- Back button -->
+    <button
+      class="bg-white border-4 border-black rounded-none px-4 py-2 font-black uppercase text-sm shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all flex items-center gap-2"
+      @click="router.back()"
+    >
+      <NIcon><ArrowBackOutline /></NIcon>
       返回
-    </NButton>
+    </button>
 
     <NSpin :show="loading">
       <NResult v-if="hasError" status="error" title="加载失败" description="无法获取信用信息，请稍后重试" />
       <template v-else-if="user">
-        <div class="flex items-center justify-between">
-          <h1 class="text-2xl font-bold text-gray-900">{{ user.realName }} 的信用管理</h1>
-          <NButton type="primary" @click="showModal = true; adjustModel = { change: 0, reason: '' }">
-            <template #icon><NIcon><AddOutline /></NIcon></template>
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+          <h1 class="text-3xl font-black uppercase tracking-tight text-black">{{ user.realName }} 的信用管理</h1>
+          <button
+            class="bg-[#ff006e] text-white border-4 border-black rounded-none px-5 py-2.5 font-black uppercase text-sm shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all flex items-center gap-2"
+            @click="showModal = true; adjustModel = { change: 0, reason: '' }"
+          >
+            <NIcon><AddOutline /></NIcon>
             调整积分
-          </NButton>
+          </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-4">
-          <NCard>
-            <NStatistic label="当前积分" :value="user.creditScore" />
-            <span v-if="user.creditScore >= 80" class="text-xs text-green-600">信用良好</span>
-            <span v-else-if="user.creditScore >= 60" class="text-xs text-yellow-600">信用一般</span>
-            <span v-else class="text-xs text-red-600">信用较低</span>
-          </NCard>
-          <NCard>
-            <NStatistic label="用户角色" :value="user.role" />
-          </NCard>
-          <NCard>
-            <NStatistic label="变动记录" :value="total" />
-          </NCard>
+        <!-- Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
+          <!-- Credit Score Card -->
+          <div class="bg-[#ffbe0b] border-4 border-black rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] p-6">
+            <p class="font-black uppercase text-sm text-black/70 tracking-wide">当前积分</p>
+            <p class="text-5xl font-black text-black mt-2">{{ user.creditScore }}</p>
+            <span v-if="user.creditScore >= 80" class="inline-block mt-2 px-2 py-0.5 bg-[#06d6a0] text-black border-2 border-black rounded-none text-xs font-black uppercase">信用良好</span>
+            <span v-else-if="user.creditScore >= 60" class="inline-block mt-2 px-2 py-0.5 bg-[#ffbe0b] text-black border-2 border-black rounded-none text-xs font-black uppercase">信用一般</span>
+            <span v-else class="inline-block mt-2 px-2 py-0.5 bg-[#ff006e] text-white border-2 border-black rounded-none text-xs font-black uppercase">信用较低</span>
+          </div>
+          <!-- Role Card -->
+          <div class="bg-[#00b4d8] border-4 border-black rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] p-6">
+            <p class="font-black uppercase text-sm text-black/70 tracking-wide">用户角色</p>
+            <p class="text-3xl font-black text-black mt-2 uppercase">{{ user.role }}</p>
+          </div>
+          <!-- Records Count Card -->
+          <div class="bg-[#8338ec] border-4 border-black rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] p-6">
+            <p class="font-black uppercase text-sm text-white/70 tracking-wide">变动记录</p>
+            <p class="text-5xl font-black text-white mt-2">{{ total }}</p>
+          </div>
         </div>
 
-        <NCard title="积分变动记录">
-          <NDataTable :columns="columns" :data="records" :bordered="false" />
-        </NCard>
+        <!-- Credit History Table -->
+        <div class="bg-white border-4 border-black rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+          <div class="bg-[#06d6a0] border-b-4 border-black px-6 py-3">
+            <h3 class="font-black text-black uppercase tracking-wide">积分变动记录</h3>
+          </div>
+          <div class="p-0">
+            <NDataTable
+              :columns="columns"
+              :data="records"
+              :bordered="false"
+              class="nb-table"
+            />
+          </div>
+        </div>
       </template>
     </NSpin>
 
-    <NModal v-model:show="showModal" preset="card" title="调整信用积分" class="max-w-md">
-      <NForm ref="formRef" :model="adjustModel" :rules="formRules" label-placement="top">
-        <NFormItem path="change" label="积分变动（正数加分，负数扣分）">
-          <NInputNumber v-model:value="adjustModel.change" class="w-full" />
-        </NFormItem>
-        <NFormItem path="reason" label="原因">
-          <NInput v-model:value="adjustModel.reason" type="textarea" :rows="3" placeholder="请输入调整原因" />
-        </NFormItem>
-        <div class="flex gap-3 justify-end">
-          <NButton @click="showModal = false">取消</NButton>
-          <NButton type="primary" :loading="saving" @click="handleAdjust">确认</NButton>
+    <!-- Adjust Modal -->
+    <NModal v-model:show="showModal" :auto-focus="false" transform-origin="center" class="max-w-md">
+      <div class="bg-white border-4 border-black rounded-none shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+        <div class="bg-[#ff006e] border-b-4 border-black px-6 py-3">
+          <h3 class="font-black text-white uppercase tracking-wide">调整信用积分</h3>
         </div>
-      </NForm>
+        <div class="p-6">
+          <NForm ref="formRef" :model="adjustModel" :rules="formRules" label-placement="top">
+            <NFormItem path="change" label="积分变动（正数加分，负数扣分）">
+              <NInputNumber v-model:value="adjustModel.change" class="w-full !rounded-none !border-4 !border-black font-mono" />
+            </NFormItem>
+            <NFormItem path="reason" label="原因">
+              <NInput v-model:value="adjustModel.reason" type="textarea" :rows="3" placeholder="请输入调整原因" class="!rounded-none !border-4 !border-black font-mono" />
+            </NFormItem>
+            <div class="flex gap-3 justify-end">
+              <button
+                type="button"
+                class="bg-white text-black border-4 border-black rounded-none px-5 py-2 font-black uppercase text-sm shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+                @click="showModal = false"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                class="bg-[#ff006e] text-white border-4 border-black rounded-none px-5 py-2 font-black uppercase text-sm shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all disabled:opacity-50"
+                :disabled="saving"
+                @click="handleAdjust"
+              >
+                {{ saving ? '处理中...' : '确认' }}
+              </button>
+            </div>
+          </NForm>
+        </div>
+      </div>
     </NModal>
   </div>
 </template>

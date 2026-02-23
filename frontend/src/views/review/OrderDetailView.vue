@@ -103,12 +103,12 @@ const orderSteps = computed(() => {
 
 const statusBarColor = computed(() => {
   const colorMap: Record<string, string> = {
-    pending: 'bg-amber-400',
-    approved: 'bg-emerald-400',
-    rejected: 'bg-rose-400',
+    pending: 'bg-[#ffbe0b]',
+    approved: 'bg-[#06d6a0]',
+    rejected: 'bg-[#ff006e]',
     cancelled: 'bg-gray-400',
-    completed: 'bg-blue-400',
-    'in-use': 'bg-emerald-400',
+    completed: 'bg-[#00b4d8]',
+    'in-use': 'bg-[#06d6a0]',
   }
   return colorMap[reservation.value?.status ?? ''] ?? 'bg-gray-400'
 })
@@ -160,10 +160,10 @@ watch([reservation, order], () => {
 </script>
 
 <template>
-  <div class="min-h-screen p-4 lg:p-8 space-y-6">
+  <div class="min-h-screen p-4 lg:p-8 space-y-6 font-mono">
     <!-- A. Back Navigation -->
     <button
-      class="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-emerald-600 transition-colors duration-200 btn-press"
+      class="inline-flex items-center gap-2 text-sm font-black uppercase text-black border-4 border-black rounded-none bg-white px-4 py-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
       @click="router.back()"
     >
       <NIcon :size="18"><ArrowBackOutline /></NIcon>
@@ -186,47 +186,53 @@ watch([reservation, order], () => {
     <!-- Main Content -->
     <template v-else-if="reservation">
       <!-- B. Status Hero Card -->
-      <div class="bg-white/70 backdrop-blur-xl border border-gray-100 rounded-3xl overflow-hidden animate-fade-in-up shadow-sm">
-        <div :class="['h-2 rounded-t-3xl', statusBarColor]" />
+      <div class="bg-white border-4 border-black rounded-none overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+        <div :class="['h-3', statusBarColor]" />
         <div class="p-8">
           <div class="flex items-start justify-between gap-4">
-            <h1 class="text-2xl lg:text-3xl font-bold text-gray-900 tracking-tight">
+            <h1 class="text-2xl lg:text-3xl font-black uppercase text-black tracking-tight">
               {{ reservation.equipmentName }}
             </h1>
-            <NTag
-              :type="REVIEW_STATUS_TAG_TYPES[reservation.status]"
-              round
-              size="medium"
+            <span
+              :class="[
+                'inline-flex px-3 py-1 text-xs font-black uppercase border-2 border-black rounded-none',
+                reservation.status === 'pending' ? 'bg-[#ffbe0b] text-black' :
+                reservation.status === 'approved' ? 'bg-[#06d6a0] text-black' :
+                reservation.status === 'rejected' ? 'bg-[#ff006e] text-white' :
+                reservation.status === 'completed' ? 'bg-[#00b4d8] text-white' :
+                reservation.status === 'in-use' ? 'bg-[#8338ec] text-white' :
+                'bg-gray-300 text-black',
+              ]"
             >
               {{ RESERVATION_STATUS_LABELS[reservation.status] }}
-            </NTag>
+            </span>
           </div>
-          <p class="mt-2 text-gray-500">{{ reservation.labName }}</p>
-          <div class="mt-4 inline-flex items-center gap-3 bg-gray-50/80 rounded-full px-4 py-2">
-            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+          <p class="mt-2 font-mono text-black">{{ reservation.labName }}</p>
+          <div class="mt-4 inline-flex items-center gap-3 bg-[#00b4d8] border-4 border-black rounded-none px-4 py-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+            <div class="w-8 h-8 rounded-none bg-[#ff006e] border-2 border-black flex items-center justify-center text-white text-xs font-black flex-shrink-0">
               {{ reservation.userName.charAt(0) }}
             </div>
-            <span class="text-sm font-medium text-gray-700">{{ reservation.userName }}</span>
-            <span class="text-xs text-gray-400">{{ getRelativeTime(reservation.createdAt) }}</span>
+            <span class="text-sm font-black text-white">{{ reservation.userName }}</span>
+            <span class="text-xs font-mono text-white">{{ getRelativeTime(reservation.createdAt) }}</span>
           </div>
         </div>
       </div>
 
       <!-- C. Progress Stepper -->
-      <div class="bg-white/80 border border-gray-100 rounded-3xl p-6 lg:p-8 animate-fade-in-up stagger-1 shadow-sm">
+      <div class="bg-white border-4 border-black rounded-none p-6 lg:p-8 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
         <div class="flex items-center justify-between">
           <template v-for="(step, idx) in orderSteps" :key="step.label">
             <div class="flex flex-col items-center gap-2">
               <div
                 :class="[
-                  'w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-300',
+                  'w-10 h-10 rounded-none border-4 border-black flex items-center justify-center text-sm font-black transition-all',
                   step.failed
-                    ? 'bg-rose-500 text-white ring-4 ring-rose-500/20'
+                    ? 'bg-[#ff006e] text-white'
                     : step.active
-                      ? 'bg-emerald-500 text-white ring-4 ring-emerald-500/20'
+                      ? 'bg-[#06d6a0] text-black'
                       : step.done
-                        ? 'bg-emerald-100 text-emerald-600'
-                        : 'bg-gray-100 text-gray-400',
+                        ? 'bg-[#8338ec] text-white'
+                        : 'bg-gray-200 text-black',
                 ]"
               >
                 <NIcon v-if="step.failed" :size="18"><CloseOutline /></NIcon>
@@ -235,8 +241,8 @@ watch([reservation, order], () => {
               </div>
               <span
                 :class="[
-                  'text-xs font-medium',
-                  step.failed ? 'text-rose-600' : step.done ? 'text-emerald-600' : 'text-gray-400',
+                  'text-xs font-black uppercase',
+                  step.failed ? 'text-[#ff006e]' : step.done ? 'text-black' : 'text-gray-600',
                 ]"
               >
                 {{ step.label }}
@@ -245,8 +251,8 @@ watch([reservation, order], () => {
             <div
               v-if="idx < orderSteps.length - 1"
               :class="[
-                'flex-1 h-0.5 mx-2 mb-6 rounded-full transition-colors duration-300',
-                orderSteps[idx].failed ? 'bg-rose-300' : orderSteps[idx + 1]?.done ? 'bg-emerald-300' : 'bg-gray-200',
+                'flex-1 h-1 mx-2 mb-6 rounded-none border-t-4 transition-colors',
+                orderSteps[idx].failed ? 'border-[#ff006e]' : orderSteps[idx + 1]?.done ? 'border-black' : 'border-black/30 border-dashed',
               ]"
             />
           </template>
@@ -254,27 +260,31 @@ watch([reservation, order], () => {
       </div>
 
       <!-- D. Details Info Grid -->
-      <div class="bg-white/80 border border-gray-100 rounded-3xl p-6 lg:p-8 animate-fade-in-up stagger-2 shadow-sm">
-        <h2 class="text-lg font-semibold text-gray-900 mb-5">
-          {{ ORDER_DETAIL_TEXT.cards.reservationDetail }}
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div
-            v-for="(item, index) in infoItems"
-            :key="item.label"
-            :class="[
-              'bg-gray-50/70 rounded-2xl p-4 animate-fade-in-up',
-              item.span2 ? 'sm:col-span-2' : '',
-            ]"
-            :style="{ animationDelay: `${index * 50}ms` }"
-          >
-            <div class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <NIcon :size="16" class="text-emerald-500"><component :is="item.icon" /></NIcon>
-              </div>
-              <div class="min-w-0 flex-1">
-                <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">{{ item.label }}</p>
-                <p class="text-sm font-semibold text-gray-900 break-words">{{ item.value }}</p>
+      <div class="bg-white border-4 border-black rounded-none overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+        <div class="bg-[#8338ec] px-6 py-3">
+          <h2 class="text-lg font-black uppercase text-white tracking-wide">
+            {{ ORDER_DETAIL_TEXT.cards.reservationDetail }}
+          </h2>
+        </div>
+        <div class="p-6 lg:p-8">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div
+              v-for="(item, index) in infoItems"
+              :key="item.label"
+              :class="[
+                'bg-white border-4 border-black rounded-none p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all',
+                item.span2 ? 'sm:col-span-2' : '',
+              ]"
+              :style="{ animationDelay: `${index * 50}ms` }"
+            >
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-none bg-[#ffbe0b] border-2 border-black flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <NIcon :size="16" class="text-black"><component :is="item.icon" /></NIcon>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-black text-black uppercase tracking-wider mb-1">{{ item.label }}</p>
+                  <p class="text-sm font-mono text-black break-words">{{ item.value }}</p>
+                </div>
               </div>
             </div>
           </div>
@@ -284,52 +294,56 @@ watch([reservation, order], () => {
       <!-- E. Order Timeline -->
       <div
         v-if="order?.timeline?.length"
-        class="bg-white/80 border border-gray-100 rounded-3xl p-6 lg:p-8 scroll-reveal shadow-sm"
+        class="bg-white border-4 border-black rounded-none overflow-hidden scroll-reveal shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]"
       >
-        <h2 class="text-lg font-semibold text-gray-900 mb-6">
-          {{ ORDER_DETAIL_TEXT.cards.orderTimeline }}
-        </h2>
-        <div class="space-y-0">
-          <div
-            v-for="(event, idx) in order.timeline"
-            :key="event.timestamp + '-' + idx"
-            class="flex items-stretch animate-fade-in-up"
-            :style="{ animationDelay: `${idx * 80}ms` }"
-          >
-            <!-- Time column -->
-            <div class="w-20 flex-shrink-0 text-right pr-4 pt-1">
-              <p class="text-xs font-medium text-gray-400">
-                {{ formatDateTime(event.timestamp) }}
-              </p>
-            </div>
+        <div class="bg-[#00b4d8] px-6 py-3">
+          <h2 class="text-lg font-black uppercase text-white tracking-wide">
+            {{ ORDER_DETAIL_TEXT.cards.orderTimeline }}
+          </h2>
+        </div>
+        <div class="p-6 lg:p-8">
+          <div class="space-y-0">
+            <div
+              v-for="(event, idx) in order.timeline"
+              :key="event.timestamp + '-' + idx"
+              class="flex items-stretch"
+              :style="{ animationDelay: `${idx * 80}ms` }"
+            >
+              <!-- Time column -->
+              <div class="w-24 flex-shrink-0 text-right pr-4 pt-1">
+                <p class="text-xs font-black text-black uppercase">
+                  {{ formatDateTime(event.timestamp) }}
+                </p>
+              </div>
 
-            <!-- Dot + line column -->
-            <div class="flex flex-col items-center">
-              <div
-                :class="[
-                  'w-3 h-3 rounded-full flex-shrink-0 mt-1.5',
-                  idx === (order?.timeline?.length ?? 0) - 1
-                    ? 'bg-emerald-500 animate-status-breathe'
-                    : 'bg-gray-300',
-                ]"
-              />
-              <div
-                v-if="idx < (order?.timeline?.length ?? 0) - 1"
-                class="w-px flex-1 bg-gray-200 my-1"
-              />
-            </div>
+              <!-- Dot + line column -->
+              <div class="flex flex-col items-center">
+                <div
+                  :class="[
+                    'w-4 h-4 rounded-none border-4 border-black flex-shrink-0 mt-1',
+                    idx === (order?.timeline?.length ?? 0) - 1
+                      ? 'bg-[#ff006e]'
+                      : 'bg-[#ffbe0b]',
+                  ]"
+                />
+                <div
+                  v-if="idx < (order?.timeline?.length ?? 0) - 1"
+                  class="w-0 flex-1 border-l-4 border-black my-1"
+                />
+              </div>
 
-            <!-- Content column -->
-            <div class="flex-1 pl-4 pb-6">
-              <p class="text-sm font-medium text-gray-900">{{ event.action }}</p>
-              <p class="text-xs text-gray-400 mt-0.5">
-                {{ ORDER_DETAIL_TEXT.timeline.operatorPrefix }}{{ event.operator }}
-              </p>
-              <div
-                v-if="event.comment"
-                class="mt-2 bg-gray-50 rounded-xl p-3 text-sm text-gray-600"
-              >
-                {{ event.comment }}
+              <!-- Content column -->
+              <div class="flex-1 pl-4 pb-6">
+                <p class="text-sm font-black text-black uppercase">{{ event.action }}</p>
+                <p class="text-xs font-mono text-black mt-0.5">
+                  {{ ORDER_DETAIL_TEXT.timeline.operatorPrefix }}{{ event.operator }}
+                </p>
+                <div
+                  v-if="event.comment"
+                  class="mt-2 bg-[#ffbe0b] border-4 border-black rounded-none p-3 text-sm font-mono text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+                >
+                  {{ event.comment }}
+                </div>
               </div>
             </div>
           </div>

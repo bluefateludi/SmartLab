@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, computed } from 'vue'
-import { NSelect, NButton, NIcon, NSpin, NPagination, NResult, useMessage, NPopconfirm } from 'naive-ui'
+import { NSelect, NIcon, NSpin, NPagination, NResult, useMessage, NPopconfirm } from 'naive-ui'
 import { CalendarOutline } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
@@ -69,8 +69,8 @@ function handleDetail(id: number) {
 
 <template>
   <div class="space-y-4">
-    <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-900">{{ MY_RESERVATIONS_TEXT.title }}</h1>
+    <div class="flex items-center justify-between flex-wrap gap-4">
+      <h1 class="text-2xl font-black uppercase font-mono text-black bg-[#8338ec] text-white px-4 py-2 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">{{ MY_RESERVATIONS_TEXT.title }}</h1>
       <NSelect
         v-model:value="query.status"
         :options="statusOptions"
@@ -81,8 +81,8 @@ function handleDetail(id: number) {
       />
     </div>
 
-    <div class="flex items-center gap-3 text-sm text-gray-500">
-      <span>{{ MY_RESERVATIONS_TEXT.totalPrefix }} <strong class="text-gray-900">{{ total }}</strong> {{ MY_RESERVATIONS_TEXT.totalSuffix }}</span>
+    <div class="flex items-center gap-3 font-mono font-black text-black border-4 border-black bg-[#ffbe0b] px-4 py-2 rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] inline-flex">
+      <span>{{ MY_RESERVATIONS_TEXT.totalPrefix }} <strong class="text-black underline decoration-4">{{ total }}</strong> {{ MY_RESERVATIONS_TEXT.totalSuffix }}</span>
     </div>
 
     <NSpin :show="loading">
@@ -101,12 +101,17 @@ function handleDetail(id: number) {
           />
         </div>
       </div>
-      <div v-else class="flex flex-col items-center py-10">
-        <div class="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mb-3">
-          <NIcon size="28" color="#22C55E"><CalendarOutline /></NIcon>
+      <div v-else class="flex flex-col items-center py-10 border-4 border-black bg-white rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+        <div class="w-14 h-14 border-4 border-black bg-[#ffbe0b] flex items-center justify-center mb-3 rounded-none">
+          <NIcon size="28" color="#000"><CalendarOutline /></NIcon>
         </div>
-        <p class="text-sm text-gray-500 mb-3">{{ MY_RESERVATIONS_TEXT.emptyText }}</p>
-        <NButton type="primary" size="small" @click="router.push('/equipment')">{{ MY_RESERVATIONS_TEXT.toReservationButton }}</NButton>
+        <p class="font-mono font-black text-black mb-3">{{ MY_RESERVATIONS_TEXT.emptyText }}</p>
+        <button
+          class="border-4 border-black bg-[#00b4d8] text-white px-6 py-2 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+          @click="router.push('/equipment')"
+        >
+          {{ MY_RESERVATIONS_TEXT.toReservationButton }}
+        </button>
       </div>
     </NSpin>
 

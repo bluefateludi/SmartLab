@@ -74,9 +74,9 @@ const loading = computed(() => labLoading.value || equipLoading.value)
 // Status badge helpers
 function getStatusInfo(status: string) {
   const map: Record<string, { text: string; bgClass: string; textClass: string; dotClass: string }> = {
-    open: { text: '开放中', bgClass: 'bg-emerald-50', textClass: 'text-emerald-700', dotClass: 'bg-emerald-500 animate-pulse' },
-    closed: { text: '已关闭', bgClass: 'bg-red-50', textClass: 'text-red-700', dotClass: 'bg-red-500' },
-    maintenance: { text: '维护中', bgClass: 'bg-amber-50', textClass: 'text-amber-700', dotClass: 'bg-amber-500' },
+    open: { text: '开放中', bgClass: 'bg-[#06d6a0]', textClass: 'text-black font-black', dotClass: 'bg-black' },
+    closed: { text: '已关闭', bgClass: 'bg-[#ff006e]', textClass: 'text-white font-black', dotClass: 'bg-white' },
+    maintenance: { text: '维护中', bgClass: 'bg-[#ffbe0b]', textClass: 'text-black font-black', dotClass: 'bg-black' },
   }
   return map[status] ?? map.open
 }
@@ -165,7 +165,7 @@ function handleEquipDetail(id: number) {
 </script>
 
 <template>
-  <div class="min-h-screen p-4 lg:p-8 space-y-6">
+  <div class="min-h-screen p-4 lg:p-8 space-y-6 font-mono">
     <!-- Loading State -->
     <div v-if="loading" class="flex items-center justify-center min-h-[60vh]">
       <NSpin size="large" />
@@ -176,27 +176,26 @@ function handleEquipDetail(id: number) {
 
     <template v-else-if="lab">
       <!-- A. Breadcrumb Navigation -->
-      <div class="flex items-center gap-2 text-sm animate-fade-in-up">
+      <div class="flex items-center gap-2 text-sm font-black uppercase">
         <button
-          class="flex items-center gap-1 text-gray-500 hover:text-emerald-600 transition-colors cursor-pointer"
+          class="flex items-center gap-1 text-black hover:text-[#ff006e] transition-all cursor-pointer border-2 border-black rounded-none px-2 py-1 bg-[#ffbe0b] shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
           @click="router.push(`${pathPrefix}/labs`)"
         >
           <NIcon :size="16"><ArrowBackOutline /></NIcon>
           <span>实验室列表</span>
         </button>
-        <span class="text-gray-300">/</span>
-        <span class="text-gray-900 font-medium">{{ lab.name }}</span>
+        <span class="text-black font-black">/</span>
+        <span class="text-black font-black bg-[#00b4d8] border-2 border-black px-2 py-1 rounded-none">{{ lab.name }}</span>
       </div>
 
       <!-- B. Hero Card -->
-      <div
-        class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-3xl overflow-hidden animate-fade-in-up"
-        style="animation-delay: 60ms"
-      >
-        <!-- Gradient top bar -->
-        <div class="h-32 lg:h-40 bg-gradient-to-r from-green-400 to-emerald-600 relative overflow-hidden">
-          <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full" />
-          <div class="absolute -bottom-6 -left-6 w-28 h-28 bg-white/10 rounded-full" />
+      <div class="bg-white border-4 border-black rounded-none overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+        <!-- Color top bar -->
+        <div class="h-32 lg:h-40 bg-[#8338ec] relative overflow-hidden border-b-4 border-black">
+          <!-- Decorative elements -->
+          <div class="absolute -top-4 -right-4 w-28 h-28 bg-[#ff006e] border-4 border-black rounded-none rotate-[15deg]" />
+          <div class="absolute -bottom-4 -left-4 w-24 h-24 bg-[#ffbe0b] border-4 border-black rounded-none rotate-[-10deg]" />
+          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-[#06d6a0] border-4 border-black rounded-none rotate-[45deg]" />
           <img
             v-if="lab.image"
             :src="lab.image"
@@ -206,30 +205,35 @@ function handleEquipDetail(id: number) {
         </div>
         <!-- Content area -->
         <div class="p-6 lg:p-8">
-          <div class="flex items-start justify-between">
+          <div class="flex items-start justify-between flex-wrap gap-4">
             <div>
-              <div class="flex items-center gap-3">
-                <h1 class="text-2xl lg:text-3xl font-bold text-gray-900 tracking-tight">{{ lab.name }}</h1>
+              <div class="flex items-center gap-3 flex-wrap">
+                <h1 class="text-2xl lg:text-4xl font-black uppercase text-black tracking-tight">{{ lab.name }}</h1>
                 <span
-                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium"
-                  :class="[getStatusInfo(lab.status).bgClass, getStatusInfo(lab.status).textClass]"
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-none text-xs font-black uppercase border-2 border-black"
+                  :class="lab.status === 'open' ? 'bg-[#06d6a0] text-black' : lab.status === 'closed' ? 'bg-[#ff006e] text-white' : 'bg-[#ffbe0b] text-black'"
                 >
-                  <span class="w-1.5 h-1.5 rounded-full" :class="getStatusInfo(lab.status).dotClass" />
                   {{ getStatusInfo(lab.status).text }}
                 </span>
               </div>
-              <p v-if="lab.description" class="mt-3 text-gray-500 max-w-2xl leading-relaxed">{{ lab.description }}</p>
+              <p v-if="lab.description" class="mt-3 text-black max-w-2xl leading-relaxed font-mono">{{ lab.description }}</p>
             </div>
             <!-- Admin actions -->
             <div v-if="isAdmin" class="flex items-center gap-2">
-              <NButton secondary @click="openEdit">
-                <template #icon><NIcon><CreateOutline /></NIcon></template>
+              <button
+                class="bg-[#00b4d8] text-black font-black uppercase px-4 py-2 border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer flex items-center gap-2"
+                @click="openEdit"
+              >
+                <NIcon :size="16"><CreateOutline /></NIcon>
                 编辑
-              </NButton>
-              <NButton type="error" ghost @click="handleDelete">
-                <template #icon><NIcon><TrashOutline /></NIcon></template>
+              </button>
+              <button
+                class="bg-[#ff006e] text-white font-black uppercase px-4 py-2 border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer flex items-center gap-2"
+                @click="handleDelete"
+              >
+                <NIcon :size="16"><TrashOutline /></NIcon>
                 删除
-              </NButton>
+              </button>
             </div>
           </div>
         </div>
@@ -238,86 +242,68 @@ function handleEquipDetail(id: number) {
       <!-- C. Info Grid -->
       <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- Location -->
-        <div
-          class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-2xl p-5 flex items-center gap-4 animate-fade-in-up"
-          style="animation-delay: 120ms"
-        >
-          <div class="w-11 h-11 rounded-2xl bg-emerald-50 flex items-center justify-center flex-shrink-0">
-            <NIcon :size="20" class="text-emerald-500"><LocationOutline /></NIcon>
+        <div class="bg-[#06d6a0] border-4 border-black rounded-none p-5 flex items-center gap-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <div class="w-11 h-11 rounded-none border-2 border-black bg-white flex items-center justify-center flex-shrink-0">
+            <NIcon :size="20" class="text-black"><LocationOutline /></NIcon>
           </div>
           <div>
-            <p class="text-xs text-gray-400 uppercase tracking-wider">位置</p>
-            <p class="text-sm font-semibold text-gray-900 mt-0.5">{{ lab.building }} {{ lab.roomNumber }}</p>
+            <p class="text-xs text-black/70 uppercase tracking-wider font-black">位置</p>
+            <p class="text-sm font-black text-black mt-0.5">{{ lab.building }} {{ lab.roomNumber }}</p>
           </div>
         </div>
 
         <!-- Floor -->
-        <div
-          class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-2xl p-5 flex items-center gap-4 animate-fade-in-up"
-          style="animation-delay: 180ms"
-        >
-          <div class="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center flex-shrink-0">
-            <NIcon :size="20" class="text-blue-500"><LayersOutline /></NIcon>
+        <div class="bg-[#00b4d8] border-4 border-black rounded-none p-5 flex items-center gap-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <div class="w-11 h-11 rounded-none border-2 border-black bg-white flex items-center justify-center flex-shrink-0">
+            <NIcon :size="20" class="text-black"><LayersOutline /></NIcon>
           </div>
           <div>
-            <p class="text-xs text-gray-400 uppercase tracking-wider">楼层</p>
-            <p class="text-sm font-semibold text-gray-900 mt-0.5">{{ lab.floor }}F</p>
+            <p class="text-xs text-black/70 uppercase tracking-wider font-black">楼层</p>
+            <p class="text-sm font-black text-black mt-0.5">{{ lab.floor }}F</p>
           </div>
         </div>
 
         <!-- Manager -->
-        <div
-          class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-2xl p-5 flex items-center gap-4 animate-fade-in-up"
-          style="animation-delay: 240ms"
-        >
-          <div class="w-11 h-11 rounded-2xl bg-purple-50 flex items-center justify-center flex-shrink-0">
-            <NIcon :size="20" class="text-purple-500"><PersonOutline /></NIcon>
+        <div class="bg-[#8338ec] border-4 border-black rounded-none p-5 flex items-center gap-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <div class="w-11 h-11 rounded-none border-2 border-black bg-white flex items-center justify-center flex-shrink-0">
+            <NIcon :size="20" class="text-black"><PersonOutline /></NIcon>
           </div>
           <div>
-            <p class="text-xs text-gray-400 uppercase tracking-wider">负责人</p>
-            <p class="text-sm font-semibold text-gray-900 mt-0.5">{{ lab.manager }}</p>
+            <p class="text-xs text-white/70 uppercase tracking-wider font-black">负责人</p>
+            <p class="text-sm font-black text-white mt-0.5">{{ lab.manager }}</p>
           </div>
         </div>
 
         <!-- Hours -->
-        <div
-          class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-2xl p-5 flex items-center gap-4 animate-fade-in-up"
-          style="animation-delay: 300ms"
-        >
-          <div class="w-11 h-11 rounded-2xl bg-amber-50 flex items-center justify-center flex-shrink-0">
-            <NIcon :size="20" class="text-amber-500"><TimeOutline /></NIcon>
+        <div class="bg-[#ffbe0b] border-4 border-black rounded-none p-5 flex items-center gap-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <div class="w-11 h-11 rounded-none border-2 border-black bg-white flex items-center justify-center flex-shrink-0">
+            <NIcon :size="20" class="text-black"><TimeOutline /></NIcon>
           </div>
           <div>
-            <p class="text-xs text-gray-400 uppercase tracking-wider">开放时间</p>
-            <p class="text-sm font-semibold text-gray-900 mt-0.5">{{ lab.openTime }} - {{ lab.closeTime }}</p>
+            <p class="text-xs text-black/70 uppercase tracking-wider font-black">开放时间</p>
+            <p class="text-sm font-black text-black mt-0.5">{{ lab.openTime }} - {{ lab.closeTime }}</p>
           </div>
         </div>
 
         <!-- Capacity -->
-        <div
-          class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-2xl p-5 flex items-center gap-4 animate-fade-in-up"
-          style="animation-delay: 360ms"
-        >
-          <div class="w-11 h-11 rounded-2xl bg-cyan-50 flex items-center justify-center flex-shrink-0">
-            <NIcon :size="20" class="text-cyan-500"><PeopleOutline /></NIcon>
+        <div class="bg-[#ff006e] border-4 border-black rounded-none p-5 flex items-center gap-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <div class="w-11 h-11 rounded-none border-2 border-black bg-white flex items-center justify-center flex-shrink-0">
+            <NIcon :size="20" class="text-black"><PeopleOutline /></NIcon>
           </div>
           <div>
-            <p class="text-xs text-gray-400 uppercase tracking-wider">容纳人数</p>
-            <p class="text-sm font-semibold text-gray-900 mt-0.5">{{ lab.capacity }} 人</p>
+            <p class="text-xs text-white/70 uppercase tracking-wider font-black">容纳人数</p>
+            <p class="text-sm font-black text-white mt-0.5">{{ lab.capacity }} 人</p>
           </div>
         </div>
 
         <!-- Equipment Count -->
-        <div
-          class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-2xl p-5 flex items-center gap-4 animate-fade-in-up"
-          style="animation-delay: 420ms"
-        >
-          <div class="w-11 h-11 rounded-2xl bg-rose-50 flex items-center justify-center flex-shrink-0">
-            <NIcon :size="20" class="text-rose-500"><HardwareChipOutline /></NIcon>
+        <div class="bg-[#00b4d8] border-4 border-black rounded-none p-5 flex items-center gap-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <div class="w-11 h-11 rounded-none border-2 border-black bg-white flex items-center justify-center flex-shrink-0">
+            <NIcon :size="20" class="text-black"><HardwareChipOutline /></NIcon>
           </div>
           <div>
-            <p class="text-xs text-gray-400 uppercase tracking-wider">设备数量</p>
-            <p class="text-sm font-semibold text-gray-900 mt-0.5">{{ lab.equipmentCount }} 台</p>
+            <p class="text-xs text-black/70 uppercase tracking-wider font-black">设备数量</p>
+            <p class="text-sm font-black text-black mt-0.5">{{ lab.equipmentCount }} 台</p>
           </div>
         </div>
       </div>
@@ -325,82 +311,74 @@ function handleEquipDetail(id: number) {
       <!-- D. Stats Row -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <!-- Total Equipment -->
-        <div
-          class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-3xl p-6 text-center animate-fade-in-up"
-          style="animation-delay: 480ms"
-        >
-          <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center mx-auto mb-3">
-            <NIcon :size="24" class="text-blue-500"><HardwareChipOutline /></NIcon>
+        <div class="bg-white border-4 border-black rounded-none p-6 text-center shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+          <div class="w-12 h-12 rounded-none border-2 border-black bg-[#00b4d8] flex items-center justify-center mx-auto mb-3">
+            <NIcon :size="24" class="text-black"><HardwareChipOutline /></NIcon>
           </div>
-          <p class="text-2xl font-bold text-gray-900 animate-count-up">{{ lab.equipmentCount ?? 0 }}</p>
-          <p class="text-sm text-gray-500 mt-1">设备总数</p>
+          <p class="text-3xl font-black text-black">{{ lab.equipmentCount ?? 0 }}</p>
+          <p class="text-sm text-black font-black uppercase mt-1">设备总数</p>
         </div>
 
         <!-- Available Equipment -->
-        <div
-          class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-3xl p-6 text-center animate-fade-in-up"
-          style="animation-delay: 540ms"
-        >
-          <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center mx-auto mb-3">
-            <NIcon :size="24" class="text-emerald-500"><HardwareChipOutline /></NIcon>
+        <div class="bg-white border-4 border-black rounded-none p-6 text-center shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+          <div class="w-12 h-12 rounded-none border-2 border-black bg-[#06d6a0] flex items-center justify-center mx-auto mb-3">
+            <NIcon :size="24" class="text-black"><HardwareChipOutline /></NIcon>
           </div>
-          <p class="text-2xl font-bold text-emerald-600 animate-count-up">{{ availableCount }}</p>
-          <p class="text-sm text-gray-500 mt-1">可用设备</p>
+          <p class="text-3xl font-black text-[#06d6a0]">{{ availableCount }}</p>
+          <p class="text-sm text-black font-black uppercase mt-1">可用设备</p>
         </div>
 
         <!-- Capacity -->
-        <div
-          class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-3xl p-6 text-center animate-fade-in-up"
-          style="animation-delay: 600ms"
-        >
-          <div class="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center mx-auto mb-3">
-            <NIcon :size="24" class="text-purple-500"><PeopleOutline /></NIcon>
+        <div class="bg-white border-4 border-black rounded-none p-6 text-center shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+          <div class="w-12 h-12 rounded-none border-2 border-black bg-[#8338ec] flex items-center justify-center mx-auto mb-3">
+            <NIcon :size="24" class="text-white"><PeopleOutline /></NIcon>
           </div>
-          <p class="text-2xl font-bold text-gray-900 animate-count-up">{{ lab.capacity }}</p>
-          <p class="text-sm text-gray-500 mt-1">容纳人数</p>
+          <p class="text-3xl font-black text-black">{{ lab.capacity }}</p>
+          <p class="text-sm text-black font-black uppercase mt-1">容纳人数</p>
         </div>
       </div>
 
       <!-- E. Equipment Section -->
-      <div class="scroll-reveal">
+      <div>
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-3">
-            <h2 class="text-lg font-semibold text-gray-900">实验室设备</h2>
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-medium">
+            <h2 class="text-xl font-black uppercase text-black">实验室设备</h2>
+            <span class="px-3 py-1 rounded-none bg-[#ffbe0b] text-black text-xs font-black uppercase border-2 border-black">
               {{ equipmentList.length }} 台
             </span>
           </div>
-          <NButton text type="primary" @click="router.push(`${pathPrefix}/equipment?labId=${labId}`)">
+          <button
+            class="bg-[#8338ec] text-white font-black uppercase px-4 py-2 border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer"
+            @click="router.push(`${pathPrefix}/equipment?labId=${labId}`)"
+          >
             查看全部 ->
-          </NButton>
+          </button>
         </div>
 
         <div v-if="equipmentList.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <div
             v-for="(e, index) in equipmentList"
             :key="e.id"
-            class="animate-fade-in-up"
             :style="{ animationDelay: `${(index + 1) * 60}ms` }"
           >
             <EquipmentCard :equipment="e" @book="handleBook" @detail="handleEquipDetail" />
           </div>
         </div>
 
-        <div v-else class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-3xl p-12 text-center">
-          <div class="w-16 h-16 rounded-3xl bg-gray-50 flex items-center justify-center mx-auto mb-4">
-            <NIcon :size="32" class="text-gray-300"><HardwareChipOutline /></NIcon>
+        <div v-else class="bg-white border-4 border-black rounded-none p-12 text-center shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+          <div class="w-16 h-16 rounded-none border-4 border-black bg-[#ffbe0b] flex items-center justify-center mx-auto mb-4">
+            <NIcon :size="32" class="text-black"><HardwareChipOutline /></NIcon>
           </div>
-          <p class="text-gray-500 mb-1">该实验室暂无设备</p>
-          <p class="text-sm text-gray-400">设备信息将在录入后展示在这里</p>
-          <NButton
+          <p class="text-black font-black uppercase mb-1">该实验室暂无设备</p>
+          <p class="text-sm text-black font-mono">设备信息将在录入后展示在这里</p>
+          <button
             v-if="isAdmin"
-            type="primary"
-            class="mt-4"
+            class="mt-4 bg-[#ff006e] text-white font-black uppercase px-5 py-3 border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer inline-flex items-center gap-2"
             @click="router.push(`${pathPrefix}/equipment/create`)"
           >
-            <template #icon><NIcon><AddOutline /></NIcon></template>
+            <NIcon :size="18"><AddOutline /></NIcon>
             添加设备
-          </NButton>
+          </button>
         </div>
       </div>
     </template>

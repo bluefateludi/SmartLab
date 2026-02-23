@@ -78,25 +78,24 @@ function handleDetail(id: number) {
 <template>
   <div class="space-y-6">
     <!-- A. Hero Banner -->
-    <div class="bg-gradient-to-r from-green-400 to-emerald-600 rounded-3xl p-8 relative overflow-hidden animate-fade-in-up">
-      <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full" />
-      <div class="absolute -bottom-8 -left-8 w-32 h-32 bg-white/10 rounded-full" />
-      <div class="absolute top-1/2 right-1/4 w-20 h-20 bg-white/5 rounded-full" />
+    <div class="bg-[#00b4d8] border-2 md:border-4 border-black rounded-none p-8 relative overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+      <!-- Decorative blocks -->
+      <div class="absolute -top-4 -right-4 w-24 h-24 bg-[#ffbe0b] border-2 md:border-4 border-black rounded-none rotate-12" />
+      <div class="absolute -bottom-6 -left-6 w-20 h-20 bg-[#ff006e] border-2 md:border-4 border-black rounded-none -rotate-6" />
 
       <div class="relative z-10">
         <div class="flex items-start justify-between mb-6">
           <div>
-            <h1 class="text-3xl font-bold tracking-tight text-white">
+            <h1 class="text-3xl font-black uppercase tracking-tight text-black font-mono">
               实验设备
             </h1>
-            <p class="mt-2 text-white/70">
+            <p class="mt-2 font-mono font-bold text-black/70">
               共 {{ total }} 台设备
             </p>
           </div>
           <NButton
             v-if="isAdmin"
-            ghost
-            class="!text-white !border-white/50"
+            class="!bg-[#ffbe0b] !text-black !border-2 md:!border-4 !border-black !rounded-none !font-black !uppercase !font-mono !shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:!shadow-none hover:!translate-x-[2px] hover:!translate-y-[2px] !transition-all"
             @click="router.push('/admin/equipment/create')"
           >
             <template #icon><NIcon><AddOutline /></NIcon></template>
@@ -104,17 +103,17 @@ function handleDetail(id: number) {
           </NButton>
         </div>
 
-        <div class="bg-white/20 backdrop-blur-xl border border-white/30 rounded-2xl px-4 py-2 max-w-md">
+        <div class="bg-white border-2 md:border-4 border-black rounded-none px-4 py-2 max-w-md shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
           <NInput
             v-model:value="query.keyword"
             placeholder="搜索设备名称或型号..."
             clearable
-            class="!bg-transparent"
+            class="!bg-transparent font-mono"
             :bordered="false"
             @keydown.enter="handleSearch"
           >
             <template #prefix>
-              <NIcon class="text-white/70"><SearchOutline /></NIcon>
+              <NIcon class="text-black/50"><SearchOutline /></NIcon>
             </template>
           </NInput>
         </div>
@@ -122,12 +121,12 @@ function handleDetail(id: number) {
     </div>
 
     <!-- B. Filter Chips Row -->
-    <div class="flex items-center gap-3 flex-wrap animate-fade-in-up" style="animation-delay: 60ms">
+    <div class="flex items-center gap-3 flex-wrap">
       <button
-        class="px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200"
+        class="px-4 py-2 rounded-none text-sm font-black uppercase font-mono transition-all border-2 border-black"
         :class="query.category === null
-          ? 'bg-emerald-500 text-white shadow-md shadow-emerald-200'
-          : 'bg-white/70 text-gray-600 hover:bg-gray-50 border border-gray-100'"
+          ? 'bg-[#8338ec] text-white shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]'
+          : 'bg-white text-black hover:bg-[#ffbe0b]'"
         @click="handleCategoryChip(null)"
       >
         全部类型
@@ -135,10 +134,10 @@ function handleDetail(id: number) {
       <button
         v-for="opt in categoryOptions"
         :key="opt.value"
-        class="px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200"
+        class="px-4 py-2 rounded-none text-sm font-black uppercase font-mono transition-all border-2 border-black"
         :class="query.category === opt.value
-          ? 'bg-emerald-500 text-white shadow-md shadow-emerald-200'
-          : 'bg-white/70 text-gray-600 hover:bg-gray-50 border border-gray-100'"
+          ? 'bg-[#8338ec] text-white shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]'
+          : 'bg-white text-black hover:bg-[#ffbe0b]'"
         @click="handleCategoryChip(opt.value)"
       >
         {{ opt.label }}
@@ -155,8 +154,8 @@ function handleDetail(id: number) {
     </div>
 
     <!-- C. Results Count -->
-    <div class="text-sm text-gray-500">
-      找到 <strong class="text-gray-900">{{ total }}</strong> 台设备
+    <div class="text-sm font-mono font-bold text-black/60">
+      找到 <strong class="text-black font-black">{{ total }}</strong> 台设备
     </div>
 
     <!-- D. Equipment Grid -->
@@ -166,8 +165,6 @@ function handleDetail(id: number) {
         <div
           v-for="(e, index) in equipment"
           :key="e.id"
-          class="animate-fade-in-up"
-          :style="{ animationDelay: `${(index + 1) * 50}ms` }"
         >
           <EquipmentCard
             :equipment="e"
@@ -179,14 +176,18 @@ function handleDetail(id: number) {
 
       <!-- E. Enhanced Empty State -->
       <div v-else class="py-20 flex flex-col items-center">
-        <div class="w-20 h-20 rounded-3xl bg-green-50 flex items-center justify-center mb-4 animate-fade-in-scale">
-          <NIcon :size="36" color="#22C55E"><HardwareChipOutline /></NIcon>
+        <div class="w-20 h-20 rounded-none border-2 md:border-4 border-black bg-[#ffbe0b] flex items-center justify-center mb-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <NIcon :size="36" color="#000"><HardwareChipOutline /></NIcon>
         </div>
-        <p class="text-base font-medium text-gray-900 mb-2">暂无设备</p>
-        <p class="text-sm text-gray-400 mb-4">
+        <p class="text-base font-black font-mono text-black mb-2 uppercase">暂无设备</p>
+        <p class="text-sm font-mono text-black/50 mb-4">
           {{ hasActiveFilters ? '没有找到符合条件的设备，试试其他筛选条件' : '还没有添加任何设备' }}
         </p>
-        <NButton v-if="isAdmin" type="primary" size="small" @click="router.push('/admin/equipment/create')">
+        <NButton
+          v-if="isAdmin"
+          class="!bg-[#ff006e] !text-white !border-2 md:!border-4 !border-black !rounded-none !font-black !uppercase !font-mono !shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:!shadow-none hover:!translate-x-[2px] hover:!translate-y-[2px] !transition-all"
+          @click="router.push('/admin/equipment/create')"
+        >
           <template #icon><NIcon><AddOutline /></NIcon></template>
           添加设备
         </NButton>

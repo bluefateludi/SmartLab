@@ -101,43 +101,14 @@ function setStatusFilter(value: string | null) {
   currentPage.value = 1
 }
 
-// -- Gradient palettes --
-function getLabGradient(id: number): string {
-  const gradients = [
-    'from-emerald-400 to-green-500',
-    'from-blue-400 to-indigo-500',
-    'from-purple-400 to-violet-500',
-    'from-amber-400 to-orange-500',
-    'from-cyan-400 to-teal-500',
-    'from-rose-400 to-pink-500',
-    'from-lime-400 to-green-500',
-    'from-sky-400 to-blue-500',
-  ]
-  return gradients[id % gradients.length]
-}
-
 // -- Status badge --
 function getStatusBadge(status: string) {
   const map: Record<string, { text: string; cls: string; dot: string }> = {
-    open: { text: '\u5F00\u653E\u4E2D', cls: 'bg-emerald-500/20 text-emerald-100 backdrop-blur-md', dot: 'bg-emerald-300 animate-pulse' },
-    closed: { text: '\u5DF2\u5173\u95ED', cls: 'bg-red-500/20 text-red-100 backdrop-blur-md', dot: 'bg-red-300' },
-    maintenance: { text: '\u7EF4\u62A4\u4E2D', cls: 'bg-amber-500/20 text-amber-100 backdrop-blur-md', dot: 'bg-amber-300' },
+    open: { text: '\u5F00\u653E\u4E2D', cls: 'bg-[#06d6a0] text-black border-2 border-black font-black', dot: 'bg-black' },
+    closed: { text: '\u5DF2\u5173\u95ED', cls: 'bg-[#ff006e] text-white border-2 border-black font-black', dot: 'bg-white' },
+    maintenance: { text: '\u7EF4\u62A4\u4E2D', cls: 'bg-[#ffbe0b] text-black border-2 border-black font-black', dot: 'bg-black' },
   }
   return map[status] ?? map.open
-}
-
-// -- Manager avatar gradient --
-function getAvatarGradient(name: string): string {
-  const gradients = [
-    'from-emerald-400 to-emerald-600',
-    'from-blue-400 to-blue-600',
-    'from-purple-400 to-purple-600',
-    'from-amber-400 to-amber-600',
-    'from-rose-400 to-rose-600',
-    'from-cyan-400 to-cyan-600',
-  ]
-  const code = name ? name.charCodeAt(0) : 0
-  return gradients[code % gradients.length]
 }
 
 // -- Modal --
@@ -236,35 +207,34 @@ const formRules = {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-8 font-mono">
     <!-- A. Hero Header -->
-    <div class="bg-gradient-to-r from-green-400 to-emerald-600 rounded-3xl p-8 relative overflow-hidden animate-fade-in-up">
-      <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full" />
-      <div class="absolute -bottom-8 -left-8 w-32 h-32 bg-white/10 rounded-full" />
-      <div class="absolute top-1/2 right-1/4 w-20 h-20 bg-white/5 rounded-full" />
+    <div class="bg-[#ffbe0b] border-4 border-black rounded-none p-8 relative overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+      <!-- Decorative elements -->
+      <div class="absolute -top-4 -right-4 w-24 h-24 bg-[#ff006e] border-4 border-black rounded-none rotate-[12deg]" />
+      <div class="absolute -bottom-6 -left-6 w-20 h-20 bg-[#00b4d8] border-4 border-black rounded-none rotate-[-8deg]" />
 
       <div class="relative z-10">
         <div class="flex items-start justify-between mb-6">
           <div>
-            <h1 class="text-3xl font-bold tracking-tight text-white">
+            <h1 class="text-2xl md:text-4xl font-black uppercase tracking-tight text-black">
               实验室管理
             </h1>
-            <p class="mt-2 text-white/70">
+            <div class="mt-2 inline-block bg-black text-[#ffbe0b] px-3 py-1 rounded-none font-black text-sm">
               共 {{ labs.length }} 个实验室
-            </p>
+            </div>
           </div>
-          <NButton
+          <button
             v-if="isAdmin"
-            ghost
-            class="!text-white !border-white/50"
+            class="bg-[#ff006e] text-white font-black uppercase px-5 py-3 border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer flex items-center gap-2"
             @click="openCreate"
           >
-            <template #icon><NIcon><AddOutline /></NIcon></template>
+            <NIcon :size="18"><AddOutline /></NIcon>
             新建实验室
-          </NButton>
+          </button>
         </div>
 
-        <div class="bg-white/20 backdrop-blur-xl border border-white/30 rounded-2xl px-4 py-2 max-w-md">
+        <div class="bg-white border-4 border-black rounded-none px-4 py-2 max-w-md shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
           <NInput
             v-model:value="keyword"
             placeholder="搜索实验室名称或楼栋..."
@@ -273,7 +243,7 @@ const formRules = {
             :bordered="false"
           >
             <template #prefix>
-              <NIcon class="text-white/70"><SearchOutline /></NIcon>
+              <NIcon class="text-black"><SearchOutline /></NIcon>
             </template>
           </NInput>
         </div>
@@ -281,22 +251,22 @@ const formRules = {
     </div>
 
     <!-- B. Status Filter Tabs -->
-    <div class="flex items-center gap-3 flex-wrap animate-fade-in-up" style="animation-delay: 60ms">
+    <div class="flex items-center gap-3 flex-wrap">
       <button
         v-for="filter in statusFilters"
         :key="String(filter.value)"
-        class="px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 flex items-center gap-2"
+        class="px-4 py-2 rounded-none text-sm font-black uppercase transition-all border-4 border-black flex items-center gap-2 cursor-pointer"
         :class="activeStatus === filter.value
-          ? 'bg-emerald-500 text-white shadow-md shadow-emerald-200'
-          : 'bg-white/70 text-gray-600 hover:bg-gray-50 border border-gray-100'"
+          ? 'bg-[#8338ec] text-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'
+          : 'bg-white text-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-2px] hover:translate-y-[-2px]'"
         @click="setStatusFilter(filter.value)"
       >
         {{ filter.label }}
         <span
-          class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-semibold"
+          class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-none text-xs font-black border-2 border-black"
           :class="activeStatus === filter.value
-            ? 'bg-white/20 text-white'
-            : 'bg-gray-100 text-gray-500'"
+            ? 'bg-white text-[#8338ec]'
+            : 'bg-[#ffbe0b] text-black'"
         >
           {{ filter.value === null
             ? statusCounts.all
@@ -328,12 +298,12 @@ const formRules = {
         <div
           v-for="(lab, index) in paginatedLabs"
           :key="lab.id"
-          class="bg-white/70 backdrop-blur-xl border border-gray-100 shadow-sm rounded-3xl overflow-hidden card-hover-lift btn-press cursor-pointer animate-fade-in-up"
+          class="bg-white border-4 border-black rounded-none overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer"
           :style="{ animationDelay: `${(index + 1) * 60}ms` }"
           @click="navigateToLab(lab)"
         >
-          <!-- Card Top: Gradient / Image -->
-          <div class="relative h-36 overflow-hidden">
+          <!-- Card Top: Color Block / Image -->
+          <div class="relative h-36 overflow-hidden border-b-4 border-black">
             <div
               v-if="lab.image"
               class="absolute inset-0 bg-cover bg-center"
@@ -341,21 +311,28 @@ const formRules = {
             />
             <div
               v-else
-              class="absolute inset-0 bg-gradient-to-br"
-              :class="getLabGradient(lab.id)"
+              class="absolute inset-0"
+              :class="[
+                lab.id % 5 === 0 ? 'bg-[#ff006e]' :
+                lab.id % 5 === 1 ? 'bg-[#00b4d8]' :
+                lab.id % 5 === 2 ? 'bg-[#8338ec]' :
+                lab.id % 5 === 3 ? 'bg-[#06d6a0]' :
+                'bg-[#ffbe0b]'
+              ]"
             >
               <div class="absolute inset-0 flex items-center justify-center">
-                <NIcon :size="40" class="text-white/30"><FlaskOutline /></NIcon>
+                <NIcon :size="48" class="text-black/20"><FlaskOutline /></NIcon>
               </div>
+              <!-- Decorative tilted square -->
+              <div class="absolute bottom-2 left-2 w-12 h-12 border-4 border-black/20 rounded-none rotate-[12deg]" />
             </div>
 
             <!-- Status Badge -->
             <div class="absolute top-3 right-3">
               <span
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
-                :class="getStatusBadge(lab.status).cls"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none text-xs font-black uppercase border-2 border-black"
+                :class="lab.status === 'open' ? 'bg-[#06d6a0] text-black' : lab.status === 'closed' ? 'bg-[#ff006e] text-white' : 'bg-[#ffbe0b] text-black'"
               >
-                <span class="w-1.5 h-1.5 rounded-full" :class="getStatusBadge(lab.status).dot" />
                 {{ getStatusBadge(lab.status).text }}
               </span>
             </div>
@@ -363,37 +340,41 @@ const formRules = {
 
           <!-- Card Body -->
           <div class="p-5 space-y-3">
-            <h3 class="text-lg font-bold text-gray-900 truncate">{{ lab.name }}</h3>
+            <h3 class="text-lg font-black uppercase text-black truncate">{{ lab.name }}</h3>
 
-            <div class="space-y-2 text-sm text-gray-500">
+            <div class="space-y-2 text-sm font-mono text-black">
               <div class="flex items-center gap-2">
-                <NIcon :size="16" class="text-gray-400 flex-shrink-0"><LocationOutline /></NIcon>
+                <NIcon :size="16" class="text-black flex-shrink-0"><LocationOutline /></NIcon>
                 <span class="truncate">{{ lab.building }} {{ lab.roomNumber }}</span>
               </div>
               <div class="flex items-center gap-2">
-                <NIcon :size="16" class="text-gray-400 flex-shrink-0"><TimeOutline /></NIcon>
+                <NIcon :size="16" class="text-black flex-shrink-0"><TimeOutline /></NIcon>
                 <span>{{ lab.openTime }} - {{ lab.closeTime }}</span>
               </div>
             </div>
 
-            <div class="border-t border-gray-100" />
+            <div class="border-t-4 border-black" />
 
-            <div class="flex items-center justify-between text-xs text-gray-500">
+            <div class="flex items-center justify-between text-xs text-black font-black">
               <div class="flex items-center gap-2 min-w-0">
                 <div
-                  class="w-6 h-6 rounded-full bg-gradient-to-br flex items-center justify-center flex-shrink-0"
-                  :class="getAvatarGradient(lab.manager)"
+                  class="w-7 h-7 rounded-none border-2 border-black flex items-center justify-center flex-shrink-0"
+                  :class="[
+                    lab.id % 3 === 0 ? 'bg-[#ff006e]' :
+                    lab.id % 3 === 1 ? 'bg-[#00b4d8]' :
+                    'bg-[#8338ec]'
+                  ]"
                 >
-                  <span class="text-[10px] font-semibold text-white">{{ lab.manager?.charAt(0) ?? '?' }}</span>
+                  <span class="text-[10px] font-black text-white">{{ lab.manager?.charAt(0) ?? '?' }}</span>
                 </div>
                 <span class="truncate">{{ lab.manager }}</span>
               </div>
               <div class="flex items-center gap-3 flex-shrink-0">
-                <span class="flex items-center gap-1">
+                <span class="flex items-center gap-1 bg-[#ffbe0b] border-2 border-black px-2 py-0.5 rounded-none">
                   <NIcon :size="12"><PeopleOutline /></NIcon>
                   {{ lab.capacity }}
                 </span>
-                <span class="flex items-center gap-1">
+                <span class="flex items-center gap-1 bg-[#06d6a0] border-2 border-black px-2 py-0.5 rounded-none">
                   <NIcon :size="12"><HardwareChipOutline /></NIcon>
                   {{ lab.equipmentCount }}
                 </span>
@@ -405,14 +386,18 @@ const formRules = {
 
       <!-- D. Empty State -->
       <div v-else class="flex flex-col items-center py-16">
-        <div class="w-20 h-20 rounded-3xl bg-green-50 flex items-center justify-center mb-4 animate-fade-in-scale">
-          <NIcon :size="36" color="#22C55E"><FlaskOutline /></NIcon>
+        <div class="w-20 h-20 rounded-none border-4 border-black bg-[#ffbe0b] flex items-center justify-center mb-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <NIcon :size="36" color="#000"><FlaskOutline /></NIcon>
         </div>
-        <p class="text-gray-500 mb-4">暂无实验室数据</p>
-        <NButton v-if="isAdmin" type="primary" @click="openCreate">
-          <template #icon><NIcon><AddOutline /></NIcon></template>
+        <p class="text-black font-black uppercase mb-4">暂无实验室数据</p>
+        <button
+          v-if="isAdmin"
+          class="bg-[#ff006e] text-white font-black uppercase px-5 py-3 border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer flex items-center gap-2"
+          @click="openCreate"
+        >
+          <NIcon :size="18"><AddOutline /></NIcon>
           新建实验室
-        </NButton>
+        </button>
       </div>
     </NSpin>
 
