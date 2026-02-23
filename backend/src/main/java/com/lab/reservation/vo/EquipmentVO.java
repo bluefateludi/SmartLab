@@ -22,7 +22,7 @@ public class EquipmentVO {
     private Long labId;
     @Schema(description = "所属实验室名称", example = "物理实验室A")
     private String labName;
-    @Schema(description = "设备状态(AVAILABLE/IN_USE/MAINTENANCE)", example = "AVAILABLE")
+    @Schema(description = "设备状态(available/in-use/maintenance/scrapped)", example = "available")
     private String status;
     @Schema(description = "设备描述")
     private String description;

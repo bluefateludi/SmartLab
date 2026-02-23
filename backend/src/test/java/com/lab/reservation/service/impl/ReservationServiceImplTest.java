@@ -20,6 +20,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -95,7 +96,7 @@ class ReservationServiceImplTest {
         testReservation.setId(1L);
         testReservation.setUserId(1L);
         testReservation.setEquipmentId(1L);
-        testReservation.setDate(LocalDate.of(2026, 3, 1));
+        testReservation.setDate(LocalDate.now().plusDays(1));
         testReservation.setStartTime("09:00");
         testReservation.setEndTime("10:00");
         testReservation.setPurpose("Experiment");
@@ -103,16 +104,23 @@ class ReservationServiceImplTest {
         testReservation.setStatus("pending");
 
         testRule = new ReservationRule();
-        testRule.setMaxDuration(120);
+        testRule.setMaxDuration(2);
         testRule.setMaxAdvanceDays(30);
         testRule.setMinCancelHours(24);
         testRule.setMaxActiveReservations(3);
         testRule.setMinCreditScore(60);
+
+        // Default equipment row lock stub for methods that serialize on equipment row.
+        lenient().when(equipmentMapper.selectOne(any())).thenReturn(testEquipment);
     }
 
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
+    }
+
+    private String futureDate(int days) {
+        return LocalDate.now().plusDays(days).toString();
     }
 
     // ---- getReservationList ----
@@ -175,7 +183,7 @@ class ReservationServiceImplTest {
     void createReservation_successNoRule() {
         ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
         request.setEquipmentId(1L);
-        request.setDate("2026-03-01");
+        request.setDate(futureDate(1));
         request.setStartTime("09:00");
         request.setEndTime("10:00");
         request.setPurpose("Experiment");
@@ -191,6 +199,73 @@ class ReservationServiceImplTest {
         assertDoesNotThrow(() -> reservationService.createReservation(1L, request));
         verify(reservationMapper).insert(argThat(r -> "pending".equals(r.getStatus())));
         verify(orderService).addEvent(any(), eq("submit"), eq("Student One"), anyString());
+    }
+
+    @Test
+    @DisplayName("createReservation - rule maxDuration uses hour semantics")
+    void createReservation_maxDurationHourSemantics() {
+        ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
+        request.setEquipmentId(1L);
+        request.setDate(futureDate(1));
+        request.setStartTime("09:00");
+        request.setEndTime("11:00");
+        request.setPurpose("Experiment");
+        request.setParticipants(2);
+
+        when(userMapper.selectById(1L)).thenReturn(testUser);
+        when(equipmentMapper.selectById(1L)).thenReturn(testEquipment);
+        when(labMapper.selectById(1L)).thenReturn(testLab);
+        when(ruleService.findMatchingRule(1L, 1L, "student")).thenReturn(testRule);
+        when(reservationMapper.selectCount(any())).thenReturn(0L);
+        when(reservationMapper.insert(any(Reservation.class))).thenReturn(1);
+
+        assertDoesNotThrow(() -> reservationService.createReservation(1L, request));
+        verify(reservationMapper).insert(any(Reservation.class));
+    }
+
+    @Test
+    @DisplayName("createReservation - start time before lab open time throws 400")
+    void createReservation_startBeforeLabOpenTime() {
+        ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
+        request.setEquipmentId(1L);
+        request.setDate(futureDate(1));
+        request.setStartTime("07:00");
+        request.setEndTime("09:00");
+        request.setPurpose("Experiment");
+        request.setParticipants(2);
+
+        when(userMapper.selectById(1L)).thenReturn(testUser);
+        when(equipmentMapper.selectById(1L)).thenReturn(testEquipment);
+        when(labMapper.selectById(1L)).thenReturn(testLab);
+        when(ruleService.findMatchingRule(1L, 1L, "student")).thenReturn(null);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reservationService.createReservation(1L, request));
+        assertEquals(400, ex.getCode());
+        assertEquals("预约时间必须在实验室开放时间内", ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("createReservation - duration over rule maxDuration throws 400")
+    void createReservation_durationExceedsMaxDuration() {
+        ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
+        request.setEquipmentId(1L);
+        request.setDate(futureDate(1));
+        request.setStartTime("09:00");
+        request.setEndTime("12:00");
+        request.setPurpose("Experiment");
+        request.setParticipants(2);
+
+        when(userMapper.selectById(1L)).thenReturn(testUser);
+        when(equipmentMapper.selectById(1L)).thenReturn(testEquipment);
+        when(labMapper.selectById(1L)).thenReturn(testLab);
+        when(ruleService.findMatchingRule(1L, 1L, "student")).thenReturn(testRule);
+        when(reservationMapper.selectCount(any())).thenReturn(0L);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reservationService.createReservation(1L, request));
+        assertEquals(400, ex.getCode());
+        assertEquals("预约时长超过限制", ex.getMessage());
     }
 
     @Test
@@ -265,7 +340,7 @@ class ReservationServiceImplTest {
 
         ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
         request.setEquipmentId(1L);
-        request.setDate("2026-03-01");
+        request.setDate(futureDate(1));
         request.setStartTime("09:00");
         request.setEndTime("10:00");
 
@@ -285,7 +360,7 @@ class ReservationServiceImplTest {
 
         ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
         request.setEquipmentId(1L);
-        request.setDate("2026-03-01");
+        request.setDate(futureDate(1));
         request.setStartTime("09:00");
         request.setEndTime("10:00");
 
@@ -306,13 +381,102 @@ class ReservationServiceImplTest {
 
         ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
         request.setEquipmentId(1L);
-        request.setDate("2026-03-01");
+        request.setDate(futureDate(1));
         request.setStartTime("09:00");
         request.setEndTime("10:00");
 
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> reservationService.createReservation(1L, request));
         assertEquals(ErrorCode.TIME_SLOT_CONFLICT.getCode(), ex.getCode());
+    }
+
+    @Test
+    @DisplayName("createReservation - duplicate key from DB throws TIME_SLOT_CONFLICT")
+    void createReservation_duplicateKeyConflict() {
+        ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
+        request.setEquipmentId(1L);
+        request.setDate(futureDate(1));
+        request.setStartTime("09:00");
+        request.setEndTime("10:00");
+        request.setPurpose("Experiment");
+        request.setParticipants(2);
+
+        when(userMapper.selectById(1L)).thenReturn(testUser);
+        when(equipmentMapper.selectById(1L)).thenReturn(testEquipment);
+        when(labMapper.selectById(1L)).thenReturn(testLab);
+        when(ruleService.findMatchingRule(1L, 1L, "student")).thenReturn(null);
+        when(reservationMapper.selectCount(any())).thenReturn(0L);
+        when(reservationMapper.insert(any(Reservation.class))).thenThrow(new DuplicateKeyException("duplicate"));
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reservationService.createReservation(1L, request));
+        assertEquals(ErrorCode.TIME_SLOT_CONFLICT.getCode(), ex.getCode());
+    }
+
+    @Test
+    @DisplayName("createReservation - equipment lock missing row throws EQUIPMENT_NOT_FOUND")
+    void createReservation_equipmentLockMissingRow() {
+        ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
+        request.setEquipmentId(1L);
+        request.setDate(futureDate(1));
+        request.setStartTime("09:00");
+        request.setEndTime("10:00");
+        request.setPurpose("Experiment");
+        request.setParticipants(2);
+
+        when(userMapper.selectById(1L)).thenReturn(testUser);
+        when(equipmentMapper.selectById(1L)).thenReturn(testEquipment);
+        when(equipmentMapper.selectOne(any())).thenReturn(null);
+        when(labMapper.selectById(1L)).thenReturn(testLab);
+        when(ruleService.findMatchingRule(1L, 1L, "student")).thenReturn(null);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reservationService.createReservation(1L, request));
+        assertEquals(ErrorCode.EQUIPMENT_NOT_FOUND.getCode(), ex.getCode());
+        verify(reservationMapper, never()).insert(any(Reservation.class));
+    }
+
+    @Test
+    @DisplayName("createReservation - past date throws validation error")
+    void createReservation_pastDate() {
+        ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
+        request.setEquipmentId(1L);
+        request.setDate(LocalDate.now().minusDays(1).toString());
+        request.setStartTime("09:00");
+        request.setEndTime("10:00");
+
+        when(userMapper.selectById(1L)).thenReturn(testUser);
+        when(equipmentMapper.selectById(1L)).thenReturn(testEquipment);
+        when(labMapper.selectById(1L)).thenReturn(testLab);
+        when(ruleService.findMatchingRule(1L, 1L, "student")).thenReturn(null);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reservationService.createReservation(1L, request));
+        assertEquals(400, ex.getCode());
+        assertEquals("预约日期不能早于今天", ex.getMessage());
+        verify(reservationMapper, never()).insert(any(Reservation.class));
+    }
+
+    @Test
+    @DisplayName("createReservation - start time must be before end time")
+    void createReservation_startNotBeforeEnd() {
+        ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
+        request.setEquipmentId(1L);
+        request.setDate(LocalDate.now().plusDays(1).toString());
+        request.setStartTime("10:00");
+        request.setEndTime("10:00");
+
+        when(userMapper.selectById(1L)).thenReturn(testUser);
+        when(equipmentMapper.selectById(1L)).thenReturn(testEquipment);
+        when(labMapper.selectById(1L)).thenReturn(testLab);
+        when(ruleService.findMatchingRule(1L, 1L, "student")).thenReturn(null);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reservationService.createReservation(1L, request));
+        assertEquals(400, ex.getCode());
+        assertEquals("开始时间必须早于结束时间", ex.getMessage());
+        verify(reservationMapper, never()).selectCount(any());
+        verify(reservationMapper, never()).insert(any(Reservation.class));
     }
 
     // ---- updateReservation ----
@@ -322,7 +486,7 @@ class ReservationServiceImplTest {
     void updateReservation_success() {
         ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
         request.setEquipmentId(1L);
-        request.setDate("2026-03-02");
+        request.setDate(futureDate(2));
         request.setStartTime("10:00");
         request.setEndTime("11:00");
         request.setPurpose("Updated purpose");
@@ -342,19 +506,99 @@ class ReservationServiceImplTest {
     }
 
     @Test
+    @DisplayName("updateReservation - duplicate key from DB throws TIME_SLOT_CONFLICT")
+    void updateReservation_duplicateKeyConflict() {
+        ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
+        request.setEquipmentId(1L);
+        request.setDate(futureDate(2));
+        request.setStartTime("10:00");
+        request.setEndTime("11:00");
+        request.setPurpose("Updated purpose");
+        request.setParticipants(3);
+
+        when(reservationMapper.selectById(1L)).thenReturn(testReservation);
+        when(reservationMapper.selectCount(any())).thenReturn(0L);
+        when(reservationMapper.updateById(any(Reservation.class))).thenThrow(new DuplicateKeyException("duplicate"));
+        when(equipmentMapper.selectById(1L)).thenReturn(testEquipment);
+        when(labMapper.selectById(1L)).thenReturn(testLab);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reservationService.updateReservation(1L, request));
+        assertEquals(ErrorCode.TIME_SLOT_CONFLICT.getCode(), ex.getCode());
+    }
+
+    @Test
     @DisplayName("updateReservation - not found throws NOT_FOUND")
     void updateReservation_notFound() {
         when(reservationMapper.selectById(999L)).thenReturn(null);
 
         ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
         request.setEquipmentId(1L);
-        request.setDate("2026-03-01");
+        request.setDate(futureDate(1));
         request.setStartTime("09:00");
         request.setEndTime("10:00");
 
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> reservationService.updateReservation(999L, request));
         assertEquals(ErrorCode.NOT_FOUND.getCode(), ex.getCode());
+    }
+
+    @Test
+    @DisplayName("updateReservation - outside lab open/close window throws 400")
+    void updateReservation_outsideLabOpenCloseWindow() {
+        ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
+        request.setEquipmentId(1L);
+        request.setDate(futureDate(2));
+        request.setStartTime("21:30");
+        request.setEndTime("22:30");
+        request.setPurpose("Updated purpose");
+        request.setParticipants(3);
+
+        when(reservationMapper.selectById(1L)).thenReturn(testReservation);
+        when(equipmentMapper.selectById(1L)).thenReturn(testEquipment);
+        when(labMapper.selectById(1L)).thenReturn(testLab);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reservationService.updateReservation(1L, request));
+        assertEquals(400, ex.getCode());
+        assertEquals("预约时间必须在实验室开放时间内", ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("updateReservation - past date throws validation error")
+    void updateReservation_pastDate() {
+        ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
+        request.setEquipmentId(1L);
+        request.setDate(LocalDate.now().minusDays(1).toString());
+        request.setStartTime("09:00");
+        request.setEndTime("10:00");
+
+        when(reservationMapper.selectById(1L)).thenReturn(testReservation);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reservationService.updateReservation(1L, request));
+        assertEquals(400, ex.getCode());
+        assertEquals("预约日期不能早于今天", ex.getMessage());
+        verify(reservationMapper, never()).updateById(any(Reservation.class));
+    }
+
+    @Test
+    @DisplayName("updateReservation - start time must be before end time")
+    void updateReservation_startNotBeforeEnd() {
+        ReservationDTO.CreateRequest request = new ReservationDTO.CreateRequest();
+        request.setEquipmentId(1L);
+        request.setDate(LocalDate.now().plusDays(1).toString());
+        request.setStartTime("11:00");
+        request.setEndTime("11:00");
+
+        when(reservationMapper.selectById(1L)).thenReturn(testReservation);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reservationService.updateReservation(1L, request));
+        assertEquals(400, ex.getCode());
+        assertEquals("开始时间必须早于结束时间", ex.getMessage());
+        verify(reservationMapper, never()).selectCount(any());
+        verify(reservationMapper, never()).updateById(any(Reservation.class));
     }
 
     // ---- cancelReservation ----
@@ -406,7 +650,7 @@ class ReservationServiceImplTest {
         when(labMapper.selectById(1L)).thenReturn(testLab);
         when(reservationMapper.selectList(any())).thenReturn(Collections.emptyList());
 
-        List<TimeSlotVO> slots = reservationService.getTimeSlots(1L, "2026-03-01");
+        List<TimeSlotVO> slots = reservationService.getTimeSlots(1L, futureDate(1));
 
         assertNotNull(slots);
         assertFalse(slots.isEmpty());
@@ -423,7 +667,7 @@ class ReservationServiceImplTest {
         when(equipmentMapper.selectById(999L)).thenReturn(null);
 
         BusinessException ex = assertThrows(BusinessException.class,
-                () -> reservationService.getTimeSlots(999L, "2026-03-01"));
+                () -> reservationService.getTimeSlots(999L, futureDate(1)));
         assertEquals(ErrorCode.EQUIPMENT_NOT_FOUND.getCode(), ex.getCode());
     }
 
@@ -440,7 +684,7 @@ class ReservationServiceImplTest {
         when(labMapper.selectById(1L)).thenReturn(testLab);
         when(reservationMapper.selectList(any())).thenReturn(Collections.singletonList(existing));
 
-        List<TimeSlotVO> slots = reservationService.getTimeSlots(1L, "2026-03-01");
+        List<TimeSlotVO> slots = reservationService.getTimeSlots(1L, futureDate(1));
 
         // Slot 09:00-10:00 should be unavailable
         TimeSlotVO slot0900 = slots.stream()

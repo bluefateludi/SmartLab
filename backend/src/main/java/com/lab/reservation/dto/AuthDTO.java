@@ -41,7 +41,7 @@ public class AuthDTO {
         @Schema(description = "手机号", example = "13800138000", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank(message = "手机号不能为空")
         private String phone;
-        @Schema(description = "角色(STUDENT/TEACHER/ADMIN)", example = "STUDENT", requiredMode = Schema.RequiredMode.REQUIRED)
+        @Schema(description = "角色(admin/teacher/student)", example = "student", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank(message = "角色不能为空")
         private String role;
         @Schema(description = "院系", example = "计算机科学与技术学院", requiredMode = Schema.RequiredMode.REQUIRED)

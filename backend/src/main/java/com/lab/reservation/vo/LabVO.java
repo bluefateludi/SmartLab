@@ -32,7 +32,7 @@ public class LabVO {
     private String description;
     @Schema(description = "实验室图片URL")
     private String image;
-    @Schema(description = "实验室状态", example = "ACTIVE")
+    @Schema(description = "实验室状态(open/closed/maintenance)", example = "open")
     private String status;
     @Schema(description = "设备数量", example = "15")
     private Integer equipmentCount;

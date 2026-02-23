@@ -30,7 +30,7 @@ public class ReservationVO {
     private Integer participants;
     @Schema(description = "备注")
     private String remark;
-    @Schema(description = "预约状态(PENDING/APPROVED/REJECTED/CANCELLED/COMPLETED)", example = "PENDING")
+    @Schema(description = "预约状态(pending/approved/rejected/cancelled/completed/in-use)", example = "pending")
     private String status;
     @Schema(description = "审核人ID")
     private Long reviewerId;

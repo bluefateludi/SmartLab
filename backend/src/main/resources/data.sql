@@ -50,10 +50,10 @@ VALUES ('HP服务器', 'ProLiant DL380', 'SN-NET-002', '计算设备', 3, 'maint
 
 -- 预约规则
 INSERT INTO reservation_rule (name, equipment_id, lab_id, target_role, max_duration, max_advance_days, min_cancel_hours, max_active_reservations, priority, min_credit_score, enabled)
-VALUES ('默认规则', NULL, NULL, 'all', 240, 14, 24, 3, 0, 60, 1);
+VALUES ('默认规则', NULL, NULL, 'all', 4, 14, 24, 3, 0, 60, 1);
 
 INSERT INTO reservation_rule (name, equipment_id, lab_id, target_role, max_duration, max_advance_days, min_cancel_hours, max_active_reservations, priority, min_credit_score, enabled)
-VALUES ('教师优先规则', NULL, NULL, 'teacher', 480, 30, 12, 5, 10, 0, 1);
+VALUES ('教师优先规则', NULL, NULL, 'teacher', 8, 30, 12, 5, 10, 0, 1);
 
 INSERT INTO reservation_rule (name, equipment_id, lab_id, target_role, max_duration, max_advance_days, min_cancel_hours, max_active_reservations, priority, min_credit_score, enabled)
-VALUES ('光学实验室学生规则', NULL, 1, 'student', 180, 7, 48, 2, 5, 80, 1);
+VALUES ('光学实验室学生规则', NULL, 1, 'student', 3, 7, 48, 2, 5, 80, 1);

@@ -18,6 +18,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -133,7 +134,7 @@ class AuthServiceImplTest {
         request.setRealName("New User");
         request.setEmail("new@example.com");
         request.setPhone("13900139000");
-        request.setRole("student");
+        request.setRole("STUDENT");
         request.setDepartment("CS");
         request.setStudentId("2024001");
 
@@ -145,6 +146,7 @@ class AuthServiceImplTest {
         verify(userMapper).insert(argThat(user ->
                 "newuser".equals(user.getUsername()) &&
                 "encoded_new".equals(user.getPassword()) &&
+                "student".equals(user.getRole()) &&
                 "active".equals(user.getStatus()) &&
                 user.getCreditScore() == 100
         ));
@@ -253,6 +255,38 @@ class AuthServiceImplTest {
         assertNotNull(result);
         assertEquals("testuser", result.getUsername());
         assertEquals("Test User", result.getRealName());
+        assertIterableEquals(List.of("reservation:create", "reservation:view", "equipment:view", "lab:view"), result.getPermissions());
+    }
+
+    @Test
+    @DisplayName("getCurrentUser - admin returns manage permissions")
+    void getCurrentUser_adminPermissions() {
+        activeUser.setRole("admin");
+        when(userMapper.selectById(1L)).thenReturn(activeUser);
+
+        UserVO result = authService.getCurrentUser(1L);
+
+        assertNotNull(result);
+        assertIterableEquals(List.of(
+                "user:manage",
+                "lab:manage",
+                "equipment:manage",
+                "reservation:review",
+                "rule:manage",
+                "credit:manage"
+        ), result.getPermissions());
+    }
+
+    @Test
+    @DisplayName("getCurrentUser - teacher returns reservation permissions")
+    void getCurrentUser_teacherPermissions() {
+        activeUser.setRole("teacher");
+        when(userMapper.selectById(1L)).thenReturn(activeUser);
+
+        UserVO result = authService.getCurrentUser(1L);
+
+        assertNotNull(result);
+        assertIterableEquals(List.of("reservation:create", "reservation:view", "equipment:view", "lab:view"), result.getPermissions());
     }
 
     @Test

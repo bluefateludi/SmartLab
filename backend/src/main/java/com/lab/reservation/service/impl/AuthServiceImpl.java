@@ -15,7 +15,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -63,7 +65,7 @@ public class AuthServiceImpl implements AuthService {
         user.setRealName(request.getRealName());
         user.setEmail(request.getEmail());
         user.setPhone(request.getPhone());
-        user.setRole("student");
+        user.setRole(request.getRole().toLowerCase());
         user.setDepartment(request.getDepartment());
         user.setStudentId(request.getStudentId());
         user.setCreditScore(100);
@@ -100,7 +102,21 @@ public class AuthServiceImpl implements AuthService {
         if (user == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND);
         }
-        return ConvertUtil.toUserVO(user);
+        UserVO vo = ConvertUtil.toUserVO(user);
+        List<String> permissions;
+        switch (user.getRole()) {
+            case "admin":
+                permissions = Arrays.asList("user:manage", "lab:manage", "equipment:manage", "reservation:review", "rule:manage", "credit:manage");
+                break;
+            case "teacher":
+                permissions = Arrays.asList("reservation:create", "reservation:view", "equipment:view", "lab:view");
+                break;
+            default:
+                permissions = Arrays.asList("reservation:create", "reservation:view", "equipment:view", "lab:view");
+                break;
+        }
+        vo.setPermissions(permissions);
+        return vo;
     }
 
     @Override

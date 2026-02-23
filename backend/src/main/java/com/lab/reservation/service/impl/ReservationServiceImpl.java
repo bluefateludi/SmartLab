@@ -19,6 +19,7 @@ import com.lab.reservation.vo.TimeSlotVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DuplicateKeyException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -43,6 +44,7 @@ public class ReservationServiceImpl implements ReservationService {
 
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
     private static final List<String> ACTIVE_STATUSES = Arrays.asList("pending", "approved", "in-use");
+    private static final long MINUTES_PER_HOUR = 60L;
 
     @Override
     public PageResult<ReservationVO> getReservationList(ReservationDTO.QueryRequest query) {
@@ -119,6 +121,11 @@ public class ReservationServiceImpl implements ReservationService {
 
         Long labId = equipment.getLabId();
         ReservationRule rule = ruleService.findMatchingRule(request.getEquipmentId(), labId, user.getRole());
+        LocalDate reservationDate = LocalDate.parse(request.getDate());
+        LocalTime start = LocalTime.parse(request.getStartTime(), TIME_FORMATTER);
+        LocalTime end = LocalTime.parse(request.getEndTime(), TIME_FORMATTER);
+        validateReservationDateAndTime(reservationDate, start, end);
+        validateReservationWithinLabOpenHours(start, end, lab);
 
         if (rule != null) {
             // Check credit score
@@ -136,20 +143,21 @@ public class ReservationServiceImpl implements ReservationService {
             }
 
             // Check advance days
-            LocalDate reservationDate = LocalDate.parse(request.getDate());
             long daysDiff = ChronoUnit.DAYS.between(LocalDate.now(), reservationDate);
             if (daysDiff > rule.getMaxAdvanceDays()) {
                 throw new BusinessException(400, "超过最大提前预约天数限制");
             }
 
             // Check duration
-            LocalTime start = LocalTime.parse(request.getStartTime(), TIME_FORMATTER);
-            LocalTime end = LocalTime.parse(request.getEndTime(), TIME_FORMATTER);
             long durationMinutes = ChronoUnit.MINUTES.between(start, end);
-            if (durationMinutes > rule.getMaxDuration()) {
+            long maxDurationMinutes = convertMaxDurationHoursToMinutes(rule.getMaxDuration());
+            if (durationMinutes > maxDurationMinutes) {
                 throw new BusinessException(400, "预约时长超过限制");
             }
         }
+
+        // Serialize reservation creation on the same equipment to avoid write skew under concurrency.
+        lockEquipmentRow(request.getEquipmentId());
 
         // Check time slot conflict
         checkTimeSlotConflict(request.getEquipmentId(), request.getDate(),
@@ -159,7 +167,7 @@ public class ReservationServiceImpl implements ReservationService {
         Reservation reservation = new Reservation();
         reservation.setUserId(userId);
         reservation.setEquipmentId(request.getEquipmentId());
-        reservation.setDate(LocalDate.parse(request.getDate()));
+        reservation.setDate(reservationDate);
         reservation.setStartTime(request.getStartTime());
         reservation.setEndTime(request.getEndTime());
         reservation.setPurpose(request.getPurpose());
@@ -167,7 +175,12 @@ public class ReservationServiceImpl implements ReservationService {
         reservation.setRemark(request.getRemark());
         reservation.setStatus("pending");
 
-        reservationMapper.insert(reservation);
+        try {
+            reservationMapper.insert(reservation);
+        } catch (DuplicateKeyException ex) {
+            // Defensive fallback when DB uniqueness guard rejects a concurrent conflicting reservation.
+            throw new BusinessException(ErrorCode.TIME_SLOT_CONFLICT);
+        }
 
         // Create order event
         orderService.addEvent(reservation.getId(), "submit", user.getRealName(), "提交预约申请");
@@ -190,19 +203,37 @@ public class ReservationServiceImpl implements ReservationService {
             throw new BusinessException(ErrorCode.FORBIDDEN);
         }
 
+        LocalDate reservationDate = LocalDate.parse(request.getDate());
+        LocalTime start = LocalTime.parse(request.getStartTime(), TIME_FORMATTER);
+        LocalTime end = LocalTime.parse(request.getEndTime(), TIME_FORMATTER);
+        validateReservationDateAndTime(reservationDate, start, end);
+        Equipment equipment = equipmentMapper.selectById(request.getEquipmentId());
+        if (equipment == null) {
+            throw new BusinessException(ErrorCode.EQUIPMENT_NOT_FOUND);
+        }
+        Lab lab = equipment.getLabId() != null ? labMapper.selectById(equipment.getLabId()) : null;
+        validateReservationWithinLabOpenHours(start, end, lab);
+
+        // Serialize updates on the same equipment to avoid concurrent overlap writes.
+        lockEquipmentRow(request.getEquipmentId());
+
         // Check time slot conflict (exclude self)
         checkTimeSlotConflict(request.getEquipmentId(), request.getDate(),
                 request.getStartTime(), request.getEndTime(), id);
 
         reservation.setEquipmentId(request.getEquipmentId());
-        reservation.setDate(LocalDate.parse(request.getDate()));
+        reservation.setDate(reservationDate);
         reservation.setStartTime(request.getStartTime());
         reservation.setEndTime(request.getEndTime());
         reservation.setPurpose(request.getPurpose());
         reservation.setParticipants(request.getParticipants());
         reservation.setRemark(request.getRemark());
 
-        reservationMapper.updateById(reservation);
+        try {
+            reservationMapper.updateById(reservation);
+        } catch (DuplicateKeyException ex) {
+            throw new BusinessException(ErrorCode.TIME_SLOT_CONFLICT);
+        }
         return toVO(reservation);
     }
 
@@ -334,6 +365,49 @@ public class ReservationServiceImpl implements ReservationService {
         Long count = reservationMapper.selectCount(wrapper);
         if (count > 0) {
             throw new BusinessException(ErrorCode.TIME_SLOT_CONFLICT);
+        }
+    }
+
+    private void lockEquipmentRow(Long equipmentId) {
+        LambdaQueryWrapper<Equipment> equipmentLockWrapper = new LambdaQueryWrapper<>();
+        equipmentLockWrapper.eq(Equipment::getId, equipmentId);
+        equipmentLockWrapper.last("FOR UPDATE");
+
+        Equipment lockedEquipment = equipmentMapper.selectOne(equipmentLockWrapper);
+        if (lockedEquipment == null) {
+            throw new BusinessException(ErrorCode.EQUIPMENT_NOT_FOUND);
+        }
+    }
+
+    private void validateReservationDateAndTime(LocalDate reservationDate, LocalTime start, LocalTime end) {
+        if (reservationDate.isBefore(LocalDate.now())) {
+            throw new BusinessException(400, "预约日期不能早于今天");
+        }
+        if (!start.isBefore(end)) {
+            throw new BusinessException(400, "开始时间必须早于结束时间");
+        }
+    }
+
+    private long convertMaxDurationHoursToMinutes(Integer maxDurationHours) {
+        return maxDurationHours * MINUTES_PER_HOUR;
+    }
+
+    private void validateReservationWithinLabOpenHours(LocalTime start, LocalTime end, Lab lab) {
+        String openTime = "08:00";
+        String closeTime = "22:00";
+        if (lab != null) {
+            if (lab.getOpenTime() != null && !lab.getOpenTime().isEmpty()) {
+                openTime = lab.getOpenTime();
+            }
+            if (lab.getCloseTime() != null && !lab.getCloseTime().isEmpty()) {
+                closeTime = lab.getCloseTime();
+            }
+        }
+
+        LocalTime labOpenTime = LocalTime.parse(openTime, TIME_FORMATTER);
+        LocalTime labCloseTime = LocalTime.parse(closeTime, TIME_FORMATTER);
+        if (start.isBefore(labOpenTime) || end.isAfter(labCloseTime)) {
+            throw new BusinessException(400, "预约时间必须在实验室开放时间内");
         }
     }
 

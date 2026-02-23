@@ -3,6 +3,8 @@ package com.lab.reservation.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @Schema(description = "用户信息")
 public class UserVO {
@@ -18,14 +20,16 @@ public class UserVO {
     private String phone;
     @Schema(description = "头像URL")
     private String avatar;
-    @Schema(description = "角色(STUDENT/TEACHER/ADMIN)", example = "STUDENT")
+    @Schema(description = "角色(admin/teacher/student)", example = "student")
     private String role;
     @Schema(description = "院系", example = "计算机科学与技术学院")
     private String department;
     @Schema(description = "信用积分", example = "100")
     private Integer creditScore;
-    @Schema(description = "账号状态(ACTIVE/DISABLED)", example = "ACTIVE")
+    @Schema(description = "账号状态(active/disabled)", example = "active")
     private String status;
     @Schema(description = "创建时间", example = "2026-01-01 00:00:00")
     private String createdAt;
+    @Schema(description = "权限列表")
+    private List<String> permissions;
 }

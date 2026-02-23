@@ -84,10 +84,14 @@ CREATE TABLE IF NOT EXISTS reservation (
     participants    INT          NOT NULL DEFAULT 1,
     remark          VARCHAR(500) DEFAULT NULL,
     status          VARCHAR(20)  NOT NULL DEFAULT 'pending' COMMENT 'pending/approved/rejected/cancelled/completed/in-use',
+    active_slot_lock TINYINT GENERATED ALWAYS AS (
+        CASE WHEN status IN ('pending', 'approved', 'in-use') THEN 1 ELSE NULL END
+    ) STORED COMMENT '活跃预约并发冲突锁',
     reviewer_id     BIGINT       DEFAULT NULL,
     review_comment  VARCHAR(500) DEFAULT NULL,
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_reservation_active_slot (equipment_id, date, start_time, end_time, active_slot_lock),
     INDEX idx_user (user_id),
     INDEX idx_equipment (equipment_id),
     INDEX idx_date (date),
@@ -102,7 +106,7 @@ CREATE TABLE IF NOT EXISTS reservation_rule (
     equipment_id            BIGINT       DEFAULT NULL,
     lab_id                  BIGINT       DEFAULT NULL,
     target_role             VARCHAR(20)  NOT NULL DEFAULT 'all' COMMENT 'all/teacher/student',
-    max_duration            INT          NOT NULL DEFAULT 240 COMMENT '最大预约时长(分钟)',
+    max_duration            INT          NOT NULL DEFAULT 4 COMMENT '最大预约时长(小时)',
     max_advance_days        INT          NOT NULL DEFAULT 14 COMMENT '最大提前预约天数',
     min_cancel_hours        INT          NOT NULL DEFAULT 24 COMMENT '最少提前取消小时数',
     max_active_reservations INT          NOT NULL DEFAULT 3 COMMENT '最大活跃预约数',

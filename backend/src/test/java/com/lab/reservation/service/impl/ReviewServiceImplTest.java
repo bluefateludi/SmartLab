@@ -16,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DuplicateKeyException;
 
 import java.time.LocalDate;
 import java.util.Collections;
@@ -80,6 +81,9 @@ class ReviewServiceImplTest {
         lab = new Lab();
         lab.setId(1L);
         lab.setName("Bio Lab");
+
+        // Default equipment row lock stub for approve/modify branches.
+        lenient().when(equipmentMapper.selectOne(any())).thenReturn(equipment);
     }
 
     // ---- getPendingReviews ----
@@ -256,5 +260,41 @@ class ReviewServiceImplTest {
 
         assertDoesNotThrow(() -> reviewService.submitReview(10L, request));
         verify(orderService).addEvent(eq(1L), eq("approve"), eq("Admin Zhang"), anyString());
+    }
+
+    @Test
+    @DisplayName("submitReview - duplicate key from DB throws TIME_SLOT_CONFLICT")
+    void submitReview_duplicateKeyConflict() {
+        ReviewDTO.ReviewRequest request = new ReviewDTO.ReviewRequest();
+        request.setReservationId(1L);
+        request.setAction("approve");
+        request.setComment("Approved for experiment");
+
+        when(reservationMapper.selectById(1L)).thenReturn(pendingReservation);
+        when(userMapper.selectById(10L)).thenReturn(reviewer);
+        when(reservationMapper.update(any(Reservation.class), any()))
+                .thenThrow(new DuplicateKeyException("duplicate"));
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reviewService.submitReview(10L, request));
+        assertEquals(ErrorCode.TIME_SLOT_CONFLICT.getCode(), ex.getCode());
+        verify(orderService, never()).addEvent(anyLong(), anyString(), anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("submitReview - approve lock equipment missing row throws EQUIPMENT_NOT_FOUND")
+    void submitReview_approveLockEquipmentMissingRow() {
+        ReviewDTO.ReviewRequest request = new ReviewDTO.ReviewRequest();
+        request.setReservationId(1L);
+        request.setAction("approve");
+
+        when(reservationMapper.selectById(1L)).thenReturn(pendingReservation);
+        when(userMapper.selectById(10L)).thenReturn(reviewer);
+        when(equipmentMapper.selectOne(any())).thenReturn(null);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reviewService.submitReview(10L, request));
+        assertEquals(ErrorCode.EQUIPMENT_NOT_FOUND.getCode(), ex.getCode());
+        verify(reservationMapper, never()).update(any(Reservation.class), any());
     }
 }

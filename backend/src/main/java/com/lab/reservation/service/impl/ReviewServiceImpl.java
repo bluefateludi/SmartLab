@@ -14,6 +14,7 @@ import com.lab.reservation.service.ReviewService;
 import com.lab.reservation.util.ConvertUtil;
 import com.lab.reservation.vo.ReservationVO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -81,6 +82,7 @@ public class ReviewServiceImpl implements ReviewService {
 
         switch (action) {
             case "approve":
+                lockEquipmentRow(reservation.getEquipmentId());
                 reservation.setStatus("approved");
                 conditionalUpdatePending(reservation);
                 orderService.addEvent(reservation.getId(), "approve", reviewerName,
@@ -95,6 +97,7 @@ public class ReviewServiceImpl implements ReviewService {
                 break;
 
             case "modify":
+                lockEquipmentRow(reservation.getEquipmentId());
                 if (request.getModifiedStartTime() != null) {
                     reservation.setStartTime(request.getModifiedStartTime());
                 }
@@ -125,7 +128,12 @@ public class ReviewServiceImpl implements ReviewService {
         LambdaUpdateWrapper<Reservation> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(Reservation::getId, reservation.getId());
         updateWrapper.eq(Reservation::getStatus, "pending");
-        int rows = reservationMapper.update(reservation, updateWrapper);
+        int rows;
+        try {
+            rows = reservationMapper.update(reservation, updateWrapper);
+        } catch (DuplicateKeyException ex) {
+            throw new BusinessException(ErrorCode.TIME_SLOT_CONFLICT);
+        }
         if (rows == 0) {
             throw new BusinessException(ErrorCode.RESERVATION_PROCESSED);
         }
@@ -149,6 +157,17 @@ public class ReviewServiceImpl implements ReviewService {
         Long count = reservationMapper.selectCount(wrapper);
         if (count > 0) {
             throw new BusinessException(ErrorCode.TIME_SLOT_CONFLICT);
+        }
+    }
+
+    private void lockEquipmentRow(Long equipmentId) {
+        LambdaQueryWrapper<Equipment> equipmentLockWrapper = new LambdaQueryWrapper<>();
+        equipmentLockWrapper.eq(Equipment::getId, equipmentId);
+        equipmentLockWrapper.last("FOR UPDATE");
+
+        Equipment lockedEquipment = equipmentMapper.selectOne(equipmentLockWrapper);
+        if (lockedEquipment == null) {
+            throw new BusinessException(ErrorCode.EQUIPMENT_NOT_FOUND);
         }
     }
 

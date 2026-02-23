@@ -16,7 +16,7 @@ public class RuleVO {
     private Long labId;
     @Schema(description = "目标角色(STUDENT/TEACHER/ALL)", example = "STUDENT")
     private String targetRole;
-    @Schema(description = "最大预约时长(分钟)", example = "120")
+    @Schema(description = "最大预约时长(小时)", example = "4")
     private Integer maxDuration;
     @Schema(description = "最大提前预约天数", example = "7")
     private Integer maxAdvanceDays;
