@@ -106,7 +106,7 @@ public class EquipmentController {
         }
 
         // Ensure upload directory exists
-        File uploadDir = new File(uploadPath);
+        File uploadDir = new File(uploadPath).getAbsoluteFile();
         if (!uploadDir.exists()) {
             uploadDir.mkdirs();
         }

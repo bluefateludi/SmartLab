@@ -30,6 +30,8 @@ import static org.mockito.Mockito.*;
 @DisplayName("EquipmentServiceImpl unit tests")
 class EquipmentServiceImplTest {
 
+    private static final String OPTICAL_LABEL_CN = "\u5149\u5B66\u4EEA\u5668";
+
     @Mock
     private EquipmentMapper equipmentMapper;
 
@@ -99,6 +101,24 @@ class EquipmentServiceImplTest {
 
         assertNotNull(result);
         assertEquals(1, result.getRecords().size());
+    }
+
+    @Test
+    @DisplayName("resolveCategoryAliases - category code includes Chinese alias")
+    void resolveCategoryAliases_categoryCodeIncludesChineseAlias() {
+        assertEquals(
+                java.util.Set.of("optical", OPTICAL_LABEL_CN),
+                java.util.Set.copyOf(equipmentService.resolveCategoryAliases("optical"))
+        );
+    }
+
+    @Test
+    @DisplayName("resolveCategoryAliases - Chinese category includes code alias")
+    void resolveCategoryAliases_chineseCategoryIncludesCodeAlias() {
+        assertEquals(
+                java.util.Set.of(OPTICAL_LABEL_CN, "optical"),
+                java.util.Set.copyOf(equipmentService.resolveCategoryAliases(OPTICAL_LABEL_CN))
+        );
     }
 
     // ---- getEquipmentDetail ----

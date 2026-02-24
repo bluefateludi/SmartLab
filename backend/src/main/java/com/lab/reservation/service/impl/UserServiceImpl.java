@@ -5,15 +5,20 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lab.reservation.common.BusinessException;
 import com.lab.reservation.common.ErrorCode;
 import com.lab.reservation.common.PageResult;
+import com.lab.reservation.entity.Reservation;
 import com.lab.reservation.entity.User;
+import com.lab.reservation.mapper.ReservationMapper;
 import com.lab.reservation.mapper.UserMapper;
 import com.lab.reservation.service.UserService;
 import com.lab.reservation.util.ConvertUtil;
+import com.lab.reservation.vo.UserStatsVO;
 import com.lab.reservation.vo.UserVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,6 +27,7 @@ import java.util.stream.Collectors;
 public class UserServiceImpl implements UserService {
 
     private final UserMapper userMapper;
+    private final ReservationMapper reservationMapper;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -120,5 +126,56 @@ public class UserServiceImpl implements UserService {
 
         user.setPassword(passwordEncoder.encode(newPassword));
         userMapper.updateById(user);
+    }
+
+    @Override
+    public UserVO updateAvatar(Long userId, String avatarUrl) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND);
+        }
+        user.setAvatar(avatarUrl);
+        userMapper.updateById(user);
+        return ConvertUtil.toUserVO(user);
+    }
+
+    @Override
+    public UserStatsVO getUserStats(Long userId) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND);
+        }
+
+        UserStatsVO stats = new UserStatsVO();
+
+        LambdaQueryWrapper<Reservation> baseWrapper = new LambdaQueryWrapper<Reservation>()
+                .eq(Reservation::getUserId, userId);
+        stats.setTotalReservations(reservationMapper.selectCount(baseWrapper));
+
+        stats.setPendingReservations(reservationMapper.selectCount(
+                new LambdaQueryWrapper<Reservation>()
+                        .eq(Reservation::getUserId, userId)
+                        .eq(Reservation::getStatus, "pending")));
+
+        stats.setApprovedReservations(reservationMapper.selectCount(
+                new LambdaQueryWrapper<Reservation>()
+                        .eq(Reservation::getUserId, userId)
+                        .eq(Reservation::getStatus, "approved")));
+
+        stats.setCompletedReservations(reservationMapper.selectCount(
+                new LambdaQueryWrapper<Reservation>()
+                        .eq(Reservation::getUserId, userId)
+                        .eq(Reservation::getStatus, "completed")));
+
+        stats.setRejectedReservations(reservationMapper.selectCount(
+                new LambdaQueryWrapper<Reservation>()
+                        .eq(Reservation::getUserId, userId)
+                        .eq(Reservation::getStatus, "rejected")));
+
+        if (user.getCreatedAt() != null) {
+            stats.setRegisteredDays(ChronoUnit.DAYS.between(user.getCreatedAt(), LocalDateTime.now()));
+        }
+
+        return stats;
     }
 }

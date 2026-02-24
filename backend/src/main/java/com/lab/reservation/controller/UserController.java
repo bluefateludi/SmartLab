@@ -6,15 +6,23 @@ import com.lab.reservation.security.SecurityUtil;
 import com.lab.reservation.service.CreditService;
 import com.lab.reservation.service.UserService;
 import com.lab.reservation.vo.CreditRecordVO;
+import com.lab.reservation.vo.UserStatsVO;
 import com.lab.reservation.vo.UserVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 @Tag(name = "用户管理", description = "用户列表查询、信息修改、密码修改、信用积分管理等接口")
 @RestController
@@ -25,6 +33,13 @@ public class UserController {
     private final UserService userService;
     private final CreditService creditService;
 
+    @Value("${upload.path}")
+    private String uploadPath;
+
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(".jpg", ".jpeg", ".png", ".gif", ".webp");
+    private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
+            "image/jpeg", "image/png", "image/gif", "image/webp");
+
     @Operation(summary = "获取用户列表", description = "分页查询用户列表，支持关键字搜索和角色筛选")
     @GetMapping
     public Result<PageResult<UserVO>> getUserList(
@@ -33,6 +48,13 @@ public class UserController {
             @Parameter(description = "搜索关键字(用户名/真实姓名)") @RequestParam(required = false) String keyword,
             @Parameter(description = "角色筛选") @RequestParam(required = false) String role) {
         return Result.success(userService.getUserList(page, size, keyword, role));
+    }
+
+    @Operation(summary = "获取个人统计", description = "获取当前登录用户的预约统计数据")
+    @GetMapping("/my-stats")
+    public Result<UserStatsVO> getMyStats() {
+        Long userId = SecurityUtil.getCurrentUserId();
+        return Result.success(userService.getUserStats(userId));
     }
 
     @Operation(summary = "获取用户详情", description = "根据用户ID获取用户详细信息")
@@ -83,5 +105,45 @@ public class UserController {
         String reason = (String) body.get("reason");
         creditService.adjustCredit(userId, change, reason);
         return Result.success();
+    }
+
+    @Operation(summary = "上传头像", description = "当前登录用户上传头像图片")
+    @PostMapping("/avatar")
+    public Result<Map<String, String>> uploadAvatar(
+            @Parameter(description = "头像图片文件") @RequestParam("file") MultipartFile file) throws IOException {
+        if (file.isEmpty()) {
+            return Result.error(400, "File is empty");
+        }
+
+        String originalFilename = file.getOriginalFilename();
+        String extension = "";
+        if (originalFilename != null && originalFilename.contains(".")) {
+            extension = originalFilename.substring(originalFilename.lastIndexOf(".")).toLowerCase();
+        }
+        if (!ALLOWED_EXTENSIONS.contains(extension)) {
+            return Result.error(400, "不支持的文件类型，仅允许 jpg/jpeg/png/gif/webp");
+        }
+
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType)) {
+            return Result.error(400, "不支持的文件类型");
+        }
+
+        File uploadDir = new File(uploadPath).getAbsoluteFile();
+        if (!uploadDir.exists()) {
+            uploadDir.mkdirs();
+        }
+
+        String filename = UUID.randomUUID().toString() + extension;
+        File dest = new File(uploadDir, filename);
+        file.transferTo(dest);
+
+        String url = "/uploads/" + filename;
+        Long userId = SecurityUtil.getCurrentUserId();
+        userService.updateAvatar(userId, url);
+
+        Map<String, String> result = new HashMap<>();
+        result.put("url", url);
+        return Result.success(result);
     }
 }

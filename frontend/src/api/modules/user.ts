@@ -30,3 +30,24 @@ export function getCreditRecords(userId: number, params: PageParams) {
 export function adjustCredit(userId: number, params: { change: number; reason: string }) {
   return client.post<ApiResponse<void>>(USER_API_PATHS.credits(userId), params)
 }
+
+export interface UserStats {
+  totalReservations: number
+  pendingReservations: number
+  approvedReservations: number
+  completedReservations: number
+  rejectedReservations: number
+  registeredDays: number
+}
+
+export function getUserStats() {
+  return client.get<ApiResponse<UserStats>>(USER_API_PATHS.myStats)
+}
+
+export function uploadAvatar(file: File) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return client.post<ApiResponse<{ url: string }>>(USER_API_PATHS.avatar, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}

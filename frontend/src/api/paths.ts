@@ -18,7 +18,9 @@ export const USER_API_PATHS = {
   detail: (id: number) => `/users/${id}`,
   profile: '/users/profile',
   password: '/users/password',
+  avatar: '/users/avatar',
   credits: (userId: number) => `/users/${userId}/credits`,
+  myStats: '/users/my-stats',
 } as const
 
 export const LAB_API_PATHS = {

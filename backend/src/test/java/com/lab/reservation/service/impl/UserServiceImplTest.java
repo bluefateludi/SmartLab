@@ -4,8 +4,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lab.reservation.common.BusinessException;
 import com.lab.reservation.common.ErrorCode;
 import com.lab.reservation.common.PageResult;
+import com.lab.reservation.entity.Reservation;
 import com.lab.reservation.entity.User;
+import com.lab.reservation.mapper.ReservationMapper;
 import com.lab.reservation.mapper.UserMapper;
+import com.lab.reservation.vo.UserStatsVO;
 import com.lab.reservation.vo.UserVO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,6 +32,9 @@ class UserServiceImplTest {
 
     @Mock
     private UserMapper userMapper;
+
+    @Mock
+    private ReservationMapper reservationMapper;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -214,6 +221,35 @@ class UserServiceImplTest {
 
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> userService.changePassword(999L, "old", "new"));
+        assertEquals(ErrorCode.NOT_FOUND.getCode(), ex.getCode());
+    }
+
+    // ---- getUserStats ----
+
+    @Test
+    @DisplayName("getUserStats - returns correct stats")
+    void getUserStats_success() {
+        testUser.setCreatedAt(LocalDateTime.now().minusDays(30));
+        when(userMapper.selectById(1L)).thenReturn(testUser);
+        when(reservationMapper.selectCount(any())).thenReturn(10L, 2L, 3L, 4L, 1L);
+
+        UserStatsVO result = userService.getUserStats(1L);
+
+        assertNotNull(result);
+        assertEquals(10, result.getTotalReservations());
+        assertEquals(2, result.getPendingReservations());
+        assertEquals(3, result.getApprovedReservations());
+        assertEquals(4, result.getCompletedReservations());
+        assertEquals(1, result.getRejectedReservations());
+        assertEquals(30, result.getRegisteredDays());
+    }
+
+    @Test
+    @DisplayName("getUserStats - user not found throws NOT_FOUND")
+    void getUserStats_notFound() {
+        when(userMapper.selectById(999L)).thenReturn(null);
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> userService.getUserStats(999L));
         assertEquals(ErrorCode.NOT_FOUND.getCode(), ex.getCode());
     }
 }

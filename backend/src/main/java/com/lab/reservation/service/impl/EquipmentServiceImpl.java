@@ -17,12 +17,27 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class EquipmentServiceImpl implements EquipmentService {
+
+    private static final Map<String, String> CATEGORY_CODE_TO_LABEL = Map.of(
+            "optical", "光学仪器",
+            "electronic", "电子设备",
+            "chemical", "化学仪器",
+            "mechanical", "机械设备",
+            "computing", "计算设备",
+            "other", "其他"
+    );
+
+    private static final Map<String, String> CATEGORY_LABEL_TO_CODE = CATEGORY_CODE_TO_LABEL.entrySet()
+            .stream()
+            .collect(Collectors.toMap(Map.Entry::getValue, Map.Entry::getKey));
 
     private final EquipmentMapper equipmentMapper;
     private final LabMapper labMapper;
@@ -37,8 +52,13 @@ public class EquipmentServiceImpl implements EquipmentService {
         if (keyword != null && !keyword.isEmpty()) {
             wrapper.like(Equipment::getName, keyword);
         }
-        if (category != null && !category.isEmpty()) {
-            wrapper.eq(Equipment::getCategory, category);
+        if (category != null && !category.isBlank()) {
+            List<String> categoryAliases = resolveCategoryAliases(category);
+            if (categoryAliases.size() == 1) {
+                wrapper.eq(Equipment::getCategory, categoryAliases.get(0));
+            } else {
+                wrapper.in(Equipment::getCategory, categoryAliases);
+            }
         }
         if (labId != null) {
             wrapper.eq(Equipment::getLabId, labId);
@@ -55,6 +75,23 @@ public class EquipmentServiceImpl implements EquipmentService {
 
         return new PageResult<>(records, result.getTotal(), result.getCurrent(),
                 result.getSize(), result.getPages());
+    }
+
+    List<String> resolveCategoryAliases(String category) {
+        String normalizedCategory = category.trim();
+        LinkedHashSet<String> aliases = new LinkedHashSet<>();
+        aliases.add(normalizedCategory);
+
+        String categoryLabel = CATEGORY_CODE_TO_LABEL.get(normalizedCategory);
+        if (categoryLabel != null) {
+            aliases.add(categoryLabel);
+        }
+
+        String categoryCode = CATEGORY_LABEL_TO_CODE.get(normalizedCategory);
+        if (categoryCode != null) {
+            aliases.add(categoryCode);
+        }
+        return List.copyOf(aliases);
     }
 
     @Override

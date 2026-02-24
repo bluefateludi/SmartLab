@@ -8,6 +8,7 @@ import com.lab.reservation.security.LoginUser;
 import com.lab.reservation.service.CreditService;
 import com.lab.reservation.service.UserService;
 import com.lab.reservation.vo.CreditRecordVO;
+import com.lab.reservation.vo.UserStatsVO;
 import com.lab.reservation.vo.UserVO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -97,6 +98,27 @@ class UserControllerTest {
                         .param("role", "student"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200));
+    }
+
+    @Test
+    @DisplayName("GET /users/my-stats - 200")
+    void getMyStats_success() throws Exception {
+        UserStatsVO stats = new UserStatsVO();
+        stats.setTotalReservations(10);
+        stats.setPendingReservations(2);
+        stats.setApprovedReservations(3);
+        stats.setCompletedReservations(4);
+        stats.setRejectedReservations(1);
+        stats.setRegisteredDays(30);
+
+        when(userService.getUserStats(1L)).thenReturn(stats);
+
+        mockMvc.perform(get("/users/my-stats"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data.totalReservations").value(10))
+                .andExpect(jsonPath("$.data.completedReservations").value(4))
+                .andExpect(jsonPath("$.data.registeredDays").value(30));
     }
 
     @Test
