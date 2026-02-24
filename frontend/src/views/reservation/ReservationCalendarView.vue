@@ -102,7 +102,7 @@ async function handleSubmit() {
 <template>
   <div class="space-y-6">
     <button
-      class="inline-flex items-center gap-2 border-4 border-black bg-white px-4 py-2 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+      class="inline-flex items-center gap-2 border-4 border-nb bg-surface px-4 py-2 font-black uppercase font-mono rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
       @click="router.back()"
     >
       <NIcon size="18"><ArrowBackOutline /></NIcon>
@@ -117,18 +117,18 @@ async function handleSubmit() {
         :description="RESERVATION_CALENDAR_TEXT.loadFailedDescription"
       />
       <template v-else-if="equipment">
-        <div class="scroll-reveal border-4 border-black bg-white p-6 rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+        <div class="scroll-reveal border-4 border-nb bg-surface p-6 rounded-none nb-shadow-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-xl font-black uppercase font-mono text-black">{{ RESERVATION_CALENDAR_TEXT.titlePrefix }}{{ equipment.name }}</h1>
-              <p class="text-sm font-mono text-black mt-1">{{ equipment.model }} &middot; {{ equipment.labName }}</p>
+              <h1 class="text-xl font-black uppercase font-mono text-nb">{{ RESERVATION_CALENDAR_TEXT.titlePrefix }}{{ equipment.name }}</h1>
+              <p class="text-sm font-mono text-nb mt-1">{{ equipment.model }} &middot; {{ equipment.labName }}</p>
             </div>
             <StatusBadge :status="equipment.status" />
           </div>
         </div>
 
-        <div class="scroll-reveal border-4 border-black bg-white p-6 rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] mt-6">
-          <h2 class="text-lg font-black uppercase font-mono text-black bg-[#ffbe0b] inline-block px-3 py-1 border-4 border-black mb-6">{{ RESERVATION_CALENDAR_TEXT.selectDateAndSlotTitle }}</h2>
+        <div class="scroll-reveal border-4 border-nb bg-surface p-6 rounded-none nb-shadow-6 mt-6">
+          <h2 class="text-lg font-black uppercase font-mono text-black bg-[#ffbe0b] inline-block px-3 py-1 border-4 border-nb mb-6">{{ RESERVATION_CALENDAR_TEXT.selectDateAndSlotTitle }}</h2>
           <div class="space-y-6">
             <NDatePicker
               :value="selectedDate"
@@ -144,7 +144,7 @@ async function handleSubmit() {
             />
             <p v-if="hasGapSelection" class="text-xs font-black font-mono text-[#ff006e] mt-2 border-4 border-[#ff006e] bg-[#ff006e]/10 px-3 py-2 rounded-none">{{ RESERVATION_CALENDAR_TEXT.continuousSlotHint }}</p>
 
-            <div v-if="selectedTimeRange" class="bg-[#06d6a0] border-4 border-black p-4 rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex items-center justify-between">
+            <div v-if="selectedTimeRange" class="bg-[#06d6a0] border-4 border-nb p-4 rounded-none nb-shadow-4 flex items-center justify-between">
               <div>
                 <p class="text-sm font-black uppercase font-mono text-black">{{ RESERVATION_CALENDAR_TEXT.selectedSlotLabel }}</p>
                 <p class="text-lg font-black font-mono text-black">
@@ -152,7 +152,7 @@ async function handleSubmit() {
                 </p>
               </div>
               <button
-                class="hidden md:inline-flex items-center border-4 border-black bg-[#ff006e] text-white px-6 py-3 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+                class="hidden md:inline-flex items-center border-4 border-nb bg-[#ff006e] text-white px-6 py-3 font-black uppercase font-mono rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
                 @click="handleSubmit"
               >
                 {{ RESERVATION_CALENDAR_TEXT.nextStepButton }}
@@ -164,10 +164,10 @@ async function handleSubmit() {
         <!-- Sticky mobile submit -->
         <div
           v-if="selectedTimeRange"
-          class="fixed bottom-[72px] left-0 w-full bg-[#ffbe0b] border-t-4 border-black p-4 z-50 md:hidden safe-area-pb"
+          class="fixed bottom-[72px] left-0 w-full bg-[#ffbe0b] border-t-4 border-nb p-4 z-50 md:hidden safe-area-pb"
         >
           <button
-            class="w-full border-4 border-black bg-[#ff006e] text-white px-6 py-3 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+            class="w-full border-4 border-nb bg-[#ff006e] text-white px-6 py-3 font-black uppercase font-mono rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
             @click="handleSubmit"
           >
             {{ RESERVATION_CALENDAR_TEXT.nextStepButton }}

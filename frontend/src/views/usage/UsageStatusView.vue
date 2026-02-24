@@ -175,9 +175,9 @@ useScrollAnimation()
 <template>
   <div class="space-y-6 font-mono">
     <!-- A. Hero Banner -->
-    <div class="bg-[#8338ec] border-4 border-black rounded-none p-8 relative overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-      <div class="absolute -top-6 -right-6 w-32 h-32 border-4 border-black bg-[#ffbe0b] rotate-12" />
-      <div class="absolute -bottom-4 -left-4 w-24 h-24 border-4 border-black bg-[#ff006e] -rotate-6" />
+    <div class="bg-[#8338ec] border-4 border-nb rounded-none p-8 relative overflow-hidden nb-shadow-6">
+      <div class="absolute -top-6 -right-6 w-32 h-32 border-4 border-nb bg-[#ffbe0b] rotate-12" />
+      <div class="absolute -bottom-4 -left-4 w-24 h-24 border-4 border-nb bg-[#ff006e] -rotate-6" />
 
       <div class="relative z-10">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
@@ -194,20 +194,19 @@ useScrollAnimation()
         <!-- Lab filter pills -->
         <div class="flex flex-wrap gap-2">
           <button
-            class="rounded-none px-4 py-2 text-sm font-black uppercase transition-all border-4 border-black"
+            class="rounded-none px-4 py-2 text-sm font-black uppercase transition-all border-4 border-nb"
             :class="selectedLab === null
-              ? 'bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'
+              ? 'bg-surface text-nb nb-shadow-4'
               : 'bg-white/20 text-white border-white/60 hover:bg-white/30 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]'"
-            @click="handleLabFilter(null)"
           >
             全部实验室
           </button>
           <button
             v-for="lab in labList"
             :key="lab.id"
-            class="rounded-none px-4 py-2 text-sm font-black uppercase transition-all border-4 border-black"
+            class="rounded-none px-4 py-2 text-sm font-black uppercase transition-all border-4 border-nb"
             :class="selectedLab === lab.id
-              ? 'bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'
+              ? 'bg-surface text-nb nb-shadow-4'
               : 'bg-white/20 text-white border-white/60 hover:bg-white/30 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]'"
             @click="handleLabFilter(lab.id)"
           >
@@ -222,7 +221,7 @@ useScrollAnimation()
       <div
         v-for="card in ringCards"
         :key="card.label"
-        class="bg-white border-4 border-black rounded-none p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+        class="bg-surface border-4 border-nb rounded-none p-6 nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
       >
         <!-- SVG Progress Ring -->
         <div class="relative flex justify-center mb-4">
@@ -230,7 +229,7 @@ useScrollAnimation()
             <circle
               cx="50" cy="50" r="42"
               fill="none"
-              stroke="#000"
+              stroke="var(--nb-border)"
               stroke-width="8"
             />
             <circle
@@ -245,38 +244,38 @@ useScrollAnimation()
             />
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span class="text-2xl font-black text-black">{{ card.count }}</span>
-            <span class="text-[10px] font-bold text-black/60">{{ card.percent }}%</span>
+            <span class="text-2xl font-black text-nb">{{ card.count }}</span>
+            <span class="text-[10px] font-bold text-nb-secondary">{{ card.percent }}%</span>
           </div>
         </div>
 
         <!-- Icon + Label -->
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-none border-4 border-black flex items-center justify-center" :class="card.bgColor">
+          <div class="w-10 h-10 rounded-none border-4 border-nb flex items-center justify-center" :class="card.bgColor">
             <NIcon :component="card.icon" :size="20" :class="card.textColor" />
           </div>
-          <span class="text-sm font-black uppercase text-black">{{ card.label }}</span>
+          <span class="text-sm font-black uppercase text-nb">{{ card.label }}</span>
         </div>
       </div>
     </div>
 
     <!-- C. Connection Status Bar -->
-    <div class="scroll-reveal bg-white border-4 border-black rounded-none px-5 py-3 flex items-center justify-between shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+    <div class="scroll-reveal bg-surface border-4 border-nb rounded-none px-5 py-3 flex items-center justify-between nb-shadow-4">
       <div class="flex items-center gap-3">
         <span
-          class="w-3 h-3 rounded-none border-2 border-black"
+          class="w-3 h-3 rounded-none border-2 border-nb"
           :class="connected ? 'bg-[#06d6a0] animate-pulse' : 'bg-[#ff006e]'"
         />
-        <span class="text-sm font-bold font-mono text-black">
+        <span class="text-sm font-bold font-mono text-nb">
           {{ connected ? '实时连接中' : '离线轮询模式' }}
         </span>
       </div>
       <div class="flex items-center gap-3">
-        <span v-if="lastUpdateTime" class="text-xs font-mono font-bold text-black/60">
+        <span v-if="lastUpdateTime" class="text-xs font-mono font-bold text-nb-secondary">
           最后更新 {{ lastUpdateTime }}
         </span>
         <button
-          class="w-9 h-9 rounded-none border-4 border-black flex items-center justify-center bg-[#ffbe0b] shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+          class="w-9 h-9 rounded-none border-4 border-nb flex items-center justify-center bg-[#ffbe0b] nb-shadow-2 hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
           :class="{ 'animate-spin': isRefreshing }"
           @click="handleRefresh"
         >
@@ -293,11 +292,11 @@ useScrollAnimation()
 
       <!-- E. Empty State -->
       <div v-if="!loading && !statusList.length" class="py-20 flex flex-col items-center">
-        <div class="w-20 h-20 rounded-none bg-[#00b4d8] border-4 border-black flex items-center justify-center mb-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        <div class="w-20 h-20 rounded-none bg-[#00b4d8] border-4 border-nb flex items-center justify-center mb-4 nb-shadow-4">
           <NIcon :size="36" color="#000"><PulseOutline /></NIcon>
         </div>
-        <p class="text-base font-black uppercase text-black mb-2">暂无设备数据</p>
-        <p class="text-sm font-mono font-bold text-black/60">
+        <p class="text-base font-black uppercase text-nb mb-2">暂无设备数据</p>
+        <p class="text-sm font-mono font-bold text-nb-secondary">
           当前没有设备状态信息，请检查设备是否已录入系统
         </p>
       </div>

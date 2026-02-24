@@ -33,25 +33,25 @@ function toggleSlot(slot: TimeSlot) {
 }
 
 function slotClass(slot: TimeSlot) {
-  if (!slot.available) return 'bg-black text-white cursor-not-allowed border-4 border-black'
-  if (isSelected(slot)) return 'bg-[#00b4d8] text-white border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'
-  return 'bg-white text-black border-4 border-black hover:bg-[#ffbe0b] cursor-pointer shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all'
+  if (!slot.available) return 'bg-[var(--nb-border)] text-white cursor-not-allowed border-4 border-nb'
+  if (isSelected(slot)) return 'bg-[#00b4d8] text-white border-4 border-nb nb-shadow-4'
+  return 'bg-surface text-nb border-4 border-nb hover:bg-[#ffbe0b] cursor-pointer nb-shadow-4 hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all'
 }
 </script>
 
 <template>
   <div class="space-y-2">
-    <div class="flex items-center gap-4 font-mono font-black text-black text-xs mb-3">
+    <div class="flex items-center gap-4 font-mono font-black text-nb text-xs mb-3">
       <span class="flex items-center gap-1">
-        <span class="w-4 h-4 rounded-none bg-white border-4 border-black" />
+        <span class="w-4 h-4 rounded-none bg-surface border-4 border-nb" />
         {{ RESERVATION_SLOT_LEGEND_TEXT.available }}
       </span>
       <span class="flex items-center gap-1">
-        <span class="w-4 h-4 rounded-none bg-[#00b4d8] border-4 border-black" />
+        <span class="w-4 h-4 rounded-none bg-[#00b4d8] border-4 border-nb" />
         {{ RESERVATION_SLOT_LEGEND_TEXT.selected }}
       </span>
       <span class="flex items-center gap-1">
-        <span class="w-4 h-4 rounded-none bg-black border-4 border-black" />
+        <span class="w-4 h-4 rounded-none bg-[var(--nb-border)] border-4 border-nb" />
         {{ RESERVATION_SLOT_LEGEND_TEXT.occupied }}
       </span>
     </div>

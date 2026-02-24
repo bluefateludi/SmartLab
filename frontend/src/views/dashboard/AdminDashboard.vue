@@ -204,7 +204,7 @@ function getUserInitial(name: string): string {
 
     <template v-else>
       <!-- Section 1: Welcome Header -->
-      <div class="bg-[#ffbe0b] border-2 md:border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-none p-6 md:p-8 animate-fade-in-up">
+      <div class="bg-[#ffbe0b] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-6 md:p-8 animate-fade-in-up">
         <div class="flex items-center justify-between">
           <div>
             <h1 class="text-2xl md:text-4xl font-black uppercase text-black tracking-tight">
@@ -216,7 +216,7 @@ function getUserInitial(name: string): string {
           </div>
           <div class="hidden sm:flex items-center gap-4">
             <span class="text-sm font-bold text-black/70">{{ displayDate }}</span>
-            <div class="w-14 h-14 rounded-none bg-black text-[#ffbe0b] flex flex-col items-center justify-center border-2 border-black">
+            <div class="w-14 h-14 rounded-none bg-black text-[#ffbe0b] flex flex-col items-center justify-center border-2 border-nb">
               <span class="text-xs font-black leading-none uppercase">{{ displayMonth }}</span>
               <span class="text-lg font-black leading-tight">{{ displayDay }}</span>
             </div>
@@ -227,7 +227,7 @@ function getUserInitial(name: string): string {
       <!-- Section 2: Quick Stats Row -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         <!-- Pending Reviews -->
-        <div class="bg-[#ff006e] border-2 md:border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-none p-4 md:p-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[-1deg]">
+        <div class="bg-[#ff006e] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[-1deg]">
           <div class="flex items-start justify-between">
             <div>
               <p class="text-xs md:text-sm font-bold text-black/80 uppercase">待审核</p>
@@ -240,7 +240,7 @@ function getUserInitial(name: string): string {
         </div>
 
         <!-- Total Equipment -->
-        <div class="bg-[#06d6a0] border-2 md:border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-none p-4 md:p-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[1deg]">
+        <div class="bg-[#06d6a0] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[1deg]">
           <div class="flex items-start justify-between">
             <div>
               <p class="text-xs md:text-sm font-bold text-black/80 uppercase">设备总数</p>
@@ -253,7 +253,7 @@ function getUserInitial(name: string): string {
         </div>
 
         <!-- Today Reservations -->
-        <div class="bg-[#00b4d8] border-2 md:border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-none p-4 md:p-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[-1deg]">
+        <div class="bg-[#00b4d8] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[-1deg]">
           <div class="flex items-start justify-between">
             <div>
               <p class="text-xs md:text-sm font-bold text-black/80 uppercase">今日预约</p>
@@ -266,7 +266,7 @@ function getUserInitial(name: string): string {
         </div>
 
         <!-- Registered Users -->
-        <div class="bg-[#8338ec] border-2 md:border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-none p-4 md:p-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[1deg]">
+        <div class="bg-[#8338ec] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[1deg]">
           <div class="flex items-start justify-between">
             <div>
               <p class="text-xs md:text-sm font-bold text-white/90 uppercase">注册用户</p>
@@ -282,7 +282,7 @@ function getUserInitial(name: string): string {
       <!-- Section 3: Pending Review Alert -->
       <div
         v-if="pendingReviewCount > 0"
-        class="bg-[#ffbe0b] border-2 md:border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none p-4 md:p-6 flex items-center justify-between animate-fade-in-up"
+        class="bg-[#ffbe0b] border-2 md:border-4 border-nb nb-shadow-4 rounded-none p-4 md:p-6 flex items-center justify-between animate-fade-in-up"
       >
         <div class="flex items-center gap-4">
           <div class="w-10 h-10 md:w-12 md:h-12 rounded-none bg-black flex items-center justify-center">
@@ -304,19 +304,19 @@ function getUserInitial(name: string): string {
       <!-- Section 4: Two-Column Content Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
         <!-- Left: Equipment Status Donut Chart -->
-        <div class="bg-white border-2 md:border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-none p-4 md:p-6">
-          <h2 class="text-base md:text-lg font-black text-black uppercase mb-6">设备状态分布</h2>
+        <div class="bg-surface border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6">
+          <h2 class="text-base md:text-lg font-black text-nb uppercase mb-6">设备状态分布</h2>
 
           <div class="flex justify-center mb-6">
             <div class="relative w-48 h-48">
               <div
-                class="w-full h-full rounded-none border-2 md:border-4 border-black animate-ring-draw"
+                class="w-full h-full rounded-none border-2 md:border-4 border-nb animate-ring-draw"
                 :style="donutStyle"
               />
               <div class="absolute inset-0 flex items-center justify-center">
-                <div class="w-28 h-28 rounded-none bg-white border-2 border-black flex flex-col items-center justify-center">
-                  <span class="text-3xl font-black text-black">{{ totalEquipment }}</span>
-                  <span class="text-xs font-bold text-black/60 uppercase">总设备</span>
+                <div class="w-28 h-28 rounded-none bg-surface border-2 border-nb flex flex-col items-center justify-center">
+                  <span class="text-3xl font-black text-nb">{{ totalEquipment }}</span>
+                  <span class="text-xs font-bold text-nb-secondary uppercase">总设备</span>
                 </div>
               </div>
             </div>
@@ -326,23 +326,23 @@ function getUserInitial(name: string): string {
             <div
               v-for="status in (['available', 'in-use', 'maintenance', 'scrapped'] as EquipmentStatus[])"
               :key="status"
-              class="flex items-center gap-2 px-3 py-2 rounded-none border-2 border-black bg-white"
+              class="flex items-center gap-2 px-3 py-2 rounded-none border-2 border-nb bg-surface"
             >
               <span
-                class="w-3 h-3 rounded-none flex-shrink-0 border border-black"
+                class="w-3 h-3 rounded-none flex-shrink-0 border border-nb"
                 :style="{ backgroundColor: statusColors[status] }"
               />
-              <span class="text-xs md:text-sm font-bold text-black">{{ statusLabels[status] }}</span>
-              <span class="text-xs md:text-sm font-black text-black ml-auto">{{ equipmentStatusCounts[status] }}</span>
+              <span class="text-xs md:text-sm font-bold text-nb">{{ statusLabels[status] }}</span>
+              <span class="text-xs md:text-sm font-black text-nb ml-auto">{{ equipmentStatusCounts[status] }}</span>
             </div>
           </div>
         </div>
 
         <!-- Right: Today's Schedule Timeline -->
-        <div class="bg-white border-2 md:border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-none p-4 md:p-6">
-          <h2 class="text-base md:text-lg font-black text-black uppercase mb-6">今日日程</h2>
+        <div class="bg-surface border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6">
+          <h2 class="text-base md:text-lg font-black text-nb uppercase mb-6">今日日程</h2>
 
-          <div v-if="todayReservationRecords.length === 0" class="flex flex-col items-center justify-center py-12 text-black/50">
+          <div v-if="todayReservationRecords.length === 0" class="flex flex-col items-center justify-center py-12 text-nb-secondary">
             <NIcon :component="CalendarOutline" :size="48" class="mb-3 opacity-50" />
             <p class="text-sm font-bold">今日暂无预约安排</p>
           </div>
@@ -356,12 +356,12 @@ function getUserInitial(name: string): string {
             >
               <!-- Time Column -->
               <div class="w-16 flex-shrink-0 text-right pt-0.5">
-                <span class="text-sm font-black text-black">{{ reservation.startTime }}</span>
+                <span class="text-sm font-black text-nb">{{ reservation.startTime }}</span>
               </div>
               <!-- Dot + Line -->
               <div class="flex flex-col items-center">
                 <div
-                  class="w-3 h-3 rounded-none border-2 border-black flex-shrink-0 mt-1.5"
+                  class="w-3 h-3 rounded-none border-2 border-nb flex-shrink-0 mt-1.5"
                   :class="{
                     'bg-[#06d6a0]': reservation.status === 'approved' || reservation.status === 'completed',
                     'bg-[#ffbe0b]': reservation.status === 'pending',
@@ -372,13 +372,13 @@ function getUserInitial(name: string): string {
                 />
                 <div
                   v-if="idx < todayReservationRecords.length - 1"
-                  class="w-0.5 flex-1 min-h-6 bg-black my-1"
+                  class="w-0.5 flex-1 min-h-6 bg-nb my-1"
                 />
               </div>
               <!-- Content Card -->
               <div class="flex-1 pb-4">
-                <p class="text-sm font-black text-black">{{ reservation.equipmentName }}</p>
-                <p class="text-xs text-black/60 mt-0.5 font-mono">
+                <p class="text-sm font-black text-nb">{{ reservation.equipmentName }}</p>
+                <p class="text-xs text-nb-secondary mt-0.5 font-mono">
                   {{ reservation.startTime }} - {{ reservation.endTime }} | {{ reservation.userName }}
                 </p>
                 <NTag :type="statusTagType(reservation.status)" size="small" class="mt-1.5" :bordered="false">
@@ -391,14 +391,14 @@ function getUserInitial(name: string): string {
       </div>
 
       <!-- Section 5: Recent Activity Feed -->
-      <div class="bg-white border-2 md:border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-none p-4 md:p-6">
-        <h2 class="text-base md:text-lg font-black text-black uppercase mb-4">近期动态</h2>
+      <div class="bg-surface border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6">
+        <h2 class="text-base md:text-lg font-black text-nb uppercase mb-4">近期动态</h2>
 
-        <div v-if="recentActivity.length === 0" class="text-center py-8 text-black/50 text-sm font-bold">
+        <div v-if="recentActivity.length === 0" class="text-center py-8 text-nb-secondary text-sm font-bold">
           暂无最近动态
         </div>
 
-        <div v-else class="divide-y-2 divide-black">
+        <div v-else class="divide-y-2 divide-nb">
           <div
             v-for="(item, idx) in recentActivity"
             :key="item.id"
@@ -406,38 +406,38 @@ function getUserInitial(name: string): string {
             :class="`stagger-${idx + 1}`"
           >
             <!-- User Avatar -->
-            <div class="w-10 h-10 rounded-none bg-[#8338ec] border-2 border-black flex items-center justify-center flex-shrink-0">
+            <div class="w-10 h-10 rounded-none bg-[#8338ec] border-2 border-nb flex items-center justify-center flex-shrink-0">
               <span class="text-sm font-black text-white">{{ getUserInitial(item.userName) }}</span>
             </div>
             <!-- Description -->
             <div class="flex-1 min-w-0">
-              <p class="text-sm text-black">
+              <p class="text-sm text-nb">
                 <span class="font-black">{{ item.userName }}</span>
-                <span class="text-black/70 font-mono">
+                <span class="text-nb-secondary font-mono">
                   {{ ' ' }}申请预约{{ ' ' }}
-                  <span class="font-black text-black">{{ item.equipmentName }}</span>
+                  <span class="font-black text-nb">{{ item.equipmentName }}</span>
                 </span>
               </p>
-              <p class="text-xs text-black/50 mt-0.5 font-mono">{{ item.date }} {{ item.startTime }}-{{ item.endTime }}</p>
+              <p class="text-xs text-nb-secondary mt-0.5 font-mono">{{ item.date }} {{ item.startTime }}-{{ item.endTime }}</p>
             </div>
             <!-- Status Tag -->
             <NTag :type="statusTagType(item.status)" size="small" :bordered="false">
               {{ statusLabel(item.status) }}
             </NTag>
             <!-- Relative Time -->
-            <span class="text-xs text-black/50 font-bold flex-shrink-0 w-16 text-right hidden sm:block">{{ getRelativeTime(item.createdAt) }}</span>
+            <span class="text-xs text-nb-secondary font-bold flex-shrink-0 w-16 text-right hidden sm:block">{{ getRelativeTime(item.createdAt) }}</span>
           </div>
         </div>
       </div>
 
       <!-- Section 6: Quick Actions Grid -->
       <div>
-        <h2 class="text-base md:text-lg font-black text-black uppercase mb-4">快捷操作</h2>
+        <h2 class="text-base md:text-lg font-black text-nb uppercase mb-4">快捷操作</h2>
         <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           <div
             v-for="(action, idx) in quickActions"
             :key="action.label"
-            class="border-2 md:border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-none p-4 md:p-6 cursor-pointer hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all animate-fade-in-up"
+            class="border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6 cursor-pointer hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all animate-fade-in-up"
             :class="[
               `stagger-${idx + 1}`,
               idx === 0 ? 'bg-[#ffbe0b]' : '',
@@ -449,7 +449,7 @@ function getUserInitial(name: string): string {
             ]"
             @click="router.push(action.route)"
           >
-            <div class="w-10 h-10 md:w-12 md:h-12 rounded-none border-2 border-black bg-black flex items-center justify-center mb-3">
+            <div class="w-10 h-10 md:w-12 md:h-12 rounded-none border-2 border-nb bg-black flex items-center justify-center mb-3">
               <NIcon :component="action.icon" :size="24" class="text-white" />
             </div>
             <p class="font-black text-black uppercase">{{ action.label }}</p>

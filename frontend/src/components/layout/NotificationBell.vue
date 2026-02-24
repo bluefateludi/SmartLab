@@ -41,8 +41,8 @@ const { mutate: markAllRead } = useMutation({
         </NButton>
       </NBadge>
     </template>
-    <div class="bg-white rounded-none border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden font-mono">
-      <div class="p-4 border-b-4 border-black flex justify-between items-center bg-[#ffbe0b]">
+    <div class="bg-surface rounded-none border-4 border-nb nb-shadow-6 overflow-hidden font-mono">
+      <div class="p-4 border-b-4 border-nb flex justify-between items-center bg-[#ffbe0b]">
         <span class="font-black text-black uppercase">消息通知</span>
         <NButton text type="primary" size="small" @click="markAllRead()" class="font-bold">
           全部已读
@@ -52,17 +52,17 @@ const { mutate: markAllRead } = useMutation({
         <NListItem v-for="item in notifications" :key="item.id">
           <NThing :title="item.title">
             <template #description>
-              <span class="text-xs font-bold text-black">{{ getRelativeTime(item.createdAt) }}</span>
+              <span class="text-xs font-bold text-nb">{{ getRelativeTime(item.createdAt) }}</span>
             </template>
-            <span class="text-sm text-black">{{ item.content }}</span>
+            <span class="text-sm text-nb">{{ item.content }}</span>
           </NThing>
         </NListItem>
       </NList>
-      <div v-else class="py-8 text-center text-sm font-bold text-black uppercase">
+      <div v-else class="py-8 text-center text-sm font-bold text-nb uppercase">
         暂无新消息
       </div>
-      <div class="p-3 text-center border-t-4 border-black bg-gray-100">
-        <span class="text-xs text-gray-500">全部通知</span>
+      <div class="p-3 text-center border-t-4 border-nb bg-surface-alt">
+        <span class="text-xs text-nb-muted">全部通知</span>
       </div>
     </div>
   </NPopover>

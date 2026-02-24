@@ -101,7 +101,7 @@ describe('Sidebar', () => {
       const wrapper = await createWrapper()
       const sider = wrapper.find('aside')
       expect(sider.classes()).toContain('border-r-4')
-      expect(sider.classes()).toContain('border-black')
+      expect(sider.classes()).toContain('border-nb')
     })
 
     it('renders the yellow header background', async () => {

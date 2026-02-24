@@ -15,28 +15,28 @@ const emit = defineEmits<{
 }>()
 
 const statusTagColors: Record<ReservationStatus, string> = {
-  pending: 'bg-[#ffbe0b] text-black border-4 border-black',
-  approved: 'bg-[#06d6a0] text-black border-4 border-black',
-  rejected: 'bg-[#ff006e] text-white border-4 border-black',
-  cancelled: 'bg-white text-black border-4 border-black',
-  completed: 'bg-[#00b4d8] text-white border-4 border-black',
-  'in-use': 'bg-[#8338ec] text-white border-4 border-black',
+  pending: 'bg-[#ffbe0b] text-black border-4 border-nb',
+  approved: 'bg-[#06d6a0] text-black border-4 border-nb',
+  rejected: 'bg-[#ff006e] text-white border-4 border-nb',
+  cancelled: 'bg-surface text-nb border-4 border-nb',
+  completed: 'bg-[#00b4d8] text-white border-4 border-nb',
+  'in-use': 'bg-[#8338ec] text-white border-4 border-nb',
 }
 
 const canCancel = computed(() => ['pending', 'approved'].includes(props.reservation.status))
 </script>
 
 <template>
-  <div class="border-4 border-black bg-white rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all p-4">
+  <div class="border-4 border-nb bg-surface rounded-none nb-shadow-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all p-4">
     <div class="space-y-3">
       <div class="flex items-start justify-between gap-2">
-        <h4 class="font-black font-mono text-black truncate uppercase">{{ reservation.equipmentName }}</h4>
+        <h4 class="font-black font-mono text-nb truncate uppercase">{{ reservation.equipmentName }}</h4>
         <span class="inline-block px-2 py-1 text-xs font-black font-mono rounded-none whitespace-nowrap" :class="statusTagColors[reservation.status]">
           {{ RESERVATION_STATUS_LABELS[reservation.status] }}
         </span>
       </div>
 
-      <div class="space-y-1 font-mono font-black text-black text-sm">
+      <div class="space-y-1 font-mono font-black text-nb text-sm">
         <div class="flex items-center gap-1.5">
           <NIcon size="14"><CalendarOutline /></NIcon>
           {{ reservation.date }}
@@ -47,11 +47,11 @@ const canCancel = computed(() => ['pending', 'approved'].includes(props.reservat
         </div>
       </div>
 
-      <p class="text-xs font-mono text-black truncate border-t-4 border-black pt-2">{{ reservation.purpose }}</p>
+      <p class="text-xs font-mono text-nb truncate border-t-4 border-nb pt-2">{{ reservation.purpose }}</p>
 
       <div class="flex gap-2 pt-1">
         <button
-          class="inline-flex items-center gap-1 border-4 border-black bg-[#00b4d8] text-white px-3 py-1 text-xs font-black uppercase font-mono rounded-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+          class="inline-flex items-center gap-1 border-4 border-nb bg-[#00b4d8] text-white px-3 py-1 text-xs font-black uppercase font-mono rounded-none nb-shadow-3 hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
           @click="emit('detail', reservation.id)"
         >
           <NIcon size="14"><EyeOutline /></NIcon>
@@ -59,7 +59,7 @@ const canCancel = computed(() => ['pending', 'approved'].includes(props.reservat
         </button>
         <button
           v-if="canCancel"
-          class="inline-flex items-center gap-1 border-4 border-black bg-[#ff006e] text-white px-3 py-1 text-xs font-black uppercase font-mono rounded-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+          class="inline-flex items-center gap-1 border-4 border-nb bg-[#ff006e] text-white px-3 py-1 text-xs font-black uppercase font-mono rounded-none nb-shadow-3 hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
           @click="emit('cancel', reservation.id)"
         >
           <NIcon size="14"><CloseCircleOutline /></NIcon>

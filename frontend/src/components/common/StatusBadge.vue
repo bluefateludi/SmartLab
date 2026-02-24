@@ -19,7 +19,7 @@ const config = computed(() => statusMap[props.status] ?? statusMap.scrapped)
 
 <template>
   <span
-    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-none border-2 border-black font-black uppercase text-xs tracking-wide"
+    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-none border-2 border-nb font-black uppercase text-xs tracking-wide"
     :class="{
       'bg-[#06d6a0] text-black': status === 'available',
       'bg-[#ff006e] text-white': status === 'in-use',

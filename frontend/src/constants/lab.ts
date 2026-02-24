@@ -6,9 +6,9 @@ export const LAB_STATUS_FILTERS = [
 ] as const
 
 export const LAB_STATUS_BADGE: Record<string, { text: string; cls: string; dot: string }> = {
-  open: { text: '开放中', cls: 'bg-[#06d6a0] text-black border-2 border-black font-black', dot: 'bg-black' },
-  closed: { text: '已关闭', cls: 'bg-[#ff006e] text-white border-2 border-black font-black', dot: 'bg-white' },
-  maintenance: { text: '维护中', cls: 'bg-[#ffbe0b] text-black border-2 border-black font-black', dot: 'bg-black' },
+  open: { text: '开放中', cls: 'bg-[#06d6a0] text-black border-2 border-nb font-black', dot: 'bg-[var(--nb-border)]' },
+  closed: { text: '已关闭', cls: 'bg-[#ff006e] text-white border-2 border-nb font-black', dot: 'bg-white' },
+  maintenance: { text: '维护中', cls: 'bg-[#ffbe0b] text-black border-2 border-nb font-black', dot: 'bg-[var(--nb-border)]' },
 }
 
 export const LAB_MESSAGE = {

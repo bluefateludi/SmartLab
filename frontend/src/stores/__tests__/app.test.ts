@@ -3,6 +3,7 @@ import { useAppStore } from '../app'
 
 describe('useAppStore', () => {
   beforeEach(() => {
+    localStorage.removeItem('dark-mode')
     setActivePinia(createPinia())
     document.documentElement.classList.remove('dark')
   })
@@ -44,6 +45,22 @@ describe('useAppStore', () => {
       store.toggleDark() // on
       store.toggleDark() // off
       expect(document.documentElement.classList.contains('dark')).toBe(false)
+    })
+
+    it('persists dark mode to localStorage', () => {
+      const store = useAppStore()
+      store.toggleDark()
+      expect(localStorage.getItem('dark-mode')).toBe('true')
+      store.toggleDark()
+      expect(localStorage.getItem('dark-mode')).toBe('false')
+    })
+
+    it('restores dark mode from localStorage on init', () => {
+      localStorage.setItem('dark-mode', 'true')
+      setActivePinia(createPinia())
+      const store = useAppStore()
+      expect(store.isDark).toBe(true)
+      expect(document.documentElement.classList.contains('dark')).toBe(true)
     })
   })
 

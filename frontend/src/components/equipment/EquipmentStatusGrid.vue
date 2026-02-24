@@ -18,15 +18,15 @@ const statusConfig: Record<string, {
 }> = {
   available: {
     dot: 'bg-[#06d6a0]',
-    border: 'border-black',
-    text: 'text-black',
+    border: 'border-nb',
+    text: 'text-nb',
     accent: 'bg-[#06d6a0]',
     bg: 'bg-[#06d6a0]/20',
     label: '空闲',
   },
   'in-use': {
     dot: 'bg-[#ff006e]',
-    border: 'border-black',
+    border: 'border-nb',
     text: 'text-[#ff006e]',
     accent: 'bg-[#ff006e]',
     bg: 'bg-[#ff006e]/10',
@@ -34,26 +34,26 @@ const statusConfig: Record<string, {
   },
   locked: {
     dot: 'bg-[#ffbe0b]',
-    border: 'border-black',
-    text: 'text-black',
+    border: 'border-nb',
+    text: 'text-nb',
     accent: 'bg-[#ffbe0b]',
     bg: 'bg-[#ffbe0b]/20',
     label: '已锁定',
   },
   maintenance: {
     dot: 'bg-[#ffbe0b]',
-    border: 'border-black',
-    text: 'text-black',
+    border: 'border-nb',
+    text: 'text-nb',
     accent: 'bg-[#ffbe0b]',
     bg: 'bg-[#ffbe0b]/20',
     label: '维护中',
   },
   scrapped: {
-    dot: 'bg-black',
-    border: 'border-black',
-    text: 'text-white',
-    accent: 'bg-black',
-    bg: 'bg-black/10',
+    dot: 'bg-[var(--nb-border)]',
+    border: 'border-nb',
+    text: 'text-nb-inverse',
+    accent: 'bg-[var(--nb-border)]',
+    bg: 'bg-[var(--nb-border)]/10',
     label: '已报废',
   },
 }
@@ -80,7 +80,7 @@ function getEntryDelay(index: number): string {
     <div
       v-for="(item, index) in items"
       :key="item.equipmentId"
-      class="border-4 border-black rounded-none p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-default font-mono"
+      class="border-4 border-nb rounded-none p-4 nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-default font-mono"
       :class="getConfig(item.status).bg"
       :style="{ animationDelay: getEntryDelay(index) }"
     >
@@ -93,7 +93,7 @@ function getEntryDelay(index: number): string {
             :class="getConfig(item.status).dot"
           />
           <span
-            class="relative inline-flex h-3 w-3 rounded-none border-2 border-black"
+            class="relative inline-flex h-3 w-3 rounded-none border-2 border-nb"
             :class="getConfig(item.status).dot"
           />
         </span>
@@ -106,20 +106,20 @@ function getEntryDelay(index: number): string {
       </div>
 
       <!-- Equipment name -->
-      <h4 class="text-sm font-black text-black truncate mb-3 uppercase">
+      <h4 class="text-sm font-black text-nb truncate mb-3 uppercase">
         {{ item.equipmentName }}
       </h4>
 
       <!-- Current user -->
       <div v-if="item.currentUser" class="flex items-center gap-2 mb-1.5">
-        <div class="w-6 h-6 rounded-none border-2 border-black bg-white flex items-center justify-center flex-shrink-0">
-          <span class="text-[10px] font-black text-black">{{ getUserInitial(item.currentUser) }}</span>
+        <div class="w-6 h-6 rounded-none border-2 border-nb bg-surface flex items-center justify-center flex-shrink-0">
+          <span class="text-[10px] font-black text-nb">{{ getUserInitial(item.currentUser) }}</span>
         </div>
-        <span class="text-xs text-black/70 font-bold truncate">{{ item.currentUser }}</span>
+        <span class="text-xs text-nb-secondary font-bold truncate">{{ item.currentUser }}</span>
       </div>
 
       <!-- Estimated end time -->
-      <div v-if="item.estimatedEndTime" class="flex items-center gap-1.5 text-xs font-bold text-black/60">
+      <div v-if="item.estimatedEndTime" class="flex items-center gap-1.5 text-xs font-bold text-nb-secondary">
         <NIcon :size="12"><TimeOutline /></NIcon>
         <span>预计 {{ item.estimatedEndTime }} 结束</span>
       </div>

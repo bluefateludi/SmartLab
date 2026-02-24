@@ -205,10 +205,10 @@ const formRules = {
 <template>
   <div class="space-y-8 font-mono">
     <!-- A. Hero Header -->
-    <div class="bg-[#ffbe0b] border-4 border-black rounded-none p-8 relative overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+    <div class="bg-[#ffbe0b] border-4 border-nb rounded-none p-8 relative overflow-hidden nb-shadow-6">
       <!-- Decorative elements -->
-      <div class="absolute -top-4 -right-4 w-24 h-24 bg-[#ff006e] border-4 border-black rounded-none rotate-[12deg]" />
-      <div class="absolute -bottom-6 -left-6 w-20 h-20 bg-[#00b4d8] border-4 border-black rounded-none rotate-[-8deg]" />
+      <div class="absolute -top-4 -right-4 w-24 h-24 bg-[#ff006e] border-4 border-nb rounded-none rotate-[12deg]" />
+      <div class="absolute -bottom-6 -left-6 w-20 h-20 bg-[#00b4d8] border-4 border-nb rounded-none rotate-[-8deg]" />
 
       <div class="relative z-10">
         <div class="flex items-start justify-between mb-6">
@@ -222,7 +222,7 @@ const formRules = {
           </div>
           <button
             v-if="isAdmin"
-            class="bg-[#ff006e] text-white font-black uppercase px-5 py-3 border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer flex items-center gap-2"
+            class="bg-[#ff006e] text-white font-black uppercase px-5 py-3 border-4 border-nb rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer flex items-center gap-2"
             @click="openCreate"
           >
             <NIcon :size="18"><AddOutline /></NIcon>
@@ -230,7 +230,7 @@ const formRules = {
           </button>
         </div>
 
-        <div class="bg-white border-4 border-black rounded-none px-4 py-2 max-w-md shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        <div class="bg-surface border-4 border-nb rounded-none px-4 py-2 max-w-md nb-shadow-4">
           <NInput
             v-model:value="keyword"
             placeholder="搜索实验室名称或楼栋..."
@@ -239,7 +239,7 @@ const formRules = {
             :bordered="false"
           >
             <template #prefix>
-              <NIcon class="text-black"><SearchOutline /></NIcon>
+              <NIcon class="text-nb"><SearchOutline /></NIcon>
             </template>
           </NInput>
         </div>
@@ -251,17 +251,17 @@ const formRules = {
       <button
         v-for="filter in statusFilters"
         :key="String(filter.value)"
-        class="px-4 py-2 rounded-none text-sm font-black uppercase transition-all border-4 border-black flex items-center gap-2 cursor-pointer"
+        class="px-4 py-2 rounded-none text-sm font-black uppercase transition-all border-4 border-nb flex items-center gap-2 cursor-pointer"
         :class="activeStatus === filter.value
-          ? 'bg-[#8338ec] text-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'
-          : 'bg-white text-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-2px] hover:translate-y-[-2px]'"
+          ? 'bg-[#8338ec] text-white nb-shadow-4'
+          : 'bg-surface text-nb hover:nb-shadow-4 hover:translate-x-[-2px] hover:translate-y-[-2px]'"
         @click="setStatusFilter(filter.value)"
       >
         {{ filter.label }}
         <span
-          class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-none text-xs font-black border-2 border-black"
+          class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-none text-xs font-black border-2 border-nb"
           :class="activeStatus === filter.value
-            ? 'bg-white text-[#8338ec]'
+            ? 'bg-surface text-[#8338ec]'
             : 'bg-[#ffbe0b] text-black'"
         >
           {{ filter.value === null
@@ -294,12 +294,12 @@ const formRules = {
         <div
           v-for="(lab, index) in paginatedLabs"
           :key="lab.id"
-          class="bg-white border-4 border-black rounded-none overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer"
+          class="bg-surface border-4 border-nb rounded-none overflow-hidden nb-shadow-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer"
           :style="{ animationDelay: `${(index + 1) * 60}ms` }"
           @click="navigateToLab(lab)"
         >
           <!-- Card Top: Color Block / Image -->
-          <div class="relative h-36 overflow-hidden border-b-4 border-black">
+          <div class="relative h-36 overflow-hidden border-b-4 border-nb">
             <div
               v-if="lab.image"
               class="absolute inset-0 bg-cover bg-center"
@@ -320,13 +320,13 @@ const formRules = {
                 <NIcon :size="48" class="text-black/20"><FlaskOutline /></NIcon>
               </div>
               <!-- Decorative tilted square -->
-              <div class="absolute bottom-2 left-2 w-12 h-12 border-4 border-black/20 rounded-none rotate-[12deg]" />
+              <div class="absolute bottom-2 left-2 w-12 h-12 border-4 border-nb/20 rounded-none rotate-[12deg]" />
             </div>
 
             <!-- Status Badge -->
             <div class="absolute top-3 right-3">
               <span
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none text-xs font-black uppercase border-2 border-black"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none text-xs font-black uppercase border-2 border-nb"
                 :class="lab.status === 'open' ? 'bg-[#06d6a0] text-black' : lab.status === 'closed' ? 'bg-[#ff006e] text-white' : 'bg-[#ffbe0b] text-black'"
               >
                 {{ getStatusBadge(lab.status).text }}
@@ -336,25 +336,25 @@ const formRules = {
 
           <!-- Card Body -->
           <div class="p-5 space-y-3">
-            <h3 class="text-lg font-black uppercase text-black truncate">{{ lab.name }}</h3>
+            <h3 class="text-lg font-black uppercase text-nb truncate">{{ lab.name }}</h3>
 
-            <div class="space-y-2 text-sm font-mono text-black">
+            <div class="space-y-2 text-sm font-mono text-nb">
               <div class="flex items-center gap-2">
-                <NIcon :size="16" class="text-black flex-shrink-0"><LocationOutline /></NIcon>
+                <NIcon :size="16" class="text-nb flex-shrink-0"><LocationOutline /></NIcon>
                 <span class="truncate">{{ lab.building }} {{ lab.roomNumber }}</span>
               </div>
               <div class="flex items-center gap-2">
-                <NIcon :size="16" class="text-black flex-shrink-0"><TimeOutline /></NIcon>
+                <NIcon :size="16" class="text-nb flex-shrink-0"><TimeOutline /></NIcon>
                 <span>{{ lab.openTime }} - {{ lab.closeTime }}</span>
               </div>
             </div>
 
-            <div class="border-t-4 border-black" />
+            <div class="border-t-4 border-nb" />
 
-            <div class="flex items-center justify-between text-xs text-black font-black">
+            <div class="flex items-center justify-between text-xs text-nb font-black">
               <div class="flex items-center gap-2 min-w-0">
                 <div
-                  class="w-7 h-7 rounded-none border-2 border-black flex items-center justify-center flex-shrink-0"
+                  class="w-7 h-7 rounded-none border-2 border-nb flex items-center justify-center flex-shrink-0"
                   :class="[
                     lab.id % 3 === 0 ? 'bg-[#ff006e]' :
                     lab.id % 3 === 1 ? 'bg-[#00b4d8]' :
@@ -366,11 +366,11 @@ const formRules = {
                 <span class="truncate">{{ lab.manager }}</span>
               </div>
               <div class="flex items-center gap-3 flex-shrink-0">
-                <span class="flex items-center gap-1 bg-[#ffbe0b] border-2 border-black px-2 py-0.5 rounded-none">
+                <span class="flex items-center gap-1 bg-[#ffbe0b] border-2 border-nb px-2 py-0.5 rounded-none">
                   <NIcon :size="12"><PeopleOutline /></NIcon>
                   {{ lab.capacity }}
                 </span>
-                <span class="flex items-center gap-1 bg-[#06d6a0] border-2 border-black px-2 py-0.5 rounded-none">
+                <span class="flex items-center gap-1 bg-[#06d6a0] border-2 border-nb px-2 py-0.5 rounded-none">
                   <NIcon :size="12"><HardwareChipOutline /></NIcon>
                   {{ lab.equipmentCount }}
                 </span>
@@ -382,13 +382,13 @@ const formRules = {
 
       <!-- D. Empty State -->
       <div v-else class="flex flex-col items-center py-16">
-        <div class="w-20 h-20 rounded-none border-4 border-black bg-[#ffbe0b] flex items-center justify-center mb-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        <div class="w-20 h-20 rounded-none border-4 border-nb bg-[#ffbe0b] flex items-center justify-center mb-4 nb-shadow-4">
           <NIcon :size="36" color="#000"><FlaskOutline /></NIcon>
         </div>
-        <p class="text-black font-black uppercase mb-4">暂无实验室数据</p>
+        <p class="text-nb font-black uppercase mb-4">暂无实验室数据</p>
         <button
           v-if="isAdmin"
-          class="bg-[#ff006e] text-white font-black uppercase px-5 py-3 border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer flex items-center gap-2"
+          class="bg-[#ff006e] text-white font-black uppercase px-5 py-3 border-4 border-nb rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer flex items-center gap-2"
           @click="openCreate"
         >
           <NIcon :size="18"><AddOutline /></NIcon>

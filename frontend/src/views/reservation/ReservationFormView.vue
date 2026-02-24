@@ -80,17 +80,17 @@ async function handleSubmit() {
 <template>
   <div class="space-y-4">
     <button
-      class="inline-flex items-center gap-2 border-4 border-black bg-white px-4 py-2 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+      class="inline-flex items-center gap-2 border-4 border-nb bg-surface px-4 py-2 font-black uppercase font-mono rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
       @click="router.back()"
     >
       <NIcon size="18"><ArrowBackOutline /></NIcon>
       {{ RESERVATION_FORM_TEXT.back }}
     </button>
 
-    <div class="scroll-reveal border-4 border-black bg-white p-6 rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-      <h2 class="text-xl font-black uppercase font-mono text-black bg-[#8338ec] text-white inline-block px-3 py-1 border-4 border-black mb-6">{{ RESERVATION_FORM_TEXT.cardTitle }}</h2>
+    <div class="scroll-reveal border-4 border-nb bg-surface p-6 rounded-none nb-shadow-6">
+      <h2 class="text-xl font-black uppercase font-mono text-black bg-[#8338ec] text-white inline-block px-3 py-1 border-4 border-nb mb-6">{{ RESERVATION_FORM_TEXT.cardTitle }}</h2>
 
-      <div class="mb-6 border-4 border-black bg-[#06d6a0] px-4 py-3 rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+      <div class="mb-6 border-4 border-nb bg-[#06d6a0] px-4 py-3 rounded-none nb-shadow-4">
         <p class="font-black uppercase font-mono text-black text-sm">{{ RESERVATION_FORM_TEXT.selectedSlotLabel }}</p>
         <p class="font-black font-mono text-black">{{ selectedPeriod }}</p>
       </div>
@@ -109,14 +109,14 @@ async function handleSubmit() {
           <button
             type="button"
             :disabled="!canSubmit || submitting"
-            class="border-4 border-black bg-[#ff006e] text-white px-6 py-3 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] disabled:hover:translate-x-0 disabled:hover:translate-y-0"
+            class="border-4 border-nb bg-[#ff006e] text-white px-6 py-3 font-black uppercase font-mono rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-[4px_4px_0px_0px_var(--nb-shadow)] disabled:hover:translate-x-0 disabled:hover:translate-y-0"
             @click="handleSubmit"
           >
             {{ RESERVATION_FORM_TEXT.submitButton }}
           </button>
           <button
             type="button"
-            class="border-4 border-black bg-white text-black px-6 py-3 font-black uppercase font-mono rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+            class="border-4 border-nb bg-surface text-nb px-6 py-3 font-black uppercase font-mono rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
             @click="router.back()"
           >
             {{ RESERVATION_FORM_TEXT.cancelButton }}

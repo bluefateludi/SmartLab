@@ -83,18 +83,18 @@ onUnmounted(() => {
 <template>
   <div class="w-48 lg:w-64 hidden sm:block">
     <div
-      class="border-4 border-black rounded-none bg-white px-4 py-2 flex items-center gap-2 cursor-pointer font-mono text-sm hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all"
+      class="border-4 border-nb rounded-none bg-surface px-4 py-2 flex items-center gap-2 cursor-pointer font-mono text-sm hover:nb-shadow-4 hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all"
       @click="openModal"
     >
-      <NIcon class="text-black"><SearchOutline /></NIcon>
-      <span class="text-black/50">搜索设备 (Cmd+K)</span>
+      <NIcon class="text-nb"><SearchOutline /></NIcon>
+      <span class="text-nb-muted">搜索设备 (Cmd+K)</span>
     </div>
   </div>
 
   <NModal v-model:show="showModal" :auto-focus="false" transform-origin="center" class="max-w-lg">
-    <div class="bg-white border-4 border-black rounded-none shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
-      <div class="p-4 border-b-4 border-black bg-[#ffbe0b]">
-        <div class="border-4 border-black rounded-none bg-white">
+    <div class="bg-surface border-4 border-nb rounded-none nb-shadow-8 overflow-hidden">
+      <div class="p-4 border-b-4 border-nb bg-[#ffbe0b]">
+        <div class="border-4 border-nb rounded-none bg-surface">
           <NInput
             ref="inputRef"
             v-model:value="keyword"
@@ -106,7 +106,7 @@ onUnmounted(() => {
             @keydown.esc="closeModal"
           >
             <template #prefix>
-              <NIcon class="text-black"><SearchOutline /></NIcon>
+              <NIcon class="text-nb"><SearchOutline /></NIcon>
             </template>
           </NInput>
         </div>
@@ -118,20 +118,20 @@ onUnmounted(() => {
         <template v-else-if="searchEnabled">
           <template v-if="hasResults">
             <div v-if="equipmentResults.length" class="mb-3">
-              <div class="px-3 py-1.5 text-xs font-black uppercase tracking-widest text-black border-b-2 border-black mb-2">设备</div>
+              <div class="px-3 py-1.5 text-xs font-black uppercase tracking-widest text-nb border-b-2 border-nb mb-2">设备</div>
               <button
                 v-for="e in equipmentResults"
                 :key="'e-' + e.id"
-                class="w-full text-left px-3 py-2.5 rounded-none border-2 border-transparent hover:border-black hover:bg-[#06d6a0]/20 flex items-center gap-3 transition-all font-mono"
+                class="w-full text-left px-3 py-2.5 rounded-none border-2 border-transparent hover:border-nb hover:bg-[#06d6a0]/20 flex items-center gap-3 transition-all font-mono"
                 @click="goToEquipment(e.id)"
               >
                 <NIcon size="18" class="text-[#8338ec] flex-shrink-0"><HardwareChipOutline /></NIcon>
                 <div class="min-w-0 flex-1">
-                  <div class="font-black text-black text-sm truncate">{{ e.name }}</div>
-                  <div class="text-xs text-black/60 truncate font-mono">{{ e.model }} / {{ e.labName }}</div>
+                  <div class="font-black text-nb text-sm truncate">{{ e.name }}</div>
+                  <div class="text-xs text-nb-secondary truncate font-mono">{{ e.model }} / {{ e.labName }}</div>
                 </div>
                 <span
-                  class="px-2 py-0.5 rounded-none border-2 border-black text-xs font-black uppercase"
+                  class="px-2 py-0.5 rounded-none border-2 border-nb text-xs font-black uppercase"
                   :class="e.status === 'available' ? 'bg-[#06d6a0]' : 'bg-gray-200'"
                 >
                   {{ e.status === 'available' ? '可用' : e.status }}
@@ -140,17 +140,17 @@ onUnmounted(() => {
             </div>
 
             <div v-if="labResults.length">
-              <div class="px-3 py-1.5 text-xs font-black uppercase tracking-widest text-black border-b-2 border-black mb-2">实验室</div>
+              <div class="px-3 py-1.5 text-xs font-black uppercase tracking-widest text-nb border-b-2 border-nb mb-2">实验室</div>
               <button
                 v-for="lab in labResults"
                 :key="'l-' + lab.id"
-                class="w-full text-left px-3 py-2.5 rounded-none border-2 border-transparent hover:border-black hover:bg-[#00b4d8]/20 flex items-center gap-3 transition-all font-mono"
+                class="w-full text-left px-3 py-2.5 rounded-none border-2 border-transparent hover:border-nb hover:bg-[#00b4d8]/20 flex items-center gap-3 transition-all font-mono"
                 @click="goToLab(lab.id)"
               >
                 <NIcon size="18" class="text-[#00b4d8] flex-shrink-0"><FlaskOutline /></NIcon>
                 <div class="min-w-0 flex-1">
-                  <div class="font-black text-black text-sm truncate">{{ lab.name }}</div>
-                  <div class="text-xs text-black/60 truncate font-mono">{{ lab.building }} {{ lab.roomNumber }}</div>
+                  <div class="font-black text-nb text-sm truncate">{{ lab.name }}</div>
+                  <div class="text-xs text-nb-secondary truncate font-mono">{{ lab.building }} {{ lab.roomNumber }}</div>
                 </div>
               </button>
             </div>
@@ -159,13 +159,13 @@ onUnmounted(() => {
           <NEmpty v-else description="无匹配结果" class="py-8" />
         </template>
 
-        <div v-else class="py-8 text-center text-sm text-black/50 font-mono">
+        <div v-else class="py-8 text-center text-sm text-nb-muted font-mono">
           输入关键词开始搜索
         </div>
       </div>
 
-      <div class="px-4 py-2 border-t-4 border-black bg-[#f0f0f0] flex items-center gap-4 text-xs text-black font-mono">
-        <span><kbd class="px-1.5 py-0.5 bg-white border-2 border-black rounded-none text-[10px] font-black">ESC</kbd> 关闭</span>
+      <div class="px-4 py-2 border-t-4 border-nb bg-surface-alt flex items-center gap-4 text-xs text-nb font-mono">
+        <span><kbd class="px-1.5 py-0.5 bg-surface border-2 border-nb rounded-none text-[10px] font-black">ESC</kbd> 关闭</span>
       </div>
     </div>
   </NModal>

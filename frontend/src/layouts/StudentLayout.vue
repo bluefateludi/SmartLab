@@ -67,23 +67,23 @@ function navigateTo(path: string) {
 </script>
 
 <template>
-  <NLayout class="min-h-screen bg-[#f5f5f5] font-mono">
+  <NLayout class="min-h-screen bg-background font-mono">
     <NLayoutHeader
       bordered
-      class="h-16 flex items-center justify-between px-4 md:px-12 bg-white border-b-4 border-black sticky top-0 z-50"
+      class="h-16 flex items-center justify-between px-4 md:px-12 bg-surface border-b-4 border-nb sticky top-0 z-50"
     >
       <div class="flex items-center gap-6 md:gap-10">
         <div class="flex items-center gap-2 cursor-pointer" @click="navigateTo('/dashboard')">
-          <div class="h-8 w-8 rounded-none bg-[#ff006e] border-2 md:border-4 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]" />
-          <span class="font-black text-xl uppercase text-black tracking-tight hidden sm:block">CampusLab</span>
+          <div class="h-8 w-8 rounded-none bg-[#ff006e] border-2 md:border-4 border-nb nb-shadow-3" />
+          <span class="font-black text-xl uppercase text-nb tracking-tight hidden sm:block">CampusLab</span>
         </div>
 
-        <nav class="hidden md:flex gap-6 text-sm font-black uppercase text-black">
+        <nav class="hidden md:flex gap-6 text-sm font-black uppercase text-nb">
           <a
             v-for="item in navItems"
             :key="item.path"
-            class="cursor-pointer px-3 py-1 border-2 border-transparent transition-all hover:border-black hover:bg-[#ffbe0b] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-1px] hover:translate-y-[-1px]"
-            :class="$route.path === item.path ? 'border-black bg-[#00b4d8] text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]' : ''"
+            class="cursor-pointer px-3 py-1 border-2 border-transparent transition-all hover:border-nb hover:bg-[#ffbe0b] hover:shadow-[2px_2px_0px_0px_var(--nb-shadow)] hover:translate-x-[-1px] hover:translate-y-[-1px]"
+            :class="$route.path === item.path ? 'border-nb bg-[#00b4d8] text-white nb-shadow-2' : ''"
             @click="navigateTo(item.path)"
           >
             {{ item.label }}
@@ -94,7 +94,7 @@ function navigateTo(path: string) {
       <div class="flex items-center gap-3 md:gap-5">
         <SearchBar />
 
-        <div class="flex items-center gap-2 md:gap-3 border-l-4 border-black pl-3 md:pl-4">
+        <div class="flex items-center gap-2 md:gap-3 border-l-4 border-nb pl-3 md:pl-4">
           <NButton text circle @click="appStore.toggleDark">
             <template #icon>
               <NIcon size="20">
@@ -110,7 +110,7 @@ function navigateTo(path: string) {
             <NAvatar
               :round="false"
               size="medium"
-              class="cursor-pointer border-2 md:border-4 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+              class="cursor-pointer border-2 md:border-4 border-nb nb-shadow-3 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
             />
           </NDropdown>
         </div>
@@ -126,13 +126,13 @@ function navigateTo(path: string) {
     </NLayoutContent>
 
     <!-- Mobile Bottom Navigation -->
-    <nav class="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white border-t-4 border-black safe-area-pb">
+    <nav class="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-surface border-t-4 border-nb safe-area-pb">
       <div class="flex items-center justify-around h-16">
         <button
           v-for="item in navItems"
           :key="item.path"
           class="flex flex-col items-center justify-center gap-1 flex-1 h-full font-black uppercase text-xs transition-all"
-          :class="$route.path === item.path ? 'text-white bg-[#ff006e]' : 'text-black hover:bg-[#ffbe0b]'"
+          :class="$route.path === item.path ? 'text-white bg-[#ff006e]' : 'text-nb hover:bg-[#ffbe0b]'"
           @click="navigateTo(item.path)"
         >
           <NIcon :size="22"><component :is="item.icon" /></NIcon>

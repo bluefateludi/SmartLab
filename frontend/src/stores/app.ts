@@ -2,12 +2,18 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 export const useAppStore = defineStore('app', () => {
-  const isDark = ref(false)
+  let storedDark = false
+  try { storedDark = localStorage.getItem('dark-mode') === 'true' } catch {}
+  const isDark = ref(storedDark)
   const sidebarCollapsed = ref(false)
+
+  // Apply initial dark class
+  document.documentElement.classList.toggle('dark', isDark.value)
 
   function toggleDark() {
     isDark.value = !isDark.value
     document.documentElement.classList.toggle('dark', isDark.value)
+    try { localStorage.setItem('dark-mode', String(isDark.value)) } catch {}
   }
 
   function toggleSidebar() {

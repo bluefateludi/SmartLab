@@ -123,13 +123,13 @@ function handleTabKeydown(e: KeyboardEvent) {
   <div class="min-h-screen p-4 lg:p-8 space-y-6 font-mono">
     <!-- A. Page Header -->
     <div
-      class="scroll-reveal bg-white border-4 border-black rounded-none p-8 flex items-center justify-between shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]"
+      class="scroll-reveal bg-surface border-4 border-nb rounded-none p-8 flex items-center justify-between nb-shadow-6"
     >
       <div>
-        <h1 class="text-2xl lg:text-3xl font-black uppercase text-black tracking-tight">
+        <h1 class="text-2xl lg:text-3xl font-black uppercase text-nb tracking-tight">
           {{ REVIEW_LIST_TEXT.title }}
         </h1>
-        <p class="mt-1 text-sm font-mono text-black">
+        <p class="mt-1 text-sm font-mono text-nb-secondary">
           {{ REVIEW_LIST_TEXT.summary.pending }} {{ pendingCount
           }}{{ REVIEW_LIST_TEXT.summary.countSuffix }}
           &middot;
@@ -138,7 +138,7 @@ function handleTabKeydown(e: KeyboardEvent) {
         </p>
       </div>
       <div
-        class="hidden sm:flex w-14 h-14 rounded-none bg-[#ffbe0b] border-4 border-black items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+        class="hidden sm:flex w-14 h-14 rounded-none bg-[#ffbe0b] border-4 border-nb items-center justify-center nb-shadow-4"
       >
         <NIcon :size="28" class="text-black">
           <CreateOutline />
@@ -149,7 +149,7 @@ function handleTabKeydown(e: KeyboardEvent) {
     <!-- B. Stats Row -->
     <div class="grid grid-cols-2 gap-4">
       <div
-        class="scroll-reveal bg-[#ffbe0b] border-4 border-black rounded-none p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+        class="scroll-reveal bg-[#ffbe0b] border-4 border-nb rounded-none p-5 nb-shadow-4"
       >
         <p class="text-xs font-black text-black uppercase tracking-wide">
           {{ REVIEW_LIST_TEXT.summary.pending }}
@@ -159,7 +159,7 @@ function handleTabKeydown(e: KeyboardEvent) {
         </p>
       </div>
       <div
-        class="scroll-reveal bg-[#06d6a0] border-4 border-black rounded-none p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+        class="scroll-reveal bg-[#06d6a0] border-4 border-nb rounded-none p-5 nb-shadow-4"
       >
         <p class="text-xs font-black text-black uppercase tracking-wide">
           {{ REVIEW_LIST_TEXT.summary.reviewed }}
@@ -173,7 +173,7 @@ function handleTabKeydown(e: KeyboardEvent) {
     <!-- C. Alert Banner -->
     <div
       v-if="pendingCount > 0"
-      class="scroll-reveal bg-[#ffbe0b] border-4 border-black rounded-none px-6 py-4 flex items-center gap-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+      class="scroll-reveal bg-[#ffbe0b] border-4 border-nb rounded-none px-6 py-4 flex items-center gap-3 nb-shadow-4"
     >
       <NIcon :size="22" class="text-black flex-shrink-0">
         <AlertCircleOutline />
@@ -185,10 +185,10 @@ function handleTabKeydown(e: KeyboardEvent) {
 
     <!-- D. Tab Content Card -->
     <div
-      class="scroll-reveal bg-white border-4 border-black rounded-none p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]"
+      class="scroll-reveal bg-surface border-4 border-nb rounded-none p-6 nb-shadow-6"
     >
       <!-- Tab Bar -->
-      <div class="inline-flex border-4 border-black rounded-none mb-6" role="tablist">
+      <div class="inline-flex border-4 border-nb rounded-none mb-6" role="tablist">
         <button
           role="tab"
           :aria-selected="activeTab === 'pending'"
@@ -197,7 +197,7 @@ function handleTabKeydown(e: KeyboardEvent) {
             'px-5 py-2 text-sm font-black uppercase rounded-none transition-all',
             activeTab === 'pending'
               ? 'bg-[#8338ec] text-white'
-              : 'bg-white text-black hover:bg-gray-200',
+              : 'bg-surface text-nb hover:bg-surface-alt',
           ]"
           @click="activeTab = 'pending'"
           @keydown="handleTabKeydown"
@@ -205,7 +205,7 @@ function handleTabKeydown(e: KeyboardEvent) {
           {{ REVIEW_LIST_TEXT.tabs.pending }}
           <span
             v-if="pendingCount > 0"
-            class="ml-1.5 inline-flex items-center justify-center w-5 h-5 text-xs rounded-none bg-[#ffbe0b] text-black font-black border-2 border-black"
+            class="ml-1.5 inline-flex items-center justify-center w-5 h-5 text-xs rounded-none bg-[#ffbe0b] text-black font-black border-2 border-nb"
           >
             {{ pendingCount }}
           </span>
@@ -218,7 +218,7 @@ function handleTabKeydown(e: KeyboardEvent) {
             'px-5 py-2 text-sm font-black uppercase rounded-none transition-all',
             activeTab === 'reviewed'
               ? 'bg-[#8338ec] text-white'
-              : 'bg-white text-black hover:bg-gray-200',
+              : 'bg-surface text-nb hover:bg-surface-alt',
           ]"
           @click="activeTab = 'reviewed'"
           @keydown="handleTabKeydown"
@@ -246,13 +246,13 @@ function handleTabKeydown(e: KeyboardEvent) {
         class="flex flex-col items-center justify-center py-16"
       >
         <div
-          class="w-16 h-16 rounded-none bg-gray-200 border-4 border-black flex items-center justify-center mb-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+          class="w-16 h-16 rounded-none bg-surface-alt border-4 border-nb flex items-center justify-center mb-4 nb-shadow-4"
         >
-          <NIcon :size="28" class="text-black">
+          <NIcon :size="28" class="text-nb">
             <CheckmarkDoneOutline />
           </NIcon>
         </div>
-        <p class="text-sm font-black text-black uppercase">
+        <p class="text-sm font-black text-nb uppercase">
           {{
             activeTab === 'pending'
               ? REVIEW_LIST_TEXT.tabs.emptyPending
@@ -267,14 +267,14 @@ function handleTabKeydown(e: KeyboardEvent) {
           v-for="(item, index) in currentList"
           :key="item.id"
           :class="[
-            'flex items-center gap-4 bg-white border-4 border-black rounded-none px-5 py-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all',
+            'flex items-center gap-4 bg-surface border-4 border-nb rounded-none px-5 py-4 nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all',
             activeTab === 'pending' ? 'border-l-[12px] border-l-[#ffbe0b]' : '',
           ]"
           :style="{ animationDelay: `${index * 50}ms` }"
         >
           <!-- Avatar -->
           <div
-            class="w-10 h-10 rounded-none bg-[#00b4d8] border-4 border-black flex items-center justify-center flex-shrink-0"
+            class="w-10 h-10 rounded-none bg-[#00b4d8] border-4 border-nb flex items-center justify-center flex-shrink-0"
           >
             <span class="text-sm font-black text-white">
               {{ getUserInitial(item.userName) }}
@@ -283,19 +283,19 @@ function handleTabKeydown(e: KeyboardEvent) {
 
           <!-- Info -->
           <div class="flex-1 min-w-0">
-            <p class="text-sm font-black text-black uppercase truncate">
+            <p class="text-sm font-black text-nb uppercase truncate">
               {{ item.equipmentName }}
             </p>
-            <p class="text-xs font-mono text-black mt-0.5">
+            <p class="text-xs font-mono text-nb-secondary mt-0.5">
               {{ item.userName }}
             </p>
-            <p class="text-xs font-mono text-black mt-0.5 truncate">
+            <p class="text-xs font-mono text-nb-secondary mt-0.5 truncate">
               {{ item.date }} &middot; {{ item.startTime }}-{{ item.endTime }} &middot;
               {{ item.labName }}
             </p>
             <p
               v-if="item.purpose"
-              class="text-xs font-mono text-black mt-0.5 truncate"
+              class="text-xs font-mono text-nb-secondary mt-0.5 truncate"
             >
               {{ item.purpose }}
             </p>
@@ -313,14 +313,14 @@ function handleTabKeydown(e: KeyboardEvent) {
 
             <template v-if="activeTab === 'pending'">
               <button
-                class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-black uppercase bg-[#06d6a0] text-black border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+                class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-black uppercase bg-[#06d6a0] text-black border-4 border-nb rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
                 @click="openReviewModal(item, 'approve')"
               >
                 <NIcon :size="16"><CheckmarkOutline /></NIcon>
                 {{ REVIEW_LIST_TEXT.actions.approve }}
               </button>
               <button
-                class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-black uppercase bg-[#ff006e] text-white border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+                class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-black uppercase bg-[#ff006e] text-white border-4 border-nb rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
                 @click="openReviewModal(item, 'reject')"
               >
                 <NIcon :size="16"><CloseOutline /></NIcon>
@@ -330,7 +330,7 @@ function handleTabKeydown(e: KeyboardEvent) {
 
             <template v-else>
               <button
-                class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-black uppercase bg-[#00b4d8] text-white border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+                class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-black uppercase bg-[#00b4d8] text-white border-4 border-nb rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
                 @click="viewOrder(item)"
               >
                 <NIcon :size="16"><EyeOutline /></NIcon>
@@ -356,7 +356,7 @@ function handleTabKeydown(e: KeyboardEvent) {
         <div class="flex justify-center">
           <div
             :class="[
-              'w-14 h-14 rounded-none border-4 border-black flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]',
+              'w-14 h-14 rounded-none border-4 border-nb flex items-center justify-center nb-shadow-4',
               reviewAction === 'approve'
                 ? 'bg-[#06d6a0] text-black'
                 : 'bg-[#ff006e] text-white',
@@ -370,15 +370,15 @@ function handleTabKeydown(e: KeyboardEvent) {
         </div>
 
         <!-- Reservation Summary -->
-        <div class="bg-white border-4 border-black rounded-none p-4 space-y-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-          <p class="text-sm font-black text-black uppercase">
+        <div class="bg-surface border-4 border-nb rounded-none p-4 space-y-2 nb-shadow-4">
+          <p class="text-sm font-black text-nb uppercase">
             {{ reviewTarget.equipmentName }}
           </p>
-          <p class="text-xs font-mono text-black">
+          <p class="text-xs font-mono text-nb-secondary">
             {{ reviewTarget.userName }} &middot; {{ reviewTarget.date }}
             &middot; {{ reviewTarget.startTime }}-{{ reviewTarget.endTime }}
           </p>
-          <p v-if="reviewTarget.purpose" class="text-xs font-mono text-black">
+          <p v-if="reviewTarget.purpose" class="text-xs font-mono text-nb-secondary">
             {{ reviewTarget.purpose }}
           </p>
         </div>
@@ -389,10 +389,10 @@ function handleTabKeydown(e: KeyboardEvent) {
             role="radio"
             :aria-checked="reviewAction === 'approve'"
             :class="[
-              'rounded-none border-4 p-3 text-sm font-black uppercase transition-all text-left shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]',
+              'rounded-none border-4 p-3 text-sm font-black uppercase transition-all text-left nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]',
               reviewAction === 'approve'
-                ? 'border-black bg-[#06d6a0] text-black'
-                : 'border-black bg-white text-black hover:bg-gray-200',
+                ? 'border-nb bg-[#06d6a0] text-black'
+                : 'border-nb bg-surface text-nb hover:bg-surface-alt',
             ]"
             @click="reviewAction = 'approve'"
           >
@@ -405,10 +405,10 @@ function handleTabKeydown(e: KeyboardEvent) {
             role="radio"
             :aria-checked="reviewAction === 'reject'"
             :class="[
-              'rounded-none border-4 p-3 text-sm font-black uppercase transition-all text-left shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]',
+              'rounded-none border-4 p-3 text-sm font-black uppercase transition-all text-left nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]',
               reviewAction === 'reject'
-                ? 'border-black bg-[#ff006e] text-white'
-                : 'border-black bg-white text-black hover:bg-gray-200',
+                ? 'border-nb bg-[#ff006e] text-white'
+                : 'border-nb bg-surface text-nb hover:bg-surface-alt',
             ]"
             @click="reviewAction = 'reject'"
           >
@@ -430,14 +430,14 @@ function handleTabKeydown(e: KeyboardEvent) {
         <!-- Buttons -->
         <div class="flex justify-end gap-3">
           <button
-            class="px-5 py-2 text-sm font-black uppercase bg-white text-black border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+            class="px-5 py-2 text-sm font-black uppercase bg-surface text-nb border-4 border-nb rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
             @click="showModal = false"
           >
             {{ REVIEW_LIST_TEXT.modal.cancel }}
           </button>
           <button
             :class="[
-              'px-5 py-2 text-sm font-black uppercase border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all',
+              'px-5 py-2 text-sm font-black uppercase border-4 border-nb rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all',
               reviewAction === 'approve'
                 ? 'bg-[#06d6a0] text-black'
                 : 'bg-[#ff006e] text-white',

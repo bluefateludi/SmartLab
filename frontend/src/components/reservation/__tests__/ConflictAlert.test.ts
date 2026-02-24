@@ -80,15 +80,15 @@ describe('ConflictAlert', () => {
       const container = wrapper.find('.bg-\\[\\#ffbe0b\\]')
       expect(container.exists()).toBe(true)
       expect(container.classes()).toContain('border-4')
-      expect(container.classes()).toContain('border-black')
+      expect(container.classes()).toContain('border-nb')
     })
 
     it('styles each conflict item as a card', () => {
       const wrapper = createWrapper()
       const item = wrapper.find('li')
       expect(item.classes()).toContain('border-4')
-      expect(item.classes()).toContain('border-black')
-      expect(item.classes()).toContain('bg-white')
+      expect(item.classes()).toContain('border-nb')
+      expect(item.classes()).toContain('bg-surface')
     })
   })
 })

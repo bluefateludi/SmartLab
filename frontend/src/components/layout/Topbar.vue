@@ -66,7 +66,7 @@ function handleUserAction(key: string) {
 <template>
   <NLayoutHeader
     bordered
-    class="h-16 flex items-center justify-between px-4 md:px-6 bg-white border-b-4 border-black sticky top-0 z-10 font-mono"
+    class="h-16 flex items-center justify-between px-4 md:px-6 bg-surface border-b-4 border-nb sticky top-0 z-10 font-mono"
   >
     <div class="flex items-center gap-4">
       <NButton text @click="emit('toggle-sidebar')">
@@ -79,7 +79,7 @@ function handleUserAction(key: string) {
 
       <NBreadcrumb>
         <NBreadcrumbItem v-for="(item, index) in breadcrumbs" :key="item.path">
-          <span :class="index === breadcrumbs.length - 1 ? 'font-black uppercase text-black' : 'font-bold uppercase'">
+          <span :class="index === breadcrumbs.length - 1 ? 'font-black uppercase text-nb' : 'font-bold uppercase'">
             {{ item.title }}
           </span>
         </NBreadcrumbItem>
@@ -91,7 +91,7 @@ function handleUserAction(key: string) {
         text
         circle
         @click="appStore.toggleDark"
-        class="border-2 border-black rounded-none shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+        class="border-2 border-nb rounded-none nb-shadow-2 hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
       >
         <template #icon>
           <NIcon size="20">
@@ -104,7 +104,7 @@ function handleUserAction(key: string) {
       <NotificationBell />
 
       <NDropdown :options="userOptions" placement="bottom-end" trigger="click" @select="handleUserAction">
-        <div class="flex items-center gap-2 cursor-pointer px-3 py-1.5 border-2 md:border-4 border-black bg-[#06d6a0] rounded-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all">
+        <div class="flex items-center gap-2 cursor-pointer px-3 py-1.5 border-2 md:border-4 border-nb bg-[#06d6a0] rounded-none nb-shadow-3 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all">
           <NAvatar :round="false" size="small" />
           <span class="text-sm font-black text-black uppercase hidden sm:block">
             {{ authStore.user?.realName ?? '用户' }}

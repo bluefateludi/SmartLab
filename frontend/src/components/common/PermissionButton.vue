@@ -15,7 +15,7 @@ const visible = computed(() => {
   <NButton
     v-if="visible"
     v-bind="$attrs"
-    class="!rounded-none !border-4 !border-black !font-black !uppercase !shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:!shadow-none hover:!translate-x-[3px] hover:!translate-y-[3px] !transition-all"
+    class="!rounded-none !border-4 !border-[var(--nb-border)] !font-black !uppercase nb-shadow-4 hover:!shadow-none hover:!translate-x-[3px] hover:!translate-y-[3px] !transition-all"
   >
     <slot />
   </NButton>

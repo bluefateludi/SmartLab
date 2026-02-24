@@ -93,7 +93,7 @@ describe('StatusBadge', () => {
       const wrapper = createWrapper('available')
       const badge = wrapper.find('span')
       expect(badge.classes()).toContain('border-2')
-      expect(badge.classes()).toContain('border-black')
+      expect(badge.classes()).toContain('border-nb')
       expect(badge.classes()).toContain('font-black')
       expect(badge.classes()).toContain('uppercase')
     })

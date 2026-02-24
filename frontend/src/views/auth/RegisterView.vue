@@ -97,42 +97,42 @@ async function handleSubmit() {
 
 <template>
   <div class="w-full max-w-5xl">
-    <div class="bg-white border-4 border-black rounded-none shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] overflow-hidden grid grid-cols-1 md:grid-cols-5">
+    <div class="bg-surface border-4 border-nb rounded-none nb-shadow-8 overflow-hidden grid grid-cols-1 md:grid-cols-5">
       <!-- Left panel: brand/features (hidden on mobile), 2 cols -->
-      <div class="hidden md:flex md:col-span-2 flex-col justify-center bg-[#8338ec] border-r-4 border-black p-10 text-black">
+      <div class="hidden md:flex md:col-span-2 flex-col justify-center bg-[#8338ec] border-r-4 border-nb p-10 text-black">
         <div class="mb-8">
-          <div class="inline-flex h-14 w-14 items-center justify-center rounded-none bg-[#ffbe0b] border-4 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] mb-4">
+          <div class="inline-flex h-14 w-14 items-center justify-center rounded-none bg-[#ffbe0b] border-4 border-nb nb-shadow-3 mb-4">
             <span class="text-black text-2xl font-black">C</span>
           </div>
           <h2 class="text-2xl font-black uppercase tracking-tight text-white">Join Us</h2>
-          <p class="text-white/70 mt-2 text-sm font-mono leading-relaxed">Register to book lab equipment</p>
+          <p class="text-white/70 mt-2 text-sm font-mono leading-relaxed">注册即可预约实验室设备</p>
         </div>
         <div class="space-y-4">
           <div class="flex items-start gap-3">
-            <div class="w-8 h-8 rounded-none bg-white border-4 border-black flex items-center justify-center shrink-0 mt-0.5">
+            <div class="w-8 h-8 rounded-none bg-surface border-4 border-nb flex items-center justify-center shrink-0 mt-0.5">
               <NIcon size="16" color="#000"><PersonOutline /></NIcon>
             </div>
             <div>
-              <p class="font-black text-sm uppercase text-white">Multi-Role</p>
-              <p class="text-white/60 text-xs font-mono">Student & teacher accounts</p>
+              <p class="font-black text-sm text-white">多角色支持</p>
+              <p class="text-white/60 text-xs font-mono">学生与教师账号</p>
             </div>
           </div>
           <div class="flex items-start gap-3">
-            <div class="w-8 h-8 rounded-none bg-white border-4 border-black flex items-center justify-center shrink-0 mt-0.5">
+            <div class="w-8 h-8 rounded-none bg-surface border-4 border-nb flex items-center justify-center shrink-0 mt-0.5">
               <NIcon size="16" color="#000"><FlashOutline /></NIcon>
             </div>
             <div>
-              <p class="font-black text-sm uppercase text-white">Quick Start</p>
-              <p class="text-white/60 text-xs font-mono">Browse & book right away</p>
+              <p class="font-black text-sm text-white">快速上手</p>
+              <p class="text-white/60 text-xs font-mono">注册后即可浏览与预约</p>
             </div>
           </div>
           <div class="flex items-start gap-3">
-            <div class="w-8 h-8 rounded-none bg-white border-4 border-black flex items-center justify-center shrink-0 mt-0.5">
+            <div class="w-8 h-8 rounded-none bg-surface border-4 border-nb flex items-center justify-center shrink-0 mt-0.5">
               <NIcon size="16" color="#000"><StarOutline /></NIcon>
             </div>
             <div>
-              <p class="font-black text-sm uppercase text-white">Initial Credit</p>
-              <p class="text-white/60 text-xs font-mono">Start with 100 credit points</p>
+              <p class="font-black text-sm text-white">初始信用</p>
+              <p class="text-white/60 text-xs font-mono">注册赠送 100 信用积分</p>
             </div>
           </div>
         </div>
@@ -140,61 +140,61 @@ async function handleSubmit() {
 
       <!-- Right panel: register form, 3 cols -->
       <div class="md:col-span-3 p-6 md:p-8">
-        <div class="md:hidden h-3 bg-[#8338ec] border-b-4 border-black -mx-6 -mt-6 mb-6" />
+        <div class="md:hidden h-3 bg-[#8338ec] border-b-4 border-nb -mx-6 -mt-6 mb-6" />
         <div class="text-center mb-6">
-          <div class="md:hidden inline-flex h-12 w-12 items-center justify-center rounded-none bg-[#ffbe0b] border-4 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] mb-3">
+          <div class="md:hidden inline-flex h-12 w-12 items-center justify-center rounded-none bg-[#ffbe0b] border-4 border-nb nb-shadow-3 mb-3">
             <span class="text-black text-xl font-black">C</span>
           </div>
-          <h1 class="text-4xl md:text-5xl font-black text-black uppercase tracking-tight">
-            <span class="bg-[#06d6a0] px-2 py-1 border-4 border-black inline-block rotate-[1deg] shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">Sign Up</span>
+          <h1 class="text-4xl md:text-5xl font-black text-nb uppercase tracking-tight">
+            <span class="bg-[#06d6a0] px-2 py-1 border-4 border-nb inline-block rotate-[1deg] nb-shadow-3">Sign Up</span>
           </h1>
-          <p class="text-sm font-mono text-black mt-3">Campus Lab Equipment Reservation</p>
+          <p class="text-sm font-mono text-nb mt-3">校园实验室设备预约系统</p>
         </div>
 
         <NForm ref="formRef" :model="model" :rules="rules" label-placement="top" size="large">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4">
-            <NFormItem path="username" label="Username">
-              <NInput v-model:value="model.username" placeholder="Enter username" />
+            <NFormItem path="username" label="用户名">
+              <NInput v-model:value="model.username" placeholder="请输入用户名" />
             </NFormItem>
-            <NFormItem path="realName" label="Real Name">
-              <NInput v-model:value="model.realName" placeholder="Enter real name" />
-            </NFormItem>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4">
-            <NFormItem path="password" label="Password">
-              <NInput v-model:value="model.password" type="password" show-password-on="click" placeholder="Enter password" />
-            </NFormItem>
-            <NFormItem path="confirmPassword" label="Confirm Password">
-              <NInput v-model:value="model.confirmPassword" type="password" show-password-on="click" placeholder="Re-enter password" />
+            <NFormItem path="realName" label="真实姓名">
+              <NInput v-model:value="model.realName" placeholder="请输入真实姓名" />
             </NFormItem>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4">
-            <NFormItem path="email" label="Email">
-              <NInput v-model:value="model.email" placeholder="Enter email" />
+            <NFormItem path="password" label="密码">
+              <NInput v-model:value="model.password" type="password" show-password-on="click" placeholder="请输入密码" />
             </NFormItem>
-            <NFormItem path="phone" label="Phone">
-              <NInput v-model:value="model.phone" placeholder="Enter phone number" />
+            <NFormItem path="confirmPassword" label="确认密码">
+              <NInput v-model:value="model.confirmPassword" type="password" show-password-on="click" placeholder="请再次输入密码" />
             </NFormItem>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4">
-            <NFormItem path="role" label="Role">
-              <NSelect v-model:value="model.role" :options="roleOptions" placeholder="Select role" />
+            <NFormItem path="email" label="邮箱">
+              <NInput v-model:value="model.email" placeholder="请输入邮箱" />
             </NFormItem>
-            <NFormItem path="department" label="Department">
-              <NInput v-model:value="model.department" placeholder="Enter department" />
+            <NFormItem path="phone" label="手机号">
+              <NInput v-model:value="model.phone" placeholder="请输入手机号" />
             </NFormItem>
           </div>
-          <NFormItem v-if="showStudentId" path="studentId" label="Student ID">
-            <NInput v-model:value="model.studentId" placeholder="Enter student ID" />
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4">
+            <NFormItem path="role" label="身份">
+              <NSelect v-model:value="model.role" :options="roleOptions" placeholder="请选择身份" />
+            </NFormItem>
+            <NFormItem path="department" label="所属院系">
+              <NInput v-model:value="model.department" placeholder="请输入所属院系" />
+            </NFormItem>
+          </div>
+          <NFormItem v-if="showStudentId" path="studentId" label="学号">
+            <NInput v-model:value="model.studentId" placeholder="请输入学号" />
           </NFormItem>
           <NButton type="primary" block :loading="loading" @click="handleSubmit">
-            REGISTER
+            注册
           </NButton>
         </NForm>
 
-        <p class="text-center text-sm font-mono text-black mt-6">
-          Already have an account?
-          <RouterLink to="/login" class="font-black underline decoration-4 decoration-[#ff006e] hover:bg-[#ff006e] hover:text-white transition-all">Log In</RouterLink>
+        <p class="text-center text-sm font-mono text-nb mt-6">
+          已有账号？
+          <RouterLink to="/login" class="font-black underline decoration-4 decoration-[#ff006e] hover:bg-[#ff006e] hover:text-white transition-all">去登录</RouterLink>
         </p>
       </div>
     </div>

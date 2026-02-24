@@ -42,11 +42,11 @@ const categoryColor = computed(() =>
 
 <template>
   <div
-    class="bg-white border-2 md:border-4 border-black rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all overflow-hidden cursor-pointer"
+    class="bg-surface border-2 md:border-4 border-nb rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all overflow-hidden cursor-pointer"
     @click="emit('detail', equipment.id)"
   >
     <!-- Image area -->
-    <div class="aspect-[4/3] overflow-hidden relative border-b-2 md:border-b-4 border-black">
+    <div class="aspect-[4/3] overflow-hidden relative border-b-2 md:border-b-4 border-nb">
       <img
         v-if="equipment.image"
         :src="equipment.image"
@@ -72,30 +72,30 @@ const categoryColor = computed(() =>
 
     <!-- Content -->
     <div class="p-4 space-y-3">
-      <h3 class="text-base font-black uppercase font-mono text-black truncate">{{ equipment.name }}</h3>
-      <p class="text-sm font-mono text-black/60 truncate">{{ equipment.model }}</p>
+      <h3 class="text-base font-black uppercase font-mono text-nb truncate">{{ equipment.name }}</h3>
+      <p class="text-sm font-mono text-nb-secondary truncate">{{ equipment.model }}</p>
 
       <div class="flex items-center gap-2">
         <span
-          class="px-2.5 py-1 border-2 border-black text-xs font-bold font-mono uppercase rounded-none"
+          class="px-2.5 py-1 border-2 border-nb text-xs font-bold font-mono uppercase rounded-none"
           :class="categoryColor"
         >
           {{ categoryLabel }}
         </span>
-        <span class="text-xs font-mono text-black/50">{{ equipment.labName }}</span>
+        <span class="text-xs font-mono text-nb-muted">{{ equipment.labName }}</span>
       </div>
 
-      <div class="border-t-2 border-black/20" />
+      <div class="border-t-2 border-nb/20" />
 
       <div class="flex items-center justify-center">
         <button
           v-if="equipment.status === 'available'"
-          class="bg-[#ff006e] text-white border-2 md:border-4 border-black rounded-none px-4 py-2 text-sm font-black uppercase font-mono w-full shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+          class="bg-[#ff006e] text-white border-2 md:border-4 border-nb rounded-none px-4 py-2 text-sm font-black uppercase font-mono w-full nb-shadow-3 hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
           @click.stop="emit('book', equipment.id)"
         >
           立即预约
         </button>
-        <span v-else class="text-sm font-mono font-bold text-black/40 uppercase">暂不可预约</span>
+        <span v-else class="text-sm font-mono font-bold text-nb-muted uppercase">暂不可预约</span>
       </div>
     </div>
   </div>
