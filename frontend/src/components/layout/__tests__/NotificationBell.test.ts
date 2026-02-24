@@ -1,7 +1,38 @@
 import { mount } from '@vue/test-utils'
+import { ref } from 'vue'
 import NotificationBell from '../NotificationBell.vue'
 
-// Mock naive-ui components to avoid full rendering overhead
+// Mock @tanstack/vue-query before the component is imported
+const mockInvalidateQueries = vi.fn()
+const mockMutate = vi.fn()
+
+vi.mock('@tanstack/vue-query', () => ({
+  useQueryClient: () => ({ invalidateQueries: mockInvalidateQueries }),
+  useQuery: ({ queryKey }: { queryKey: string[] }) => {
+    if (queryKey.includes('unreadCount')) {
+      return { data: ref({ data: { data: 3 } }) }
+    }
+    return { data: ref({ data: { data: { records: [] } } }) }
+  },
+  useMutation: ({ mutationFn, onSuccess }: { mutationFn: () => void; onSuccess: () => void }) => ({
+    mutate: () => {
+      mockMutate()
+      onSuccess()
+    },
+  }),
+}))
+
+vi.mock('@/api/modules/notification', () => ({
+  getNotifications: vi.fn(),
+  getUnreadCount: vi.fn(),
+  markAllNotificationsRead: vi.fn(),
+}))
+
+vi.mock('@/utils/date', () => ({
+  getRelativeTime: (date: string) => '刚刚',
+}))
+
+// Mock naive-ui components
 vi.mock('naive-ui', () => ({
   NPopover: {
     name: 'NPopover',
@@ -51,6 +82,10 @@ function createWrapper() {
 }
 
 describe('NotificationBell', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
   describe('rendering', () => {
     it('renders the notification bell button', () => {
       const wrapper = createWrapper()
@@ -58,10 +93,10 @@ describe('NotificationBell', () => {
       expect(button.exists()).toBe(true)
     })
 
-    it('renders the badge with initial unread count of 0', () => {
+    it('renders the badge with unread count from query', () => {
       const wrapper = createWrapper()
       const badge = wrapper.find('.n-badge')
-      expect(badge.attributes('data-value')).toBe('0')
+      expect(badge.attributes('data-value')).toBe('3')
     })
 
     it('displays empty state message when no notifications', () => {
@@ -98,16 +133,14 @@ describe('NotificationBell', () => {
   })
 
   describe('mark all read', () => {
-    it('sets unread count to 0 when mark all read is clicked', async () => {
+    it('calls mutate and invalidates queries when mark all read is clicked', async () => {
       const wrapper = createWrapper()
-      // Find the button that contains the text
       const buttons = wrapper.findAll('button')
-      const markAllReadBtn = buttons.find(b => b.text().includes('全部已读'))
+      const markAllReadBtn = buttons.find((b) => b.text().includes('全部已读'))
       expect(markAllReadBtn).toBeTruthy()
       await markAllReadBtn!.trigger('click')
-      // Badge value should remain 0 (it was 0 initially)
-      const badge = wrapper.find('.n-badge')
-      expect(badge.attributes('data-value')).toBe('0')
+      expect(mockMutate).toHaveBeenCalled()
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ['notifications'] })
     })
   })
 })
