@@ -14,6 +14,9 @@ import { ArrowBackOutline } from '@vicons/ionicons5'
 import { useRoute, useRouter } from 'vue-router'
 import { useReservation } from '@/composables/useReservation'
 import { RESERVATION_FORM_TEXT } from '@/constants/reservation'
+import { useScrollAnimation } from '@/composables/useScrollAnimation'
+
+useScrollAnimation()
 
 const route = useRoute()
 const router = useRouter()
@@ -84,7 +87,7 @@ async function handleSubmit() {
       {{ RESERVATION_FORM_TEXT.back }}
     </button>
 
-    <div class="border-4 border-black bg-white p-6 rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+    <div class="scroll-reveal border-4 border-black bg-white p-6 rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
       <h2 class="text-xl font-black uppercase font-mono text-black bg-[#8338ec] text-white inline-block px-3 py-1 border-4 border-black mb-6">{{ RESERVATION_FORM_TEXT.cardTitle }}</h2>
 
       <div class="mb-6 border-4 border-black bg-[#06d6a0] px-4 py-3 rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">

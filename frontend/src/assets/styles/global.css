@@ -131,6 +131,29 @@ body {
   50% { border-color: #ff006e; }
 }
 
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up { animation: fade-in-up 0.5s ease-out both; }
+
+@keyframes ring-draw {
+  from { opacity: 0; transform: scale(0.8) rotate(-90deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.animate-ring-draw { animation: ring-draw 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+/* Scroll Reveal */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
@@ -279,10 +302,17 @@ body {
   .animate-nb-slide-left,
   .animate-nb-wiggle,
   .animate-status-breathe,
+  .animate-fade-in-up,
+  .animate-ring-draw,
   .grid-item-enter-active,
   .grid-item-leave-active,
   .grid-item-move {
     animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .scroll-reveal {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;

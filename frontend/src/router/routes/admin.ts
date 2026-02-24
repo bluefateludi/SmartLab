@@ -89,6 +89,18 @@ const adminRoutes: RouteRecordRaw[] = [
         component: () => import('@/views/user/CreditManageView.vue'),
         meta: { title: '信用管理' },
       },
+      {
+        path: 'profile',
+        name: 'AdminProfile',
+        component: () => import('@/views/user/UserProfileView.vue'),
+        meta: { title: '个人资料' },
+      },
+      {
+        path: 'settings',
+        name: 'AdminSettings',
+        component: () => import('@/views/user/SettingsView.vue'),
+        meta: { title: '偏好设置' },
+      },
     ],
   },
 ]

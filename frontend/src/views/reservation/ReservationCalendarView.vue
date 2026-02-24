@@ -12,6 +12,9 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import TimeSlotGrid from '@/components/reservation/TimeSlotGrid.vue'
 import { RESERVATION_CALENDAR_TEXT } from '@/constants/reservation'
 import { formatDate } from '@/utils/date'
+import { useScrollAnimation } from '@/composables/useScrollAnimation'
+
+useScrollAnimation()
 
 const route = useRoute()
 const router = useRouter()
@@ -114,7 +117,7 @@ async function handleSubmit() {
         :description="RESERVATION_CALENDAR_TEXT.loadFailedDescription"
       />
       <template v-else-if="equipment">
-        <div class="border-4 border-black bg-white p-6 rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+        <div class="scroll-reveal border-4 border-black bg-white p-6 rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
           <div class="flex items-center justify-between">
             <div>
               <h1 class="text-xl font-black uppercase font-mono text-black">{{ RESERVATION_CALENDAR_TEXT.titlePrefix }}{{ equipment.name }}</h1>
@@ -124,7 +127,7 @@ async function handleSubmit() {
           </div>
         </div>
 
-        <div class="border-4 border-black bg-white p-6 rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] mt-6">
+        <div class="scroll-reveal border-4 border-black bg-white p-6 rounded-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] mt-6">
           <h2 class="text-lg font-black uppercase font-mono text-black bg-[#ffbe0b] inline-block px-3 py-1 border-4 border-black mb-6">{{ RESERVATION_CALENDAR_TEXT.selectDateAndSlotTitle }}</h2>
           <div class="space-y-6">
             <NDatePicker

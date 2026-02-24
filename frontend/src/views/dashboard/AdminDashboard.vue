@@ -20,14 +20,11 @@ import { getPendingReviews } from '@/api/modules/review'
 import { getReservationList } from '@/api/modules/reservation'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate, getRelativeTime } from '@/utils/date'
-import { useScrollAnimation } from '@/composables/useScrollAnimation'
 import type { ReservationStatus } from '@/api/types/reservation'
 import type { EquipmentStatus } from '@/api/types/equipment'
 
 const router = useRouter()
 const authStore = useAuthStore()
-
-useScrollAnimation()
 
 // -- Clock & date state --
 const currentTime = ref(new Date())

@@ -189,7 +189,7 @@ function handleEquipDetail(id: number) {
       </div>
 
       <!-- B. Hero Card -->
-      <div class="bg-white border-4 border-black rounded-none overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+      <div class="scroll-reveal bg-white border-4 border-black rounded-none overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
         <!-- Color top bar -->
         <div class="h-32 lg:h-40 bg-[#8338ec] relative overflow-hidden border-b-4 border-black">
           <!-- Decorative elements -->
@@ -240,7 +240,7 @@ function handleEquipDetail(id: number) {
       </div>
 
       <!-- C. Info Grid -->
-      <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="scroll-reveal grid grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- Location -->
         <div class="bg-[#06d6a0] border-4 border-black rounded-none p-5 flex items-center gap-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
           <div class="w-11 h-11 rounded-none border-2 border-black bg-white flex items-center justify-center flex-shrink-0">
@@ -309,7 +309,7 @@ function handleEquipDetail(id: number) {
       </div>
 
       <!-- D. Stats Row -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="scroll-reveal grid grid-cols-1 sm:grid-cols-3 gap-4">
         <!-- Total Equipment -->
         <div class="bg-white border-4 border-black rounded-none p-6 text-center shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
           <div class="w-12 h-12 rounded-none border-2 border-black bg-[#00b4d8] flex items-center justify-center mx-auto mb-3">
@@ -339,7 +339,7 @@ function handleEquipDetail(id: number) {
       </div>
 
       <!-- E. Equipment Section -->
-      <div>
+      <div class="scroll-reveal">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-3">
             <h2 class="text-xl font-black uppercase text-black">实验室设备</h2>

@@ -32,6 +32,12 @@ import type { Lab, LabCreateParams } from '@/api/types/lab'
 import { usePermission } from '@/composables/usePermission'
 import { useScrollAnimation } from '@/composables/useScrollAnimation'
 import { ROLE_ADMIN } from '@/constants/roles'
+import {
+  LAB_STATUS_FILTERS,
+  LAB_STATUS_BADGE,
+  LAB_MESSAGE,
+  LAB_FORM_RULES_MESSAGE,
+} from '@/constants/lab'
 
 useScrollAnimation()
 
@@ -57,12 +63,7 @@ const debouncedKeyword = refDebounced(keyword, 300)
 
 // -- Status filter --
 const activeStatus = ref<string | null>(null)
-const statusFilters = [
-  { label: '\u5168\u90E8', value: null },
-  { label: '\u5F00\u653E\u4E2D', value: 'open' },
-  { label: '\u5DF2\u5173\u95ED', value: 'closed' },
-  { label: '\u7EF4\u62A4\u4E2D', value: 'maintenance' },
-]
+const statusFilters = LAB_STATUS_FILTERS
 
 // -- Client-side filtering --
 const filteredLabs = computed(() => {
@@ -103,12 +104,7 @@ function setStatusFilter(value: string | null) {
 
 // -- Status badge --
 function getStatusBadge(status: string) {
-  const map: Record<string, { text: string; cls: string; dot: string }> = {
-    open: { text: '\u5F00\u653E\u4E2D', cls: 'bg-[#06d6a0] text-black border-2 border-black font-black', dot: 'bg-black' },
-    closed: { text: '\u5DF2\u5173\u95ED', cls: 'bg-[#ff006e] text-white border-2 border-black font-black', dot: 'bg-white' },
-    maintenance: { text: '\u7EF4\u62A4\u4E2D', cls: 'bg-[#ffbe0b] text-black border-2 border-black font-black', dot: 'bg-black' },
-  }
-  return map[status] ?? map.open
+  return LAB_STATUS_BADGE[status] ?? LAB_STATUS_BADGE.open
 }
 
 // -- Modal --
@@ -181,11 +177,11 @@ const saveMutation = useMutation({
       ? updateLab(editingLab.value.id, formData)
       : createLab(formData),
   onSuccess: () => {
-    message.success(editingLab.value ? '\u66F4\u65B0\u6210\u529F' : '\u521B\u5EFA\u6210\u529F')
+    message.success(editingLab.value ? LAB_MESSAGE.updateSuccess : LAB_MESSAGE.createSuccess)
     queryClient.invalidateQueries({ queryKey: ['labs'] })
     showModal.value = false
   },
-  onError: () => message.error('\u64CD\u4F5C\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5'),
+  onError: () => message.error(LAB_MESSAGE.operationFailed),
 })
 
 function handleSave() {
@@ -197,12 +193,12 @@ function navigateToLab(lab: Lab) {
 }
 
 const formRules = {
-  name: { required: true, message: '\u8BF7\u8F93\u5165\u5B9E\u9A8C\u5BA4\u540D\u79F0', trigger: 'blur' },
-  building: { required: true, message: '\u8BF7\u8F93\u5165\u697C\u680B', trigger: 'blur' },
-  roomNumber: { required: true, message: '\u8BF7\u8F93\u5165\u623F\u95F4\u53F7', trigger: 'blur' },
-  capacity: { type: 'number' as const, required: true, message: '\u8BF7\u8F93\u5165\u5BB9\u7EB3\u4EBA\u6570', trigger: 'blur' },
-  openTime: { required: true, message: '\u8BF7\u8F93\u5165\u5F00\u653E\u65F6\u95F4', trigger: 'blur' },
-  closeTime: { required: true, message: '\u8BF7\u8F93\u5165\u5173\u95ED\u65F6\u95F4', trigger: 'blur' },
+  name: { required: true, message: LAB_FORM_RULES_MESSAGE.nameRequired, trigger: 'blur' },
+  building: { required: true, message: LAB_FORM_RULES_MESSAGE.buildingRequired, trigger: 'blur' },
+  roomNumber: { required: true, message: LAB_FORM_RULES_MESSAGE.roomNumberRequired, trigger: 'blur' },
+  capacity: { type: 'number' as const, required: true, message: LAB_FORM_RULES_MESSAGE.capacityRequired, trigger: 'blur' },
+  openTime: { required: true, message: LAB_FORM_RULES_MESSAGE.openTimeRequired, trigger: 'blur' },
+  closeTime: { required: true, message: LAB_FORM_RULES_MESSAGE.closeTimeRequired, trigger: 'blur' },
 }
 </script>
 
@@ -293,7 +289,7 @@ const formRules = {
       <!-- C. Lab Cards Grid -->
       <div
         v-else-if="paginatedLabs.length"
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 scroll-reveal"
       >
         <div
           v-for="(lab, index) in paginatedLabs"

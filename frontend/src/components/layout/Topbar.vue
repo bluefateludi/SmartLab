@@ -51,7 +51,10 @@ const userOptions = [
 function handleUserAction(key: string) {
   switch (key) {
     case 'profile':
-      router.push('/profile')
+      router.push(`${route.path.startsWith('/admin') ? '/admin' : ''}/profile`)
+      break
+    case 'settings':
+      router.push(`${route.path.startsWith('/admin') ? '/admin' : ''}/settings`)
       break
     case 'logout':
       logout()

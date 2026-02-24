@@ -71,6 +71,12 @@ const studentRoutes: RouteRecordRaw[] = [
         component: () => import('@/views/user/UserProfileView.vue'),
         meta: { title: '个人中心' },
       },
+      {
+        path: 'settings',
+        name: 'UserSettings',
+        component: () => import('@/views/user/SettingsView.vue'),
+        meta: { title: '偏好设置' },
+      },
     ],
   },
 ]

@@ -218,7 +218,7 @@ useScrollAnimation()
     </div>
 
     <!-- B. Statistics Ring Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="scroll-reveal grid grid-cols-2 lg:grid-cols-4 gap-5">
       <div
         v-for="card in ringCards"
         :key="card.label"
@@ -261,7 +261,7 @@ useScrollAnimation()
     </div>
 
     <!-- C. Connection Status Bar -->
-    <div class="bg-white border-4 border-black rounded-none px-5 py-3 flex items-center justify-between shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+    <div class="scroll-reveal bg-white border-4 border-black rounded-none px-5 py-3 flex items-center justify-between shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
       <div class="flex items-center gap-3">
         <span
           class="w-3 h-3 rounded-none border-2 border-black"
@@ -287,7 +287,7 @@ useScrollAnimation()
 
     <!-- D. Equipment Status Grid -->
     <NSpin :show="loading">
-      <div>
+      <div class="scroll-reveal">
         <EquipmentStatusGrid v-if="statusList.length" :items="statusList" />
       </div>
 

@@ -267,7 +267,7 @@ function handleDelete(id: number) {
     </div>
 
     <!-- Section B: Stat Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="scroll-reveal grid grid-cols-2 lg:grid-cols-4 gap-5">
       <div class="bg-white border-4 border-black rounded-none p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all">
         <div class="flex items-start justify-between">
           <div>
@@ -318,7 +318,7 @@ function handleDelete(id: number) {
     </div>
 
     <!-- Section C: Filter Chips -->
-    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div class="scroll-reveal flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <!-- Role filters -->
       <div class="flex items-center gap-2 flex-wrap">
         <button
@@ -417,7 +417,7 @@ function handleDelete(id: number) {
       v-else-if="filteredRules.length"
       name="grid-item"
       tag="div"
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+      class="scroll-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
     >
       <div
         v-for="(rule, index) in filteredRules"

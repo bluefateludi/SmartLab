@@ -22,6 +22,9 @@ import { usePermission } from '@/composables/usePermission'
 import { ROLE_ADMIN } from '@/constants/roles'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import { formatDate } from '@/utils/date'
+import { useScrollAnimation } from '@/composables/useScrollAnimation'
+
+useScrollAnimation()
 
 const route = useRoute()
 const router = useRouter()
@@ -146,7 +149,7 @@ const infoCards = computed(() => {
 
       <!-- B. Hero Card -->
       <div
-        class="bg-white border-2 md:border-4 border-black rounded-none overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]"
+        class="scroll-reveal bg-white border-2 md:border-4 border-black rounded-none overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]"
       >
         <!-- Top image banner -->
         <div class="relative h-56 lg:h-72 overflow-hidden border-b-2 md:border-b-4 border-black">
@@ -219,7 +222,7 @@ const infoCards = computed(() => {
       </div>
 
       <!-- C. Info Cards Grid -->
-      <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="scroll-reveal grid grid-cols-2 lg:grid-cols-3 gap-4">
         <div
           v-for="(card, index) in infoCards"
           :key="card.label"

@@ -165,7 +165,7 @@ function getFilterButtonClass(value: string | null): string {
     </div>
 
     <!-- Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+    <div class="scroll-reveal grid grid-cols-1 sm:grid-cols-3 gap-5">
       <div class="bg-[#ffbe0b] border-4 border-black rounded-none p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
         <div class="flex items-start justify-between">
           <div>
@@ -204,7 +204,7 @@ function getFilterButtonClass(value: string | null): string {
     </div>
 
     <!-- Section 2: Search + Role Filter -->
-    <div class="bg-white border-4 border-black rounded-none p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+    <div class="scroll-reveal bg-white border-4 border-black rounded-none p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
       <div class="flex flex-col sm:flex-row gap-4">
         <!-- Search -->
         <div class="border-4 border-black rounded-none px-4 py-2 flex-1 max-w-md bg-white">
@@ -279,7 +279,7 @@ function getFilterButtonClass(value: string | null): string {
     </div>
 
     <!-- Section 3: User Card Grid -->
-    <div v-else-if="users.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+    <div v-else-if="users.length" class="scroll-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       <div
         v-for="(user, index) in users"
         :key="user.id"

@@ -11,6 +11,9 @@ import { usePermission } from '@/composables/usePermission'
 import { ROLE_ADMIN } from '@/constants/roles'
 import EquipmentCard from '@/components/equipment/EquipmentCard.vue'
 import { refDebounced } from '@vueuse/core'
+import { useScrollAnimation } from '@/composables/useScrollAnimation'
+
+useScrollAnimation()
 
 const router = useRouter()
 const route = useRoute()
@@ -78,7 +81,7 @@ function handleDetail(id: number) {
 <template>
   <div class="space-y-6">
     <!-- A. Hero Banner -->
-    <div class="bg-[#00b4d8] border-2 md:border-4 border-black rounded-none p-8 relative overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+    <div class="scroll-reveal bg-[#00b4d8] border-2 md:border-4 border-black rounded-none p-8 relative overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
       <!-- Decorative blocks -->
       <div class="absolute -top-4 -right-4 w-24 h-24 bg-[#ffbe0b] border-2 md:border-4 border-black rounded-none rotate-12" />
       <div class="absolute -bottom-6 -left-6 w-20 h-20 bg-[#ff006e] border-2 md:border-4 border-black rounded-none -rotate-6" />
@@ -121,7 +124,7 @@ function handleDetail(id: number) {
     </div>
 
     <!-- B. Filter Chips Row -->
-    <div class="flex items-center gap-3 flex-wrap">
+    <div class="scroll-reveal flex items-center gap-3 flex-wrap">
       <button
         class="px-4 py-2 rounded-none text-sm font-black uppercase font-mono transition-all border-2 border-black"
         :class="query.category === null
@@ -165,6 +168,8 @@ function handleDetail(id: number) {
         <div
           v-for="(e, index) in equipment"
           :key="e.id"
+          class="animate-fade-in-up"
+          :style="{ animationDelay: index * 50 + 'ms' }"
         >
           <EquipmentCard
             :equipment="e"
