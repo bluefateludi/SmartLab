@@ -155,5 +155,6 @@ CREATE TABLE IF NOT EXISTS order_event (
     operator        VARCHAR(50)  NOT NULL,
     comment         VARCHAR(500) DEFAULT NULL,
     timestamp       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    read_at         DATETIME     DEFAULT NULL COMMENT 'Notification read timestamp',
     INDEX idx_reservation (reservation_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

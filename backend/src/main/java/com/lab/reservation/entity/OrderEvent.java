@@ -17,4 +17,5 @@ public class OrderEvent {
     private String operator;
     private String comment;
     private LocalDateTime timestamp;
+    private LocalDateTime readAt;
 }

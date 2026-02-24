@@ -1,6 +1,7 @@
 package com.lab.reservation.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lab.reservation.common.PageResult;
 import com.lab.reservation.entity.Equipment;
@@ -14,6 +15,7 @@ import com.lab.reservation.vo.NotificationVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -74,7 +76,7 @@ public class NotificationServiceImpl implements NotificationService {
             vo.setId(event.getId());
             vo.setReservationId(event.getReservationId());
             vo.setCreatedAt(event.getTimestamp());
-            vo.setRead(false); // No persistence of read state yet
+            vo.setRead(event.getReadAt() != null);
             vo.setType(mapActionToType(event.getAction()));
 
             Reservation res = reservationMap.get(event.getReservationId());
@@ -99,22 +101,38 @@ public class NotificationServiceImpl implements NotificationService {
         if (reservationIds.isEmpty()) {
             return 0;
         }
-        // Since we don't persist read state, approximate with recent events count (last 7 days)
         Long count = orderEventMapper.selectCount(
                 new LambdaQueryWrapper<OrderEvent>()
-                        .in(OrderEvent::getReservationId, reservationIds));
-        return count != null ? Math.min(count, 99) : 0;
+                        .in(OrderEvent::getReservationId, reservationIds)
+                        .isNull(OrderEvent::getReadAt));
+        return count != null ? count : 0;
     }
 
     @Override
     public void markAsRead(Long userId, Long notificationId) {
-        // No-op: read state not persisted in current schema.
-        // Future: add notification_read table or read_at column.
+        List<Long> reservationIds = getReservationIdsForUser(userId);
+        if (reservationIds.isEmpty()) {
+            return;
+        }
+        orderEventMapper.update(null,
+                new LambdaUpdateWrapper<OrderEvent>()
+                        .eq(OrderEvent::getId, notificationId)
+                        .in(OrderEvent::getReservationId, reservationIds)
+                        .isNull(OrderEvent::getReadAt)
+                        .set(OrderEvent::getReadAt, LocalDateTime.now()));
     }
 
     @Override
     public void markAllAsRead(Long userId) {
-        // No-op: read state not persisted in current schema.
+        List<Long> reservationIds = getReservationIdsForUser(userId);
+        if (reservationIds.isEmpty()) {
+            return;
+        }
+        orderEventMapper.update(null,
+                new LambdaUpdateWrapper<OrderEvent>()
+                        .in(OrderEvent::getReservationId, reservationIds)
+                        .isNull(OrderEvent::getReadAt)
+                        .set(OrderEvent::getReadAt, LocalDateTime.now()));
     }
 
     private List<Long> getReservationIdsForUser(Long userId) {
