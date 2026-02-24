@@ -25,12 +25,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.*;
+import org.mockito.ArgumentCaptor;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("NotificationServiceImpl unit tests")
@@ -60,10 +60,14 @@ class NotificationServiceImplTest {
     // ---- getNotifications ----
 
     @Test
-    @DisplayName("getNotifications - returns empty page when user has no reservations")
-    void getNotifications_noReservations() {
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.emptyList());
+    @DisplayName("getNotifications - returns empty page when user has no events")
+    void getNotifications_noEvents() {
+        Page<OrderEvent> eventPage = new Page<>(1, 10);
+        eventPage.setRecords(Collections.emptyList());
+        eventPage.setTotal(0);
+        eventPage.setPages(0);
+        when(orderEventMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
+                .thenReturn(eventPage);
 
         PageResult<NotificationVO> result = notificationService.getNotifications(1L, 1, 10);
 
@@ -72,20 +76,17 @@ class NotificationServiceImplTest {
         assertTrue(result.getRecords().isEmpty());
         assertEquals(1, result.getPage());
         assertEquals(10, result.getSize());
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<LambdaQueryWrapper<OrderEvent>> wrapperCaptor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(orderEventMapper).selectPage(any(Page.class), wrapperCaptor.capture());
+        String sql = wrapperCaptor.getValue().getCustomSqlSegment();
+        assertTrue(sql.contains("user_id"), "Query must filter by user_id");
     }
 
     @Test
     @DisplayName("getNotifications - returns notifications with correct read status")
     void getNotifications_withReadStatus() {
-        // User has one reservation
-        Reservation reservation = new Reservation();
-        reservation.setId(100L);
-        reservation.setUserId(1L);
-        reservation.setEquipmentId(200L);
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.singletonList(reservation));
-
-        // Two order events: one read, one unread
         OrderEvent readEvent = new OrderEvent();
         readEvent.setId(10L);
         readEvent.setReservationId(100L);
@@ -107,11 +108,13 @@ class NotificationServiceImplTest {
         when(orderEventMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
                 .thenReturn(eventPage);
 
-        // Reservation lookup for context
+        Reservation reservation = new Reservation();
+        reservation.setId(100L);
+        reservation.setUserId(1L);
+        reservation.setEquipmentId(200L);
         when(reservationMapper.selectBatchIds(anyCollection()))
                 .thenReturn(Collections.singletonList(reservation));
 
-        // Equipment lookup for name
         Equipment equipment = new Equipment();
         equipment.setId(200L);
         equipment.setName("Oscilloscope");
@@ -124,30 +127,27 @@ class NotificationServiceImplTest {
         assertEquals(2, result.getTotal());
         assertEquals(2, result.getRecords().size());
 
-        // First record (readEvent - approve, read)
         NotificationVO readVO = result.getRecords().get(0);
         assertEquals(10L, readVO.getId());
         assertTrue(readVO.isRead());
         assertEquals("review", readVO.getType());
         assertEquals(100L, readVO.getReservationId());
 
-        // Second record (unreadEvent - submit, unread)
         NotificationVO unreadVO = result.getRecords().get(1);
         assertEquals(11L, unreadVO.getId());
         assertFalse(unreadVO.isRead());
         assertEquals("reservation", unreadVO.getType());
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<LambdaQueryWrapper<OrderEvent>> wrapperCaptor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(orderEventMapper).selectPage(any(Page.class), wrapperCaptor.capture());
+        String sql = wrapperCaptor.getValue().getCustomSqlSegment();
+        assertTrue(sql.contains("user_id"), "Query must filter by user_id");
     }
 
     @Test
     @DisplayName("getNotifications - builds correct title and content for each action type")
     void getNotifications_actionMapping() {
-        Reservation reservation = new Reservation();
-        reservation.setId(100L);
-        reservation.setUserId(1L);
-        reservation.setEquipmentId(200L);
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.singletonList(reservation));
-
         OrderEvent event = new OrderEvent();
         event.setId(10L);
         event.setReservationId(100L);
@@ -163,6 +163,10 @@ class NotificationServiceImplTest {
         when(orderEventMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
                 .thenReturn(eventPage);
 
+        Reservation reservation = new Reservation();
+        reservation.setId(100L);
+        reservation.setUserId(1L);
+        reservation.setEquipmentId(200L);
         when(reservationMapper.selectBatchIds(anyCollection()))
                 .thenReturn(Collections.singletonList(reservation));
 
@@ -184,13 +188,6 @@ class NotificationServiceImplTest {
     @Test
     @DisplayName("getNotifications - pagination parameters passed correctly")
     void getNotifications_pagination() {
-        Reservation reservation = new Reservation();
-        reservation.setId(100L);
-        reservation.setUserId(1L);
-        reservation.setEquipmentId(200L);
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.singletonList(reservation));
-
         Page<OrderEvent> eventPage = new Page<>(2, 5);
         eventPage.setRecords(Collections.emptyList());
         eventPage.setTotal(8);
@@ -210,41 +207,37 @@ class NotificationServiceImplTest {
     // ---- getUnreadCount ----
 
     @Test
-    @DisplayName("getUnreadCount - returns 0 when user has no reservations")
-    void getUnreadCount_noReservations() {
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.emptyList());
-
-        long count = notificationService.getUnreadCount(1L);
-
-        assertEquals(0, count);
-        verify(orderEventMapper, never()).selectCount(any());
-    }
-
-    @Test
-    @DisplayName("getUnreadCount - counts only events where readAt is null")
+    @DisplayName("getUnreadCount - counts only events where readAt is null for given userId")
     void getUnreadCount_countsUnread() {
-        Reservation reservation = new Reservation();
-        reservation.setId(100L);
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.singletonList(reservation));
-
         when(orderEventMapper.selectCount(any(LambdaQueryWrapper.class)))
                 .thenReturn(3L);
 
         long count = notificationService.getUnreadCount(1L);
 
         assertEquals(3, count);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<LambdaQueryWrapper<OrderEvent>> wrapperCaptor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(orderEventMapper).selectCount(wrapperCaptor.capture());
+        String sql = wrapperCaptor.getValue().getCustomSqlSegment();
+        assertTrue(sql.contains("user_id"), "Query must filter by user_id");
+        assertTrue(sql.contains("read_at"), "Query must filter by read_at IS NULL");
+    }
+
+    @Test
+    @DisplayName("getUnreadCount - returns 0 when no unread events")
+    void getUnreadCount_zeroUnread() {
+        when(orderEventMapper.selectCount(any(LambdaQueryWrapper.class)))
+                .thenReturn(0L);
+
+        long count = notificationService.getUnreadCount(1L);
+
+        assertEquals(0, count);
     }
 
     @Test
     @DisplayName("getUnreadCount - handles null selectCount result")
     void getUnreadCount_nullResult() {
-        Reservation reservation = new Reservation();
-        reservation.setId(100L);
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.singletonList(reservation));
-
         when(orderEventMapper.selectCount(any(LambdaQueryWrapper.class)))
                 .thenReturn(null);
 
@@ -258,28 +251,17 @@ class NotificationServiceImplTest {
     @Test
     @DisplayName("markAsRead - updates readAt for specific event belonging to user")
     void markAsRead_success() {
-        Reservation reservation = new Reservation();
-        reservation.setId(100L);
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.singletonList(reservation));
-
         when(orderEventMapper.update(isNull(), any(LambdaUpdateWrapper.class)))
                 .thenReturn(1);
 
         notificationService.markAsRead(1L, 10L);
 
-        verify(orderEventMapper).update(isNull(), any(LambdaUpdateWrapper.class));
-    }
-
-    @Test
-    @DisplayName("markAsRead - does nothing when user has no reservations")
-    void markAsRead_noReservations() {
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.emptyList());
-
-        notificationService.markAsRead(1L, 10L);
-
-        verify(orderEventMapper, never()).update(any(), any());
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<LambdaUpdateWrapper<OrderEvent>> wrapperCaptor = ArgumentCaptor.forClass(LambdaUpdateWrapper.class);
+        verify(orderEventMapper).update(isNull(), wrapperCaptor.capture());
+        String sql = wrapperCaptor.getValue().getCustomSqlSegment();
+        assertTrue(sql.contains("user_id"), "Update must filter by user_id");
+        assertTrue(sql.contains("id"), "Update must filter by notification id");
     }
 
     // ---- markAllAsRead ----
@@ -287,30 +269,17 @@ class NotificationServiceImplTest {
     @Test
     @DisplayName("markAllAsRead - updates readAt for all unread events of user")
     void markAllAsRead_success() {
-        Reservation res1 = new Reservation();
-        res1.setId(100L);
-        Reservation res2 = new Reservation();
-        res2.setId(101L);
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Arrays.asList(res1, res2));
-
         when(orderEventMapper.update(isNull(), any(LambdaUpdateWrapper.class)))
                 .thenReturn(5);
 
         notificationService.markAllAsRead(1L);
 
-        verify(orderEventMapper).update(isNull(), any(LambdaUpdateWrapper.class));
-    }
-
-    @Test
-    @DisplayName("markAllAsRead - does nothing when user has no reservations")
-    void markAllAsRead_noReservations() {
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.emptyList());
-
-        notificationService.markAllAsRead(1L);
-
-        verify(orderEventMapper, never()).update(any(), any());
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<LambdaUpdateWrapper<OrderEvent>> wrapperCaptor = ArgumentCaptor.forClass(LambdaUpdateWrapper.class);
+        verify(orderEventMapper).update(isNull(), wrapperCaptor.capture());
+        String sql = wrapperCaptor.getValue().getCustomSqlSegment();
+        assertTrue(sql.contains("user_id"), "Update must filter by user_id");
+        assertTrue(sql.contains("read_at"), "Update must filter by read_at IS NULL");
     }
 
     // ---- action type mapping ----
@@ -318,13 +287,6 @@ class NotificationServiceImplTest {
     @Test
     @DisplayName("getNotifications - maps cancel action to reservation type")
     void getNotifications_cancelActionType() {
-        Reservation reservation = new Reservation();
-        reservation.setId(100L);
-        reservation.setUserId(1L);
-        reservation.setEquipmentId(200L);
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.singletonList(reservation));
-
         OrderEvent event = new OrderEvent();
         event.setId(10L);
         event.setReservationId(100L);
@@ -338,6 +300,10 @@ class NotificationServiceImplTest {
         when(orderEventMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
                 .thenReturn(eventPage);
 
+        Reservation reservation = new Reservation();
+        reservation.setId(100L);
+        reservation.setUserId(1L);
+        reservation.setEquipmentId(200L);
         when(reservationMapper.selectBatchIds(anyCollection()))
                 .thenReturn(Collections.singletonList(reservation));
 
@@ -357,13 +323,6 @@ class NotificationServiceImplTest {
     @Test
     @DisplayName("getNotifications - maps unknown action to system type")
     void getNotifications_unknownActionType() {
-        Reservation reservation = new Reservation();
-        reservation.setId(100L);
-        reservation.setUserId(1L);
-        reservation.setEquipmentId(200L);
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.singletonList(reservation));
-
         OrderEvent event = new OrderEvent();
         event.setId(10L);
         event.setReservationId(100L);
@@ -377,6 +336,10 @@ class NotificationServiceImplTest {
         when(orderEventMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
                 .thenReturn(eventPage);
 
+        Reservation reservation = new Reservation();
+        reservation.setId(100L);
+        reservation.setUserId(1L);
+        reservation.setEquipmentId(200L);
         when(reservationMapper.selectBatchIds(anyCollection()))
                 .thenReturn(Collections.singletonList(reservation));
 
@@ -395,13 +358,6 @@ class NotificationServiceImplTest {
     @Test
     @DisplayName("getNotifications - handles null action gracefully")
     void getNotifications_nullAction() {
-        Reservation reservation = new Reservation();
-        reservation.setId(100L);
-        reservation.setUserId(1L);
-        reservation.setEquipmentId(200L);
-        when(reservationMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Collections.singletonList(reservation));
-
         OrderEvent event = new OrderEvent();
         event.setId(10L);
         event.setReservationId(100L);
@@ -415,6 +371,10 @@ class NotificationServiceImplTest {
         when(orderEventMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
                 .thenReturn(eventPage);
 
+        Reservation reservation = new Reservation();
+        reservation.setId(100L);
+        reservation.setUserId(1L);
+        reservation.setEquipmentId(200L);
         when(reservationMapper.selectBatchIds(anyCollection()))
                 .thenReturn(Collections.singletonList(reservation));
 
@@ -429,5 +389,78 @@ class NotificationServiceImplTest {
         NotificationVO vo = result.getRecords().get(0);
         assertEquals("system", vo.getType());
         assertEquals("系统通知", vo.getTitle());
+    }
+
+    @Test
+    @DisplayName("getNotifications - maps check-in action to usage type")
+    void getNotifications_checkInActionType() {
+        OrderEvent event = new OrderEvent();
+        event.setId(10L);
+        event.setReservationId(100L);
+        event.setAction("check-in");
+        event.setTimestamp(LocalDateTime.now());
+
+        Page<OrderEvent> eventPage = new Page<>(1, 10);
+        eventPage.setRecords(Collections.singletonList(event));
+        eventPage.setTotal(1);
+        eventPage.setPages(1);
+        when(orderEventMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
+                .thenReturn(eventPage);
+
+        Reservation reservation = new Reservation();
+        reservation.setId(100L);
+        reservation.setUserId(1L);
+        reservation.setEquipmentId(200L);
+        when(reservationMapper.selectBatchIds(anyCollection()))
+                .thenReturn(Collections.singletonList(reservation));
+
+        Equipment equipment = new Equipment();
+        equipment.setId(200L);
+        equipment.setName("Laser");
+        when(equipmentMapper.selectBatchIds(anyCollection()))
+                .thenReturn(Collections.singletonList(equipment));
+
+        PageResult<NotificationVO> result = notificationService.getNotifications(1L, 1, 10);
+
+        NotificationVO vo = result.getRecords().get(0);
+        assertEquals("usage", vo.getType());
+        assertEquals("设备已签到", vo.getTitle());
+    }
+
+    @Test
+    @DisplayName("getNotifications - maps lock action to system type")
+    void getNotifications_lockActionType() {
+        OrderEvent event = new OrderEvent();
+        event.setId(10L);
+        event.setReservationId(100L);
+        event.setAction("lock");
+        event.setTimestamp(LocalDateTime.now());
+
+        Page<OrderEvent> eventPage = new Page<>(1, 10);
+        eventPage.setRecords(Collections.singletonList(event));
+        eventPage.setTotal(1);
+        eventPage.setPages(1);
+        when(orderEventMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
+                .thenReturn(eventPage);
+
+        Reservation reservation = new Reservation();
+        reservation.setId(100L);
+        reservation.setUserId(1L);
+        reservation.setEquipmentId(200L);
+        when(reservationMapper.selectBatchIds(anyCollection()))
+                .thenReturn(Collections.singletonList(reservation));
+
+        Equipment equipment = new Equipment();
+        equipment.setId(200L);
+        equipment.setName("Microscope");
+        when(equipmentMapper.selectBatchIds(anyCollection()))
+                .thenReturn(Collections.singletonList(equipment));
+
+        PageResult<NotificationVO> result = notificationService.getNotifications(1L, 1, 10);
+
+        NotificationVO vo = result.getRecords().get(0);
+        assertEquals("system", vo.getType());
+        assertEquals("设备已锁定", vo.getTitle());
+        assertTrue(vo.getContent().contains("Microscope"));
     }
 }

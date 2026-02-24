@@ -13,6 +13,7 @@ public class OrderEvent {
     private Long id;
 
     private Long reservationId;
+    private Long userId;
     private String action;
     private String operator;
     private String comment;

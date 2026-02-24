@@ -150,12 +150,17 @@ class OrderServiceImplTest {
     @Test
     @DisplayName("addEvent - success")
     void addEvent_success() {
+        Reservation reservation = new Reservation();
+        reservation.setId(1L);
+        reservation.setUserId(2L);
+        when(reservationMapper.selectById(1L)).thenReturn(reservation);
         when(orderEventMapper.insert(any(OrderEvent.class))).thenReturn(1);
 
         assertDoesNotThrow(() -> orderService.addEvent(1L, "submit", "User A", "Submitted"));
 
         verify(orderEventMapper).insert(argThat(event ->
                 event.getReservationId().equals(1L) &&
+                event.getUserId().equals(2L) &&
                 "submit".equals(event.getAction()) &&
                 "User A".equals(event.getOperator()) &&
                 "Submitted".equals(event.getComment()) &&

@@ -151,10 +151,12 @@ CREATE TABLE IF NOT EXISTS credit_record (
 CREATE TABLE IF NOT EXISTS order_event (
     id              BIGINT       AUTO_INCREMENT PRIMARY KEY,
     reservation_id  BIGINT       NOT NULL,
+    user_id         BIGINT       NOT NULL COMMENT '通知接收用户(预约所属用户)',
     action          VARCHAR(50)  NOT NULL,
     operator        VARCHAR(50)  NOT NULL,
     comment         VARCHAR(500) DEFAULT NULL,
     timestamp       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     read_at         DATETIME     DEFAULT NULL COMMENT 'Notification read timestamp',
-    INDEX idx_reservation (reservation_id)
+    INDEX idx_reservation (reservation_id),
+    INDEX idx_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

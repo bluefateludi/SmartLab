@@ -27,27 +27,15 @@ public class NotificationServiceImpl implements NotificationService {
     private final ReservationMapper reservationMapper;
     private final EquipmentMapper equipmentMapper;
 
-    /**
-     * Derive notifications from order_event entries related to the user's reservations.
-     * For admins (userId == null from caller if needed), shows all events.
-     * For regular users, shows events on their own reservations.
-     */
     @Override
     public PageResult<NotificationVO> getNotifications(Long userId, int page, int size) {
-        // Find reservation IDs belonging to this user
-        List<Long> reservationIds = getReservationIdsForUser(userId);
-        if (reservationIds.isEmpty()) {
-            return emptyPage(page, size);
-        }
+        LambdaQueryWrapper<OrderEvent> queryWrapper = new LambdaQueryWrapper<OrderEvent>()
+                .eq(OrderEvent::getUserId, userId)
+                .orderByDesc(OrderEvent::getTimestamp);
 
-        // Query order events for those reservations, ordered by most recent
         Page<OrderEvent> eventPage = orderEventMapper.selectPage(
-                new Page<>(page, size),
-                new LambdaQueryWrapper<OrderEvent>()
-                        .in(OrderEvent::getReservationId, reservationIds)
-                        .orderByDesc(OrderEvent::getTimestamp));
+                new Page<>(page, size), queryWrapper);
 
-        // Load reservation and equipment details for context
         Set<Long> resIdsInPage = eventPage.getRecords().stream()
                 .map(OrderEvent::getReservationId)
                 .collect(Collectors.toSet());
@@ -69,7 +57,6 @@ public class NotificationServiceImpl implements NotificationService {
             }
         }
 
-        // Convert to NotificationVO
         List<NotificationVO> items = new ArrayList<>();
         for (OrderEvent event : eventPage.getRecords()) {
             NotificationVO vo = new NotificationVO();
@@ -97,54 +84,30 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public long getUnreadCount(Long userId) {
-        List<Long> reservationIds = getReservationIdsForUser(userId);
-        if (reservationIds.isEmpty()) {
-            return 0;
-        }
-        Long count = orderEventMapper.selectCount(
-                new LambdaQueryWrapper<OrderEvent>()
-                        .in(OrderEvent::getReservationId, reservationIds)
-                        .isNull(OrderEvent::getReadAt));
+        LambdaQueryWrapper<OrderEvent> queryWrapper = new LambdaQueryWrapper<OrderEvent>()
+                .eq(OrderEvent::getUserId, userId)
+                .isNull(OrderEvent::getReadAt);
+        Long count = orderEventMapper.selectCount(queryWrapper);
         return count != null ? count : 0;
     }
 
     @Override
     public void markAsRead(Long userId, Long notificationId) {
-        List<Long> reservationIds = getReservationIdsForUser(userId);
-        if (reservationIds.isEmpty()) {
-            return;
-        }
-        orderEventMapper.update(null,
-                new LambdaUpdateWrapper<OrderEvent>()
-                        .eq(OrderEvent::getId, notificationId)
-                        .in(OrderEvent::getReservationId, reservationIds)
-                        .isNull(OrderEvent::getReadAt)
-                        .set(OrderEvent::getReadAt, LocalDateTime.now()));
+        LambdaUpdateWrapper<OrderEvent> updateWrapper = new LambdaUpdateWrapper<OrderEvent>()
+                .eq(OrderEvent::getId, notificationId)
+                .eq(OrderEvent::getUserId, userId)
+                .isNull(OrderEvent::getReadAt)
+                .set(OrderEvent::getReadAt, LocalDateTime.now());
+        orderEventMapper.update(null, updateWrapper);
     }
 
     @Override
     public void markAllAsRead(Long userId) {
-        List<Long> reservationIds = getReservationIdsForUser(userId);
-        if (reservationIds.isEmpty()) {
-            return;
-        }
-        orderEventMapper.update(null,
-                new LambdaUpdateWrapper<OrderEvent>()
-                        .in(OrderEvent::getReservationId, reservationIds)
-                        .isNull(OrderEvent::getReadAt)
-                        .set(OrderEvent::getReadAt, LocalDateTime.now()));
-    }
-
-    private List<Long> getReservationIdsForUser(Long userId) {
-        List<Reservation> reservations = reservationMapper.selectList(
-                new LambdaQueryWrapper<Reservation>()
-                        .select(Reservation::getId)
-                        .eq(Reservation::getUserId, userId));
-        return reservations.stream().map(Reservation::getId).collect(Collectors.toList());
-    }
-
-    private PageResult<NotificationVO> emptyPage(int page, int size) {
-        return new PageResult<>(Collections.emptyList(), 0, page, size, 0);
+        LambdaUpdateWrapper<OrderEvent> updateWrapper = new LambdaUpdateWrapper<OrderEvent>()
+                .eq(OrderEvent::getUserId, userId)
+                .isNull(OrderEvent::getReadAt)
+                .set(OrderEvent::getReadAt, LocalDateTime.now());
+        orderEventMapper.update(null, updateWrapper);
     }
 
     private String mapActionToType(String action) {
@@ -155,7 +118,14 @@ public class NotificationServiceImpl implements NotificationService {
                 return "reservation";
             case "approve":
             case "reject":
+            case "modify":
                 return "review";
+            case "check-in":
+            case "check-out":
+                return "usage";
+            case "lock":
+            case "unlock":
+                return "system";
             default:
                 return "system";
         }
@@ -168,8 +138,11 @@ public class NotificationServiceImpl implements NotificationService {
             case "approve": return "预约已通过";
             case "reject": return "预约被拒绝";
             case "cancel": return "预约已取消";
-            case "check_in": return "设备已签到";
-            case "check_out": return "设备已归还";
+            case "check-in": return "设备已签到";
+            case "check-out": return "设备已归还";
+            case "lock": return "设备已锁定";
+            case "unlock": return "设备已解锁";
+            case "modify": return "预约已修改";
             default: return "预约状态更新";
         }
     }
@@ -192,11 +165,20 @@ public class NotificationServiceImpl implements NotificationService {
                 case "cancel":
                     base = "您已取消「" + equipName + "」的预约";
                     break;
-                case "check_in":
+                case "check-in":
                     base = "您已签到使用「" + equipName + "」";
                     break;
-                case "check_out":
+                case "check-out":
                     base = "您已归还「" + equipName + "」";
+                    break;
+                case "lock":
+                    base = "「" + equipName + "」已被锁定";
+                    break;
+                case "unlock":
+                    base = "「" + equipName + "」已被解锁";
+                    break;
+                case "modify":
+                    base = "「" + equipName + "」的预约已被修改";
                     break;
                 default:
                     base = "「" + equipName + "」预约状态已更新";

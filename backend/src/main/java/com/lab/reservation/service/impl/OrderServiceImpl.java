@@ -37,8 +37,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public void addEvent(Long reservationId, String action, String operator, String comment) {
+        Reservation reservation = reservationMapper.selectById(reservationId);
         OrderEvent event = new OrderEvent();
         event.setReservationId(reservationId);
+        event.setUserId(reservation.getUserId());
         event.setAction(action);
         event.setOperator(operator);
         event.setComment(comment);
