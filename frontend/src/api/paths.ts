@@ -59,3 +59,14 @@ export const USAGE_API_PATHS = {
   realtime: '/usage/realtime',
 } as const
 
+export const DASHBOARD_API_PATHS = {
+  statistics: '/dashboard/statistics',
+} as const
+
+export const NOTIFICATION_API_PATHS = {
+  list: '/notifications',
+  unreadCount: '/notifications/unread-count',
+  markRead: (id: number) => `/notifications/${id}/read`,
+  markAllRead: '/notifications/read-all',
+} as const
+

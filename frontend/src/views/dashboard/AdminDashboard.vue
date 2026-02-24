@@ -15,10 +15,9 @@ import {
   SettingsOutline,
   PulseOutline,
 } from '@vicons/ionicons5'
+import { getDashboardStatistics } from '@/api/modules/dashboard'
 import { getPendingReviews } from '@/api/modules/review'
-import { getEquipmentList } from '@/api/modules/equipment'
 import { getReservationList } from '@/api/modules/reservation'
-import { getUserList } from '@/api/modules/user'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate, getRelativeTime } from '@/utils/date'
 import { useScrollAnimation } from '@/composables/useScrollAnimation'
@@ -72,14 +71,14 @@ const displayMonth = computed(() => {
 const todayStr = computed(() => formatDate(currentTime.value, 'YYYY-MM-DD'))
 
 // -- Data queries --
+const { data: statsResponse, isLoading: statsLoading, isError: statsError } = useQuery({
+  queryKey: ['dashboard', 'admin', 'statistics'],
+  queryFn: () => getDashboardStatistics(),
+})
+
 const { data: reviewResponse, isLoading: reviewLoading, isError: reviewError } = useQuery({
   queryKey: ['dashboard', 'admin', 'pendingReviews'],
   queryFn: () => getPendingReviews({ page: 1, size: 5 }),
-})
-
-const { data: equipResponse, isLoading: equipLoading, isError: equipError } = useQuery({
-  queryKey: ['dashboard', 'admin', 'equipment'],
-  queryFn: () => getEquipmentList({ page: 1, size: 200 }),
 })
 
 const { data: reservationResponse, isLoading: reservationLoading, isError: reservationError } = useQuery({
@@ -87,40 +86,28 @@ const { data: reservationResponse, isLoading: reservationLoading, isError: reser
   queryFn: () => getReservationList({ dateFrom: todayStr.value, dateTo: todayStr.value, page: 1, size: 20 }),
 })
 
-const { data: userResponse, isLoading: userLoading, isError: userError } = useQuery({
-  queryKey: ['dashboard', 'admin', 'users'],
-  queryFn: () => getUserList({ page: 1, size: 1 }),
-})
+// -- Computed data from dashboard statistics API --
+const stats = computed(() => statsResponse.value?.data?.data)
+const pendingReviewCount = computed(() => stats.value?.pendingReviews ?? 0)
+const totalEquipment = computed(() => stats.value?.totalEquipment ?? 0)
+const todayReservationCount = computed(() => stats.value?.todayReservations ?? 0)
+const totalUsers = computed(() => stats.value?.totalUsers ?? 0)
 
-// -- Computed data --
-const pendingReviewCount = computed(() => reviewResponse.value?.data?.data?.total ?? 0)
 const reviewRecords = computed(() => reviewResponse.value?.data?.data?.records ?? [])
-
-const totalEquipment = computed(() => equipResponse.value?.data?.data?.total ?? 0)
-const equipmentRecords = computed(() => equipResponse.value?.data?.data?.records ?? [])
-
-const todayReservationCount = computed(() => reservationResponse.value?.data?.data?.total ?? 0)
 const todayReservationRecords = computed(() => reservationResponse.value?.data?.data?.records ?? [])
 
-const totalUsers = computed(() => userResponse.value?.data?.data?.total ?? 0)
+const isLoading = computed(() => statsLoading.value || reviewLoading.value || reservationLoading.value)
+const hasError = computed(() => statsError.value || reviewError.value || reservationError.value)
 
-const isLoading = computed(() => reviewLoading.value || equipLoading.value || reservationLoading.value || userLoading.value)
-const hasError = computed(() => reviewError.value || equipError.value || reservationError.value || userError.value)
-
-// -- Equipment status distribution --
+// -- Equipment status distribution (from dashboard API) --
 const equipmentStatusCounts = computed(() => {
-  const counts: Record<EquipmentStatus, number> = {
-    'available': 0,
-    'in-use': 0,
-    'maintenance': 0,
-    'scrapped': 0,
-  }
-  equipmentRecords.value.forEach((e) => {
-    if (e.status in counts) {
-      counts[e.status]++
-    }
-  })
-  return counts
+  const apiStatus = stats.value?.equipmentByStatus ?? {}
+  return {
+    'available': apiStatus['available'] ?? 0,
+    'in-use': apiStatus['in-use'] ?? 0,
+    'maintenance': apiStatus['maintenance'] ?? 0,
+    'scrapped': apiStatus['scrapped'] ?? 0,
+  } as Record<EquipmentStatus, number>
 })
 
 const statusLabels: Record<EquipmentStatus, string> = {
