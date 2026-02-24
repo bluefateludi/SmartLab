@@ -24,6 +24,7 @@ import org.springframework.dao.DuplicateKeyException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -45,6 +46,7 @@ public class ReservationServiceImpl implements ReservationService {
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
     private static final List<String> ACTIVE_STATUSES = Arrays.asList("pending", "approved", "in-use");
     private static final long MINUTES_PER_HOUR = 60L;
+    private static final ZoneId ZONE_SHANGHAI = ZoneId.of("Asia/Shanghai");
 
     @Override
     public PageResult<ReservationVO> getReservationList(ReservationDTO.QueryRequest query) {
@@ -143,7 +145,7 @@ public class ReservationServiceImpl implements ReservationService {
             }
 
             // Check advance days
-            long daysDiff = ChronoUnit.DAYS.between(LocalDate.now(), reservationDate);
+            long daysDiff = ChronoUnit.DAYS.between(LocalDate.now(ZONE_SHANGHAI), reservationDate);
             if (daysDiff > rule.getMaxAdvanceDays()) {
                 throw new BusinessException(400, "超过最大提前预约天数限制");
             }
@@ -267,7 +269,7 @@ public class ReservationServiceImpl implements ReservationService {
             LocalDateTime reservationStart = LocalDateTime.of(
                     reservation.getDate(),
                     LocalTime.parse(reservation.getStartTime(), TIME_FORMATTER));
-            long hoursUntil = ChronoUnit.HOURS.between(LocalDateTime.now(), reservationStart);
+            long hoursUntil = ChronoUnit.HOURS.between(LocalDateTime.now(ZONE_SHANGHAI), reservationStart);
             if (hoursUntil < rule.getMinCancelHours()) {
                 throw new BusinessException(ErrorCode.CANCEL_TIMEOUT);
             }
@@ -380,7 +382,7 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     private void validateReservationDateAndTime(LocalDate reservationDate, LocalTime start, LocalTime end) {
-        if (reservationDate.isBefore(LocalDate.now())) {
+        if (reservationDate.isBefore(LocalDate.now(ZONE_SHANGHAI))) {
             throw new BusinessException(400, "预约日期不能早于今天");
         }
         if (!start.isBefore(end)) {
