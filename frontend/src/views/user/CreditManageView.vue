@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, h } from 'vue'
+import { ref, computed, h, watch } from 'vue'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -22,6 +22,7 @@ import { ArrowBackOutline, AddOutline } from '@vicons/ionicons5'
 import { getUser, getCreditRecords, adjustCredit } from '@/api/modules/user'
 import type { UserInfo, CreditRecord } from '@/api/types/user'
 import { formatDateTime } from '@/utils/date'
+import { useOverlayScrollLock } from '@/composables/useOverlayScrollLock'
 
 const route = useRoute()
 const router = useRouter()
@@ -32,6 +33,15 @@ const showModal = ref(false)
 const formRef = ref<FormInst | null>(null)
 const saving = ref(false)
 const adjustModel = ref({ change: 0, reason: '' })
+const { lock: lockOverlayScroll, unlock: unlockOverlayScroll } = useOverlayScrollLock('credit-manage-modal')
+
+watch(showModal, (visible) => {
+  if (visible) {
+    lockOverlayScroll()
+    return
+  }
+  unlockOverlayScroll()
+})
 
 const formRules: FormRules = {
   change: { required: true, type: 'number', message: '请输入变动值', trigger: 'blur' },

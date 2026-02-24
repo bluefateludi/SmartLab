@@ -105,7 +105,11 @@ function handleUserAction(key: string) {
 
       <NDropdown :options="userOptions" placement="bottom-end" trigger="click" @select="handleUserAction">
         <div class="flex items-center gap-2 cursor-pointer px-3 py-1.5 border-2 md:border-4 border-nb bg-[#06d6a0] rounded-none nb-shadow-3 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all">
-          <NAvatar :round="false" size="small" />
+          <NAvatar :round="false" size="small" :src="authStore.user?.avatar">
+            <template v-if="!authStore.user?.avatar">
+              {{ authStore.user?.realName?.charAt(0) ?? 'U' }}
+            </template>
+          </NAvatar>
           <span class="text-sm font-black text-black uppercase hidden sm:block">
             {{ authStore.user?.realName ?? '用户' }}
           </span>

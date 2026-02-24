@@ -1,11 +1,12 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { ROLE_STUDENT, ROLE_TEACHER } from '@/constants/roles'
+import { SCROLL_MODE } from '@/constants/scroll'
 
 const studentRoutes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/layouts/StudentLayout.vue'),
-    meta: { requiresAuth: true, roles: [ROLE_STUDENT, ROLE_TEACHER] },
+    meta: { requiresAuth: true, roles: [ROLE_STUDENT, ROLE_TEACHER], scrollMode: SCROLL_MODE.WINDOW_SCROLL },
     children: [
       {
         path: '',
@@ -70,6 +71,12 @@ const studentRoutes: RouteRecordRaw[] = [
         name: 'UserProfile',
         component: () => import('@/views/user/UserProfileView.vue'),
         meta: { title: '个人中心' },
+      },
+      {
+        path: 'notifications',
+        name: 'StudentNotifications',
+        component: () => import('@/views/notification/NotificationsView.vue'),
+        meta: { title: '消息通知' },
       },
       {
         path: 'settings',

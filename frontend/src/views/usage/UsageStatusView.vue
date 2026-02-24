@@ -217,10 +217,11 @@ useScrollAnimation()
     </div>
 
     <!-- B. Statistics Ring Cards -->
-    <div class="scroll-reveal grid grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="scroll-reveal grid grid-cols-2 lg:grid-cols-4 gap-5 pr-[3px] pb-[3px]">
       <div
         v-for="card in ringCards"
         :key="card.label"
+        data-e2e="hover-card"
         class="bg-surface border-4 border-nb rounded-none p-6 nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
       >
         <!-- SVG Progress Ring -->

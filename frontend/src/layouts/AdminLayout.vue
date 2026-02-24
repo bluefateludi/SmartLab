@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, h, watch, type Component } from 'vue'
-import { useRouter } from 'vue-router'
-import { NLayout, NLayoutContent, NIcon, NDrawer, NDrawerContent } from 'naive-ui'
+import { NIcon, NDrawer, NDrawerContent } from 'naive-ui'
 import { useBreakpoints, breakpointsTailwind } from '@vueuse/core'
 import {
   GridOutline,
@@ -11,21 +10,31 @@ import {
   PeopleOutline,
   ShieldCheckmarkOutline,
   PulseOutline,
+  NotificationsOutline,
 } from '@vicons/ionicons5'
 import Sidebar from '@/components/layout/Sidebar.vue'
 import Topbar from '@/components/layout/Topbar.vue'
+import { useOverlayScrollLock } from '@/composables/useOverlayScrollLock'
 
 const collapsed = ref(false)
 const mobileDrawerOpen = ref(false)
-const router = useRouter()
 
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const isMobile = breakpoints.smaller('lg')
+const overlayScrollLock = useOverlayScrollLock('admin-layout-mobile-drawer')
 
 watch(isMobile, (mobile) => {
   if (mobile) {
     collapsed.value = true
   }
+}, { immediate: true })
+
+watch(mobileDrawerOpen, (open) => {
+  if (open) {
+    overlayScrollLock.lock()
+    return
+  }
+  overlayScrollLock.unlock()
 }, { immediate: true })
 
 function handleToggleSidebar() {
@@ -48,11 +57,12 @@ const menuOptions = [
   { label: '预约规则', key: '/admin/rules', icon: renderIcon(ShieldCheckmarkOutline) },
   { label: '设备状态', key: '/admin/usage', icon: renderIcon(PulseOutline) },
   { label: '用户管理', key: '/admin/users', icon: renderIcon(PeopleOutline) },
+  { label: '消息通知', key: '/admin/notifications', icon: renderIcon(NotificationsOutline) },
 ]
 </script>
 
 <template>
-  <NLayout has-sider class="h-screen bg-background font-mono">
+  <div class="admin-layout-root bg-background font-mono">
     <!-- Desktop Sidebar -->
     <Sidebar
       v-if="!isMobile"
@@ -61,7 +71,13 @@ const menuOptions = [
     />
 
     <!-- Mobile Drawer -->
-    <NDrawer v-model:show="mobileDrawerOpen" placement="left" :width="260" :trap-focus="true">
+    <NDrawer
+      v-model:show="mobileDrawerOpen"
+      placement="left"
+      :width="260"
+      :trap-focus="true"
+      :block-scroll="false"
+    >
       <NDrawerContent body-content-style="padding: 0;">
         <Sidebar
           :collapsed="false"
@@ -71,17 +87,17 @@ const menuOptions = [
       </NDrawerContent>
     </NDrawer>
 
-    <NLayout class="bg-transparent">
+    <div class="admin-layout-main bg-transparent">
       <Topbar :collapsed="collapsed" @toggle-sidebar="handleToggleSidebar" />
-      <NLayoutContent class="p-4 md:p-6 bg-background">
+      <div class="admin-layout-content n-layout-scroll-container p-4 md:p-6 bg-background">
         <RouterView v-slot="{ Component: viewComponent }">
           <transition name="fade-transform" mode="out-in">
             <component :is="viewComponent" />
           </transition>
         </RouterView>
-      </NLayoutContent>
-    </NLayout>
-  </NLayout>
+      </div>
+    </div>
+  </div>
 </template>
 
 <style scoped>
@@ -96,5 +112,30 @@ const menuOptions = [
 .fade-transform-leave-to {
   opacity: 0;
   transform: translateX(10px);
+}
+
+.admin-layout-root {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.admin-layout-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.admin-layout-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable both-edges;
 }
 </style>

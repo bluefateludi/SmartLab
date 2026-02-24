@@ -279,10 +279,11 @@ function getFilterButtonClass(value: string | null): string {
     </div>
 
     <!-- Section 3: User Card Grid -->
-    <div v-else-if="users.length" class="scroll-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+    <div v-else-if="users.length" class="scroll-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 pr-[3px] pb-[3px]">
       <div
-        v-for="(user, index) in users"
+        v-for="user in users"
         :key="user.id"
+        data-e2e="hover-card"
         class="bg-surface border-4 border-nb rounded-none p-6 cursor-pointer nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
         @click="goCredit(user.id)"
       >
@@ -291,10 +292,11 @@ function getFilterButtonClass(value: string | null): string {
           <!-- Avatar -->
           <div class="relative mb-3">
             <div
-              class="w-16 h-16 rounded-none border-4 border-nb flex items-center justify-center nb-shadow-3"
-              :class="roleConfig[user.role]?.avatarBg ?? 'bg-gray-400'"
+              class="w-16 h-16 rounded-none border-4 border-nb flex items-center justify-center nb-shadow-3 overflow-hidden"
+              :class="user.avatar ? '' : (roleConfig[user.role]?.avatarBg ?? 'bg-gray-400')"
             >
-              <span class="text-xl font-black text-white uppercase">{{ getUserInitial(user.realName) }}</span>
+              <img v-if="user.avatar" :src="user.avatar" class="w-full h-full object-cover" />
+              <span v-else class="text-xl font-black text-white uppercase">{{ getUserInitial(user.realName) }}</span>
             </div>
             <!-- Status dot -->
             <span

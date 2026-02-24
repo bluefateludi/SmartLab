@@ -164,10 +164,11 @@ function handleDetail(id: number) {
     <!-- D. Equipment Grid -->
     <NSpin :show="loading">
       <NResult v-if="isError" status="error" title="加载失败" description="无法获取设备列表，请稍后重试" />
-      <div v-else-if="equipment.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <div v-else-if="equipment.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pr-[3px] pb-[3px]">
         <div
           v-for="(e, index) in equipment"
           :key="e.id"
+          data-e2e="hover-card"
           class="animate-fade-in-up"
           :style="{ animationDelay: index * 50 + 'ms' }"
         >

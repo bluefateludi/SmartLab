@@ -6,11 +6,13 @@ import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { getEquipmentList } from '@/api/modules/equipment'
 import { getLabList } from '@/api/modules/lab'
+import { useOverlayScrollLock } from '@/composables/useOverlayScrollLock'
 
 const router = useRouter()
 const showModal = ref(false)
 const keyword = ref('')
 const inputRef = ref<InstanceType<typeof NInput> | null>(null)
+const { lock: lockOverlayScroll, unlock: unlockOverlayScroll } = useOverlayScrollLock('search-bar-modal')
 
 const debouncedKeyword = ref('')
 let debounceTimer: ReturnType<typeof setTimeout> | null = null
@@ -20,6 +22,14 @@ watch(keyword, (val) => {
   debounceTimer = setTimeout(() => {
     debouncedKeyword.value = val.trim()
   }, 300)
+})
+
+watch(showModal, (visible) => {
+  if (visible) {
+    lockOverlayScroll()
+    return
+  }
+  unlockOverlayScroll()
 })
 
 const searchEnabled = computed(() => debouncedKeyword.value.length > 0)

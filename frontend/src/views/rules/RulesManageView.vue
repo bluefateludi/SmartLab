@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import {
   NIcon,
@@ -40,6 +40,7 @@ import {
 } from '@/constants/rules'
 import { RULES_MANAGE_TEXT } from '@/constants/rules-manage'
 import { useScrollAnimation } from '@/composables/useScrollAnimation'
+import { useOverlayScrollLock } from '@/composables/useOverlayScrollLock'
 
 const message = useMessage()
 const dialog = useDialog()
@@ -129,6 +130,15 @@ const editingRule = ref<ReservationRule | null>(null)
 const formRef = ref<FormInst | null>(null)
 const saving = ref(false)
 const model = ref<RuleCreateParams>(createDefaultRuleCreateParams())
+const { lock: lockOverlayScroll, unlock: unlockOverlayScroll } = useOverlayScrollLock('rules-manage-modal')
+
+watch(showModal, (visible) => {
+  if (visible) {
+    lockOverlayScroll()
+    return
+  }
+  unlockOverlayScroll()
+})
 
 const formRules: FormRules = {
   name: { required: true, message: RULES_MANAGE_TEXT.form.validation.nameRequired, trigger: 'blur' },
@@ -417,11 +427,12 @@ function handleDelete(id: number) {
       v-else-if="filteredRules.length"
       name="grid-item"
       tag="div"
-      class="scroll-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+      class="scroll-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pr-[3px] pb-[3px]"
     >
       <div
         v-for="(rule, index) in filteredRules"
         :key="rule.id"
+        data-e2e="hover-card"
         class="bg-surface border-4 border-nb rounded-none p-6 nb-shadow-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
         :style="{ animationDelay: `${(index + 1) * 50}ms` }"
       >

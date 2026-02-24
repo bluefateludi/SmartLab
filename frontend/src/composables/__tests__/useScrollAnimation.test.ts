@@ -31,6 +31,7 @@ vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
 // Helper to simulate lifecycle hooks
 let mountedHooks: (() => void)[] = []
 let unmountedHooks: (() => void)[] = []
+let updatedHooks: (() => void)[] = []
 
 vi.mock('vue', async () => {
   const actual = await vi.importActual<typeof import('vue')>('vue')
@@ -41,6 +42,9 @@ vi.mock('vue', async () => {
     },
     onUnmounted: (cb: () => void) => {
       unmountedHooks.push(cb)
+    },
+    onUpdated: (cb: () => void) => {
+      updatedHooks.push(cb)
     },
   }
 })
@@ -53,11 +57,16 @@ function triggerUnmounted() {
   unmountedHooks.forEach((cb) => cb())
 }
 
+function triggerUpdated() {
+  updatedHooks.forEach((cb) => cb())
+}
+
 describe('useScrollAnimation', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mountedHooks = []
     unmountedHooks = []
+    updatedHooks = []
     observerCallback = null as unknown as IntersectionObserverCallback
     observerOptions = undefined
   })
@@ -169,5 +178,29 @@ describe('useScrollAnimation', () => {
   it('returns init function that can be called manually', () => {
     const { init } = useScrollAnimation()
     expect(typeof init).toBe('function')
+  })
+
+  it('observes newly rendered .scroll-reveal elements on update', () => {
+    const first = document.createElement('div')
+    first.classList.add('scroll-reveal')
+    document.body.appendChild(first)
+
+    useScrollAnimation()
+    triggerMounted()
+
+    expect(observeMock).toHaveBeenCalledTimes(1)
+    expect(observeMock).toHaveBeenCalledWith(first)
+
+    const second = document.createElement('div')
+    second.classList.add('scroll-reveal')
+    document.body.appendChild(second)
+
+    triggerUpdated()
+
+    expect(observeMock).toHaveBeenCalledTimes(2)
+    expect(observeMock).toHaveBeenLastCalledWith(second)
+
+    document.body.removeChild(first)
+    document.body.removeChild(second)
   })
 })

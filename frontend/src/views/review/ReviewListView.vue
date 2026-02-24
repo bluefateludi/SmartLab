@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import { NTag, NModal, NInput, NButton, NIcon, NResult, NSpin, useMessage } from 'naive-ui'
 import {
@@ -17,6 +17,7 @@ import type { ReviewAction } from '@/api/types/review'
 import { RESERVATION_STATUS_LABELS } from '@/constants/reservation'
 import { REVIEW_LIST_TEXT, REVIEW_STATUS_TAG_TYPES } from '@/constants/review'
 import { useScrollAnimation } from '@/composables/useScrollAnimation'
+import { useOverlayScrollLock } from '@/composables/useOverlayScrollLock'
 
 const router = useRouter()
 const message = useMessage()
@@ -29,6 +30,15 @@ const showModal = ref(false)
 const reviewTarget = ref<Reservation | null>(null)
 const reviewAction = ref<ReviewAction>('approve')
 const reviewComment = ref('')
+const { lock: lockOverlayScroll, unlock: unlockOverlayScroll } = useOverlayScrollLock('review-list-modal')
+
+watch(showModal, (visible) => {
+  if (visible) {
+    lockOverlayScroll()
+    return
+  }
+  unlockOverlayScroll()
+})
 
 const {
   data: pendingData,
@@ -120,7 +130,7 @@ function handleTabKeydown(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="min-h-screen p-4 lg:p-8 space-y-6 font-mono">
+  <div class="p-4 lg:p-8 space-y-6 font-mono">
     <!-- A. Page Header -->
     <div
       class="scroll-reveal bg-surface border-4 border-nb rounded-none p-8 flex items-center justify-between nb-shadow-6"

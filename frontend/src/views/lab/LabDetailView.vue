@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   NButton,
@@ -36,6 +36,7 @@ import type { Equipment } from '@/api/types/equipment'
 import EquipmentCard from '@/components/equipment/EquipmentCard.vue'
 import { usePermission } from '@/composables/usePermission'
 import { useScrollAnimation } from '@/composables/useScrollAnimation'
+import { useOverlayScrollLock } from '@/composables/useOverlayScrollLock'
 import { ROLE_ADMIN } from '@/constants/roles'
 
 const route = useRoute()
@@ -104,6 +105,7 @@ function handleDelete() {
 
 // Edit modal
 const showModal = ref(false)
+const { lock: lockOverlayScroll, unlock: unlockOverlayScroll } = useOverlayScrollLock('lab-detail-modal')
 const formData = reactive<LabCreateParams>({
   name: '',
   location: '',
@@ -115,6 +117,14 @@ const formData = reactive<LabCreateParams>({
   openTime: '08:00',
   closeTime: '22:00',
   description: '',
+})
+
+watch(showModal, (visible) => {
+  if (visible) {
+    lockOverlayScroll()
+    return
+  }
+  unlockOverlayScroll()
 })
 
 function openEdit() {
@@ -165,7 +175,7 @@ function handleEquipDetail(id: number) {
 </script>
 
 <template>
-  <div class="min-h-screen p-4 lg:p-8 space-y-6 font-mono">
+  <div class="p-4 lg:p-8 space-y-6 font-mono">
     <!-- Loading State -->
     <div v-if="loading" class="flex items-center justify-center min-h-[60vh]">
       <NSpin size="large" />

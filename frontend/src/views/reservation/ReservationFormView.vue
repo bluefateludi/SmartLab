@@ -78,7 +78,7 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="space-y-4 max-w-2xl mx-auto">
     <button
       class="inline-flex items-center gap-2 border-4 border-nb bg-surface px-4 py-2 font-black uppercase font-mono rounded-none nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
       @click="router.back()"
@@ -91,11 +91,11 @@ async function handleSubmit() {
       <h2 class="text-xl font-black uppercase font-mono text-black bg-[#8338ec] text-white inline-block px-3 py-1 border-4 border-nb mb-6">{{ RESERVATION_FORM_TEXT.cardTitle }}</h2>
 
       <div class="mb-6 border-4 border-nb bg-[#06d6a0] px-4 py-3 rounded-none nb-shadow-4">
-        <p class="font-black uppercase font-mono text-black text-sm">{{ RESERVATION_FORM_TEXT.selectedSlotLabel }}</p>
-        <p class="font-black font-mono text-black">{{ selectedPeriod }}</p>
+        <p class="font-black uppercase font-mono text-black text-sm text-center">{{ RESERVATION_FORM_TEXT.selectedSlotLabel }}</p>
+        <p class="font-black font-mono text-black text-center">{{ selectedPeriod }}</p>
       </div>
 
-      <NForm ref="formRef" :model="model" :rules="rules" label-placement="top" class="max-w-2xl">
+      <NForm ref="formRef" :model="model" :rules="rules" label-placement="top">
         <NFormItem path="purpose" :label="RESERVATION_FORM_TEXT.purposeLabel">
           <NInput v-model:value="model.purpose" type="textarea" :rows="3" :placeholder="RESERVATION_FORM_TEXT.purposePlaceholder" />
         </NFormItem>
@@ -105,7 +105,7 @@ async function handleSubmit() {
         <NFormItem path="remark" :label="RESERVATION_FORM_TEXT.remarkLabel">
           <NInput v-model:value="model.remark" type="textarea" :rows="2" :placeholder="RESERVATION_FORM_TEXT.remarkPlaceholder" />
         </NFormItem>
-        <div class="flex gap-3">
+        <div class="flex gap-3 justify-center">
           <button
             type="button"
             :disabled="!canSubmit || submitting"

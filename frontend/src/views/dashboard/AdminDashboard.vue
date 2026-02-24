@@ -193,7 +193,7 @@ function getUserInitial(name: string): string {
 </script>
 
 <template>
-  <div class="min-h-screen p-4 lg:p-8 space-y-6 font-mono">
+  <div class="p-4 lg:p-8 space-y-6 font-mono">
     <!-- Loading State -->
     <div v-if="isLoading" class="flex items-center justify-center min-h-[60vh]">
       <NSpin size="large" />

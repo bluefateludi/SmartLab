@@ -1,11 +1,12 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { ROLE_ADMIN } from '@/constants/roles'
+import { SCROLL_MODE } from '@/constants/scroll'
 
 const adminRoutes: RouteRecordRaw[] = [
   {
     path: '/admin',
     component: () => import('@/layouts/AdminLayout.vue'),
-    meta: { requiresAuth: true, roles: [ROLE_ADMIN] },
+    meta: { requiresAuth: true, roles: [ROLE_ADMIN], scrollMode: SCROLL_MODE.ADMIN_CONTAINER_SCROLL },
     children: [
       {
         path: '',
@@ -94,6 +95,12 @@ const adminRoutes: RouteRecordRaw[] = [
         name: 'AdminProfile',
         component: () => import('@/views/user/UserProfileView.vue'),
         meta: { title: '个人资料' },
+      },
+      {
+        path: 'notifications',
+        name: 'AdminNotifications',
+        component: () => import('@/views/notification/NotificationsView.vue'),
+        meta: { title: '消息通知' },
       },
       {
         path: 'settings',

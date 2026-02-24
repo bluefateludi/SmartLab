@@ -612,3 +612,187 @@ export async function mockAdminRulesApis(page: Page, options: RulesMockOptions =
     return route.continue()
   })
 }
+
+export async function mockAdminHoverJitterApis(page: Page) {
+  const labs = [
+    {
+      id: 11,
+      name: '回归实验室A',
+      location: '工程楼 A 区',
+      building: '工程楼',
+      floor: 3,
+      roomNumber: '301',
+      manager: '张教授',
+      managerId: 3001,
+      capacity: 30,
+      openTime: '08:00',
+      closeTime: '22:00',
+      status: 'open' as const,
+      equipmentCount: 5,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 12,
+      name: '回归实验室B',
+      location: '信息楼 B 区',
+      building: '信息楼',
+      floor: 4,
+      roomNumber: '402',
+      manager: '李老师',
+      managerId: 3002,
+      capacity: 24,
+      openTime: '09:00',
+      closeTime: '20:00',
+      status: 'maintenance' as const,
+      equipmentCount: 3,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+  ]
+
+  const equipmentRecords: MockEquipmentRecord[] = [
+    {
+      id: 101,
+      name: '回归设备A',
+      model: 'REG-100',
+      serialNumber: 'REG-SN-101',
+      category: 'electronic',
+      labId: 11,
+      labName: '回归实验室A',
+      status: 'available',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 102,
+      name: '回归设备B',
+      model: 'REG-200',
+      serialNumber: 'REG-SN-102',
+      category: 'optical',
+      labId: 12,
+      labName: '回归实验室B',
+      status: 'maintenance',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+  ]
+
+  const realtimeStatus = [
+    {
+      equipmentId: 501,
+      equipmentName: '回归状态设备A',
+      status: 'available',
+      currentUser: '系统管理员',
+      estimatedEndTime: '18:00',
+    },
+    {
+      equipmentId: 502,
+      equipmentName: '回归状态设备B',
+      status: 'in-use',
+      currentUser: '测试用户',
+      estimatedEndTime: '20:30',
+    },
+  ]
+
+  const adminUsers = [
+    {
+      id: 9001,
+      username: 'admin-regression',
+      realName: '回归用户A',
+      email: 'admin.regression@example.com',
+      phone: '13800000001',
+      role: 'admin',
+      department: '系统管理部',
+      creditScore: 98,
+      status: 'active',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 9002,
+      username: 'teacher-regression',
+      realName: '回归用户B',
+      email: 'teacher.regression@example.com',
+      phone: '13800000002',
+      role: 'teacher',
+      department: '计算机学院',
+      creditScore: 92,
+      status: 'active',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 9003,
+      username: 'student-regression',
+      realName: '回归用户C',
+      email: 'student.regression@example.com',
+      phone: '13800000003',
+      role: 'student',
+      department: '软件学院',
+      creditScore: 88,
+      status: 'active',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+  ]
+
+  await mockAdminRulesApis(page)
+
+  await page.route(new RegExp('/api/labs(?:\\?.*)?$'), (route) => {
+    if (route.request().method() !== 'GET') {
+      return route.continue()
+    }
+    return fulfillJson(route, success(buildPagedData(labs, route.request().url())))
+  })
+
+  await page.route(new RegExp('/api/equipment(?:\\?.*)?$'), (route) => {
+    if (route.request().method() !== 'GET') {
+      return route.continue()
+    }
+    return fulfillJson(route, success(buildPagedData(equipmentRecords, route.request().url())))
+  })
+
+  await page.route(new RegExp('/api/usage/realtime(?:\\?.*)?$'), (route) => {
+    if (route.request().method() !== 'GET') {
+      return route.continue()
+    }
+    return fulfillJson(route, success(realtimeStatus))
+  })
+
+  await page.route(new RegExp('/api/users(?:\\?.*)?$'), (route) => {
+    if (route.request().method() !== 'GET') {
+      return route.continue()
+    }
+
+    const requestUrl = new URL(route.request().url())
+    const role = requestUrl.searchParams.get('role')
+    const keyword = requestUrl.searchParams.get('keyword')?.trim().toLowerCase()
+
+    let records = adminUsers
+    if (role) {
+      records = records.filter((item) => item.role === role)
+    }
+    if (keyword) {
+      records = records.filter((item) =>
+        [item.username, item.realName, item.email].some((value) => value.toLowerCase().includes(keyword)),
+      )
+    }
+
+    return fulfillJson(route, success(buildPagedData(records, route.request().url())))
+  })
+
+  await page.route(new RegExp('/api/notifications/unread-count(?:\\?.*)?$'), (route) => {
+    if (route.request().method() !== 'GET') {
+      return route.continue()
+    }
+    return fulfillJson(route, success(0))
+  })
+
+  await page.route(new RegExp('/api/notifications/read-all(?:\\?.*)?$'), (route) => {
+    if (route.request().method() !== 'PUT') {
+      return route.continue()
+    }
+    return fulfillJson(route, success(null))
+  })
+
+  await page.route(new RegExp('/api/notifications(?:\\?.*)?$'), (route) => {
+    if (route.request().method() !== 'GET') {
+      return route.continue()
+    }
+    return fulfillJson(route, success(pageResult([], 1, 10)))
+  })
+}

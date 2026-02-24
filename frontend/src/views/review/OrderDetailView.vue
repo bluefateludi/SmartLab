@@ -160,7 +160,7 @@ watch([reservation, order], () => {
 </script>
 
 <template>
-  <div class="min-h-screen p-4 lg:p-8 space-y-6 font-mono">
+  <div class="p-4 lg:p-8 space-y-6 font-mono">
     <!-- A. Back Navigation -->
     <button
       class="inline-flex items-center gap-2 text-sm font-black uppercase text-nb border-4 border-nb rounded-none bg-surface px-4 py-2 nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"

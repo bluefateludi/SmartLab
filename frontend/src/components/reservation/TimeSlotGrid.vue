@@ -55,7 +55,7 @@ function slotClass(slot: TimeSlot) {
         {{ RESERVATION_SLOT_LEGEND_TEXT.occupied }}
       </span>
     </div>
-    <div class="grid grid-cols-4 sm:grid-cols-7 gap-3">
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-3">
       <button
         v-for="slot in slots"
         :key="slotKey(slot)"

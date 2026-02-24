@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import { useMessage } from 'naive-ui'
@@ -31,6 +31,7 @@ import { getUserList } from '@/api/modules/user'
 import type { Lab, LabCreateParams } from '@/api/types/lab'
 import { usePermission } from '@/composables/usePermission'
 import { useScrollAnimation } from '@/composables/useScrollAnimation'
+import { useOverlayScrollLock } from '@/composables/useOverlayScrollLock'
 import { ROLE_ADMIN } from '@/constants/roles'
 import {
   LAB_STATUS_FILTERS,
@@ -111,6 +112,7 @@ function getStatusBadge(status: string) {
 const showModal = ref(false)
 const editingLab = ref<Lab | null>(null)
 const formRef = ref<InstanceType<typeof NForm> | null>(null)
+const { lock: lockOverlayScroll, unlock: unlockOverlayScroll } = useOverlayScrollLock('lab-list-modal')
 const formData = reactive<LabCreateParams>({
   name: '',
   location: '',
@@ -122,6 +124,14 @@ const formData = reactive<LabCreateParams>({
   openTime: '08:00',
   closeTime: '22:00',
   description: '',
+})
+
+watch(showModal, (visible) => {
+  if (visible) {
+    lockOverlayScroll()
+    return
+  }
+  unlockOverlayScroll()
 })
 
 function resetForm() {
@@ -289,11 +299,12 @@ const formRules = {
       <!-- C. Lab Cards Grid -->
       <div
         v-else-if="paginatedLabs.length"
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 scroll-reveal"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 scroll-reveal pr-[3px] pb-[3px]"
       >
         <div
           v-for="(lab, index) in paginatedLabs"
           :key="lab.id"
+          data-e2e="hover-card"
           class="bg-surface border-4 border-nb rounded-none overflow-hidden nb-shadow-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer"
           :style="{ animationDelay: `${(index + 1) * 60}ms` }"
           @click="navigateToLab(lab)"

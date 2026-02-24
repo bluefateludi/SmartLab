@@ -60,6 +60,10 @@ html.dark {
 
 body {
   margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
   background-color: var(--color-background);
   font-family: var(--font-mono);
   -webkit-font-smoothing: antialiased;
@@ -68,6 +72,18 @@ body {
 
 #app {
   min-height: 100vh;
+  min-height: 100dvh;
+}
+
+html.scroll-mode-admin-container-scroll,
+body.scroll-mode-admin-container-scroll {
+  overflow: hidden;
+}
+
+html.scroll-mode-window-scroll,
+body.scroll-mode-window-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 /* ===== Semantic Utility Classes ===== */

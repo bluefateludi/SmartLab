@@ -75,11 +75,12 @@ function getEntryDelay(index: number): string {
   <TransitionGroup
     name="grid-item"
     tag="div"
-    class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"
+    class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 pr-[3px] pb-[3px]"
   >
     <div
       v-for="(item, index) in items"
       :key="item.equipmentId"
+      data-e2e="hover-card"
       class="border-4 border-nb rounded-none p-4 nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-default font-mono"
       :class="getConfig(item.status).bg"
       :style="{ animationDelay: getEntryDelay(index) }"

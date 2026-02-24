@@ -124,7 +124,7 @@ const infoCards = computed(() => {
 </script>
 
 <template>
-  <div class="min-h-screen p-4 lg:p-8 space-y-6">
+  <div class="p-4 lg:p-8 space-y-6">
     <!-- Loading State -->
     <div v-if="loading" class="flex items-center justify-center min-h-[60vh]">
       <NSpin size="large" />

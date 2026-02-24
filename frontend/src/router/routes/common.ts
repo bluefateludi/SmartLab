@@ -1,10 +1,11 @@
 import type { RouteRecordRaw } from 'vue-router'
+import { SCROLL_MODE } from '@/constants/scroll'
 
 const commonRoutes: RouteRecordRaw[] = [
   {
     path: '/login',
     component: () => import('@/layouts/BlankLayout.vue'),
-    meta: { guest: true },
+    meta: { guest: true, scrollMode: SCROLL_MODE.WINDOW_SCROLL },
     children: [
       {
         path: '',
@@ -17,7 +18,7 @@ const commonRoutes: RouteRecordRaw[] = [
   {
     path: '/register',
     component: () => import('@/layouts/BlankLayout.vue'),
-    meta: { guest: true },
+    meta: { guest: true, scrollMode: SCROLL_MODE.WINDOW_SCROLL },
     children: [
       {
         path: '',
@@ -31,6 +32,7 @@ const commonRoutes: RouteRecordRaw[] = [
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: () => import('@/layouts/BlankLayout.vue'),
+    meta: { scrollMode: SCROLL_MODE.WINDOW_SCROLL },
     children: [
       {
         path: '',
