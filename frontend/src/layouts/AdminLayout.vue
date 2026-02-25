@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, h, watch, type Component } from 'vue'
+import { computed, ref, h, watch, type Component } from 'vue'
 import { NIcon, NDrawer, NDrawerContent } from 'naive-ui'
 import { useBreakpoints, breakpointsTailwind } from '@vueuse/core'
 import {
@@ -11,23 +11,23 @@ import {
   ShieldCheckmarkOutline,
   PulseOutline,
   NotificationsOutline,
+  PersonAddOutline,
 } from '@vicons/ionicons5'
 import Sidebar from '@/components/layout/Sidebar.vue'
 import Topbar from '@/components/layout/Topbar.vue'
 import { useOverlayScrollLock } from '@/composables/useOverlayScrollLock'
+import { useAppStore } from '@/stores/app'
 
-const collapsed = ref(false)
+const appStore = useAppStore()
+const collapsed = computed({
+  get: () => appStore.sidebarCollapsed,
+  set: (value: boolean) => appStore.setSidebarCollapsed(value),
+})
 const mobileDrawerOpen = ref(false)
 
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const isMobile = breakpoints.smaller('lg')
 const overlayScrollLock = useOverlayScrollLock('admin-layout-mobile-drawer')
-
-watch(isMobile, (mobile) => {
-  if (mobile) {
-    collapsed.value = true
-  }
-}, { immediate: true })
 
 watch(mobileDrawerOpen, (open) => {
   if (open) {
@@ -37,11 +37,26 @@ watch(mobileDrawerOpen, (open) => {
   overlayScrollLock.unlock()
 }, { immediate: true })
 
+watch(isMobile, (mobile) => {
+  if (mobile) {
+    // Force collapse on mobile without persisting -- preserve desktop preference in localStorage
+    appStore.sidebarCollapsed = true
+  } else {
+    // Restore persisted desktop preference
+    try {
+      const stored = localStorage.getItem('sidebar-collapsed')
+      appStore.sidebarCollapsed = stored === 'true'
+    } catch {
+      appStore.sidebarCollapsed = false
+    }
+  }
+}, { immediate: true })
+
 function handleToggleSidebar() {
   if (isMobile.value) {
     mobileDrawerOpen.value = !mobileDrawerOpen.value
   } else {
-    collapsed.value = !collapsed.value
+    appStore.toggleSidebar()
   }
 }
 
@@ -57,6 +72,7 @@ const menuOptions = [
   { label: '预约规则', key: '/admin/rules', icon: renderIcon(ShieldCheckmarkOutline) },
   { label: '设备状态', key: '/admin/usage', icon: renderIcon(PulseOutline) },
   { label: '用户管理', key: '/admin/users', icon: renderIcon(PeopleOutline) },
+  { label: '用户审核', key: '/admin/user-reviews', icon: renderIcon(PersonAddOutline) },
   { label: '消息通知', key: '/admin/notifications', icon: renderIcon(NotificationsOutline) },
 ]
 </script>

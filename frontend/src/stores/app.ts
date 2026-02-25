@@ -4,8 +4,10 @@ import { ref } from 'vue'
 export const useAppStore = defineStore('app', () => {
   let storedDark = false
   try { storedDark = localStorage.getItem('dark-mode') === 'true' } catch {}
+  let storedSidebarCollapsed = false
+  try { storedSidebarCollapsed = localStorage.getItem('sidebar-collapsed') === 'true' } catch {}
   const isDark = ref(storedDark)
-  const sidebarCollapsed = ref(false)
+  const sidebarCollapsed = ref(storedSidebarCollapsed)
 
   // Apply initial dark class
   document.documentElement.classList.toggle('dark', isDark.value)
@@ -18,10 +20,12 @@ export const useAppStore = defineStore('app', () => {
 
   function toggleSidebar() {
     sidebarCollapsed.value = !sidebarCollapsed.value
+    try { localStorage.setItem('sidebar-collapsed', String(sidebarCollapsed.value)) } catch {}
   }
 
   function setSidebarCollapsed(collapsed: boolean) {
     sidebarCollapsed.value = collapsed
+    try { localStorage.setItem('sidebar-collapsed', String(sidebarCollapsed.value)) } catch {}
   }
 
   return {

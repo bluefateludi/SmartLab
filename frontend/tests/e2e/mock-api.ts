@@ -335,6 +335,67 @@ export async function setupAuthenticatedSession(page: Page, options: AuthSession
 
   const user = resolveMockUser(options)
   await page.route('**/api/auth/me', (route) => fulfillJson(route, success(user)))
+
+  let notificationSubscriptions = [
+    { eventType: 'submit', enabled: true },
+    { eventType: 'approve', enabled: true },
+    { eventType: 'reject', enabled: true },
+    { eventType: 'modify', enabled: true },
+    { eventType: 'cancel', enabled: true },
+    { eventType: 'check-in', enabled: true },
+    { eventType: 'check-out', enabled: true },
+    { eventType: 'lock', enabled: true },
+    { eventType: 'unlock', enabled: true },
+  ]
+
+  await page.route(new RegExp('/api/notification-subscriptions(?:\\?.*)?$'), (route) => {
+    const method = route.request().method()
+    if (method === 'GET') {
+      return fulfillJson(route, success(notificationSubscriptions))
+    }
+
+    if (method === 'PUT') {
+      const payload = route.request().postDataJSON() as
+        | Array<{ eventType?: string; enabled?: boolean }>
+        | null
+      if (Array.isArray(payload)) {
+        notificationSubscriptions = payload
+          .filter(
+            (
+              item,
+            ): item is {
+              eventType:
+                | 'submit'
+                | 'approve'
+                | 'reject'
+                | 'modify'
+                | 'cancel'
+                | 'check-in'
+                | 'check-out'
+                | 'lock'
+                | 'unlock'
+              enabled: boolean
+            } =>
+              [
+                'submit',
+                'approve',
+                'reject',
+                'modify',
+                'cancel',
+                'check-in',
+                'check-out',
+                'lock',
+                'unlock',
+              ].includes(item?.eventType ?? '') &&
+              typeof item?.enabled === 'boolean',
+          )
+          .map((item) => ({ eventType: item.eventType, enabled: item.enabled }))
+      }
+      return fulfillJson(route, success(notificationSubscriptions))
+    }
+
+    return route.continue()
+  })
 }
 
 export async function mockReservationCalendarApis(page: Page, options: CalendarMockOptions = {}) {

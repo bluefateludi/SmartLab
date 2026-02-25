@@ -371,7 +371,7 @@ function handleEquipDetail(id: number) {
             :key="e.id"
             :style="{ animationDelay: `${(index + 1) * 60}ms` }"
           >
-            <EquipmentCard :equipment="e" @book="handleBook" @detail="handleEquipDetail" />
+            <EquipmentCard :equipment="e" :allow-booking="!isAdmin" @book="handleBook" @detail="handleEquipDetail" />
           </div>
         </div>
 

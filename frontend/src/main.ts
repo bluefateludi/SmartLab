@@ -1,22 +1,11 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-import { VueQueryPlugin, type VueQueryPluginOptions } from '@tanstack/vue-query'
+import { VueQueryPlugin } from '@tanstack/vue-query'
 import router from './router'
 import App from './App.vue'
 import { permissionDirective } from './directives/permission'
+import { vueQueryOptions } from './query-client'
 import './assets/styles/global.css'
-
-const vueQueryOptions: VueQueryPluginOptions = {
-  queryClientConfig: {
-    defaultOptions: {
-      queries: {
-        staleTime: 5 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        retry: 1,
-      },
-    },
-  },
-}
 
 const app = createApp(App)
 

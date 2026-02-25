@@ -174,6 +174,7 @@ function handleDetail(id: number) {
         >
           <EquipmentCard
             :equipment="e"
+            :allow-booking="!isAdmin"
             @book="handleBook"
             @detail="handleDetail"
           />

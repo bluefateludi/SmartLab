@@ -4,6 +4,7 @@ import { useAppStore } from '../app'
 describe('useAppStore', () => {
   beforeEach(() => {
     localStorage.removeItem('dark-mode')
+    localStorage.removeItem('sidebar-collapsed')
     setActivePinia(createPinia())
     document.documentElement.classList.remove('dark')
   })
@@ -77,6 +78,21 @@ describe('useAppStore', () => {
       store.toggleSidebar()
       expect(store.sidebarCollapsed).toBe(false)
     })
+
+    it('persists sidebarCollapsed to localStorage', () => {
+      const store = useAppStore()
+      store.toggleSidebar()
+      expect(localStorage.getItem('sidebar-collapsed')).toBe('true')
+      store.toggleSidebar()
+      expect(localStorage.getItem('sidebar-collapsed')).toBe('false')
+    })
+
+    it('restores sidebarCollapsed from localStorage on init', () => {
+      localStorage.setItem('sidebar-collapsed', 'true')
+      setActivePinia(createPinia())
+      const store = useAppStore()
+      expect(store.sidebarCollapsed).toBe(true)
+    })
   })
 
   describe('setSidebarCollapsed', () => {
@@ -91,6 +107,14 @@ describe('useAppStore', () => {
       store.setSidebarCollapsed(true)
       store.setSidebarCollapsed(false)
       expect(store.sidebarCollapsed).toBe(false)
+    })
+
+    it('persists explicit sidebarCollapsed value to localStorage', () => {
+      const store = useAppStore()
+      store.setSidebarCollapsed(true)
+      expect(localStorage.getItem('sidebar-collapsed')).toBe('true')
+      store.setSidebarCollapsed(false)
+      expect(localStorage.getItem('sidebar-collapsed')).toBe('false')
     })
   })
 })

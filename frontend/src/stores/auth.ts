@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import type { UserInfo } from '@/api/types/user'
 import { getCurrentUser, logout as logoutApi, refreshToken as refreshTokenApi } from '@/api/modules/auth'
 import { ROLE_ADMIN } from '@/constants/roles'
+import { clearNotificationQueryCache } from '@/query-client'
 import router from '@/router'
 
 interface LogoutOptions {
@@ -35,8 +36,12 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function setUser(userInfo: UserInfo) {
+    const previousUserId = user.value?.id ?? null
     user.value = userInfo
     permissions.value = userInfo.permissions ?? []
+    if (previousUserId !== null && previousUserId !== userInfo.id) {
+      clearNotificationQueryCache()
+    }
   }
 
   function setPermissions(perms: string[]) {
@@ -61,6 +66,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   function logout(options: LogoutOptions = {}) {
     logoutApi().catch(() => {})
+    clearNotificationQueryCache()
     clearAuth()
     if (options.redirect !== false) {
       router.push('/login')

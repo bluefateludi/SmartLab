@@ -191,7 +191,7 @@ const infoCards = computed(() => {
           <!-- Action buttons -->
           <div class="flex gap-3 pt-2">
             <NButton
-              v-if="equipment.status === 'available'"
+              v-if="equipment.status === 'available' && !isAdmin"
               class="!bg-[#ff006e] !text-white !border-2 md:!border-4 !border-nb !rounded-none !font-black !uppercase !font-mono nb-shadow-4 hover:!shadow-none hover:!translate-x-[3px] hover:!translate-y-[3px] !transition-all"
               size="large"
               @click="router.push(`/reservation/${equipment.id}`)"

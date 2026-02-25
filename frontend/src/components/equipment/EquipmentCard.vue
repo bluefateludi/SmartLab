@@ -4,9 +4,12 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import type { Equipment } from '@/api/types/equipment'
 import { useDictStore } from '@/stores/dict'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   equipment: Equipment
-}>()
+  allowBooking?: boolean
+}>(), {
+  allowBooking: true,
+})
 
 const emit = defineEmits<{
   book: [id: number]
@@ -14,6 +17,7 @@ const emit = defineEmits<{
 }>()
 
 const dictStore = useDictStore()
+const canBook = computed(() => props.allowBooking)
 const categoryLabel = computed(() => dictStore.getDictLabel('equipmentCategory', props.equipment.category))
 
 const categoryColorMap: Record<string, string> = {
@@ -89,11 +93,18 @@ const categoryColor = computed(() =>
 
       <div class="flex items-center justify-center">
         <button
-          v-if="equipment.status === 'available'"
+          v-if="canBook && equipment.status === 'available'"
           class="bg-[#ff006e] text-white border-2 md:border-4 border-nb rounded-none px-4 py-2 text-sm font-black uppercase font-mono w-full nb-shadow-3 hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
           @click.stop="emit('book', equipment.id)"
         >
           立即预约
+        </button>
+        <button
+          v-else-if="!canBook"
+          class="bg-[#ffbe0b] text-black border-2 md:border-4 border-nb rounded-none px-4 py-2 text-sm font-black uppercase font-mono w-full nb-shadow-3 hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+          @click.stop="emit('detail', equipment.id)"
+        >
+          管理设备
         </button>
         <span v-else class="text-sm font-mono font-bold text-nb-muted uppercase">暂不可预约</span>
       </div>

@@ -21,9 +21,12 @@ function createEquipment(overrides: Partial<Equipment> = {}): Equipment {
   }
 }
 
-function createWrapper(equipment: Equipment = createEquipment()) {
+function createWrapper(
+  equipment: Equipment = createEquipment(),
+  options: { allowBooking?: boolean } = {},
+) {
   return mount(EquipmentCard, {
-    props: { equipment },
+    props: { equipment, ...options },
   })
 }
 
@@ -86,6 +89,14 @@ describe('EquipmentCard', () => {
       expect(btn.text()).toContain('立即预约')
     })
 
+    it('shows manage button when booking is disabled', () => {
+      const wrapper = createWrapper(createEquipment({ status: 'in-use' }), { allowBooking: false })
+      const btn = wrapper.find('button')
+      expect(btn.exists()).toBe(true)
+      expect(btn.text()).toContain('管理设备')
+      expect(wrapper.text()).not.toContain('暂不可预约')
+    })
+
     it('shows unavailable text when equipment is in-use', () => {
       const wrapper = createWrapper(createEquipment({ status: 'in-use' }))
       const btn = wrapper.find('button')
@@ -132,6 +143,16 @@ describe('EquipmentCard', () => {
       // book event should fire but detail should not bubble from button click
       expect(wrapper.emitted('book')).toBeTruthy()
       expect(wrapper.emitted('detail')).toBeFalsy()
+    })
+
+    it('emits detail and not book when manage button is clicked', async () => {
+      const equipment = createEquipment({ id: 42, status: 'in-use' })
+      const wrapper = createWrapper(equipment, { allowBooking: false })
+      const btn = wrapper.find('button')
+      await btn.trigger('click')
+      expect(wrapper.emitted('detail')).toBeTruthy()
+      expect(wrapper.emitted('detail')![0]).toEqual([42])
+      expect(wrapper.emitted('book')).toBeFalsy()
     })
   })
 

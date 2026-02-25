@@ -5,6 +5,8 @@ import tailwindcss from '@tailwindcss/vite'
 import { configDefaults } from 'vitest/config'
 import { resolve } from 'path'
 
+const backendPort = process.env.VITE_BACKEND_PORT || '8080'
+
 export default defineConfig({
   plugins: [
     vue(),
@@ -24,12 +26,13 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: `http://localhost:${backendPort}`,
         changeOrigin: true,
       },
       '/uploads': {
-        target: 'http://localhost:8080/api',
+        target: `http://localhost:${backendPort}`,
         changeOrigin: true,
+        rewrite: (path: string) => `/api${path}`,
       },
     },
   },
