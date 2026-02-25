@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS sys_user (
     department  VARCHAR(100) NOT NULL DEFAULT '',
     student_id  VARCHAR(50)  DEFAULT NULL,
     credit_score INT         NOT NULL DEFAULT 100,
-    status      VARCHAR(20)  NOT NULL DEFAULT 'active' COMMENT 'active/disabled',
+    status      VARCHAR(20)  NOT NULL DEFAULT 'active' COMMENT 'active/pending/disabled',
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_username (username),
@@ -156,7 +156,36 @@ CREATE TABLE IF NOT EXISTS order_event (
     operator        VARCHAR(50)  NOT NULL,
     comment         VARCHAR(500) DEFAULT NULL,
     timestamp       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    read_at         DATETIME     DEFAULT NULL COMMENT 'Notification read timestamp',
+    read_at         DATETIME     DEFAULT NULL COMMENT 'DEPRECATED - 实际已读状态在 notification.read_at',
     INDEX idx_reservation (reservation_id),
     INDEX idx_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 通知投递表
+CREATE TABLE IF NOT EXISTS notification (
+    id              BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    event_id        BIGINT       NOT NULL,
+    user_id         BIGINT       NOT NULL,
+    reservation_id  BIGINT       NOT NULL,
+    type            VARCHAR(20)  NOT NULL COMMENT 'reservation/review/usage/system',
+    title           VARCHAR(100) NOT NULL,
+    content         VARCHAR(500) NOT NULL,
+    created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    read_at         DATETIME     DEFAULT NULL,
+    UNIQUE KEY uk_notification_event_user (event_id, user_id),
+    INDEX idx_notification_user_created (user_id, created_at),
+    INDEX idx_notification_user_read (user_id, read_at),
+    INDEX idx_notification_user_type (user_id, type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 通知订阅表
+CREATE TABLE IF NOT EXISTS notification_subscription (
+    id              BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    user_id         BIGINT       NOT NULL,
+    event_type      VARCHAR(50)  NOT NULL,
+    enabled         TINYINT(1)   NOT NULL DEFAULT 0,
+    created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_notification_subscription_user_event (user_id, event_type),
+    INDEX idx_notification_subscription_user_enabled (user_id, enabled)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

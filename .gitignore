@@ -19,3 +19,8 @@ nb-review-*.txt
 *.tmp
 *.bak
 start.ps1
+restart-backend.ps1
+backend-stderr.log
+backend-stdout.log
+backend-diff.txt
+frontend-diff.txt

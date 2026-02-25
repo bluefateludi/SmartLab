@@ -28,11 +28,13 @@ import {
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_ADMIN } from '@/constants/roles'
+import { notificationKeys } from '@/api/query-keys'
 
 const router = useRouter()
 const authStore = useAuthStore()
 const queryClient = useQueryClient()
 useScrollAnimation()
+const currentUserId = computed(() => authStore.user?.id ?? null)
 
 const NOTIFICATION_TYPE_ICONS: Record<NotificationType, typeof NotificationsOutline> = {
   reservation: CalendarOutline,
@@ -61,17 +63,21 @@ const readStatusOptions = [
 const queryParams = computed(() => ({
   page: query.page,
   size: query.size,
+  type: query.type ?? undefined,
+  read: query.readStatus ?? undefined,
 }))
 
 const { data: pageData, isLoading: loading, isError } = useQuery({
-  queryKey: ['notifications', 'page', queryParams],
+  queryKey: computed(() => notificationKeys.page(currentUserId.value, queryParams.value)),
   queryFn: () => getNotifications(queryParams.value).then((r) => r.data.data),
+  enabled: computed(() => currentUserId.value !== null),
   placeholderData: (prev: unknown) => prev,
 })
 
 const { data: unreadResponse } = useQuery({
-  queryKey: ['notifications', 'unreadCount'],
+  queryKey: computed(() => notificationKeys.unreadCount(currentUserId.value)),
   queryFn: () => getUnreadCount(),
+  enabled: computed(() => currentUserId.value !== null),
   refetchInterval: 30000,
 })
 
@@ -79,28 +85,19 @@ const allNotifications = computed(() => pageData.value?.records ?? [])
 const total = computed(() => pageData.value?.total ?? 0)
 const unreadCount = computed(() => unreadResponse.value?.data?.data ?? 0)
 
-const filteredNotifications = computed(() => {
-  let result = allNotifications.value
-  if (query.type !== null) {
-    result = result.filter((n) => n.type === query.type)
-  }
-  if (query.readStatus !== null) {
-    result = result.filter((n) => n.read === query.readStatus)
-  }
-  return result
-})
+const filteredNotifications = computed(() => allNotifications.value)
 
 const { mutate: markRead } = useMutation({
   mutationFn: markNotificationRead,
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['notifications'] })
+    queryClient.invalidateQueries({ queryKey: notificationKeys.root(currentUserId.value) })
   },
 })
 
 const { mutate: markAllRead } = useMutation({
   mutationFn: () => markAllNotificationsRead(),
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['notifications'] })
+    queryClient.invalidateQueries({ queryKey: notificationKeys.root(currentUserId.value) })
   },
 })
 

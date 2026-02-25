@@ -24,6 +24,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderEventMapper orderEventMapper;
     private final UserMapper userMapper;
     private final EquipmentMapper equipmentMapper;
+    private final NotificationProjector notificationProjector;
 
     @Override
     public OrderVO getOrder(Long reservationId) {
@@ -46,6 +47,7 @@ public class OrderServiceImpl implements OrderService {
         event.setComment(comment);
         event.setTimestamp(LocalDateTime.now());
         orderEventMapper.insert(event);
+        notificationProjector.project(event);
     }
 
     private OrderVO buildOrderVO(Long reservationId) {

@@ -1,36 +1,78 @@
 import { mount } from '@vue/test-utils'
-import { ref } from 'vue'
+import { createPinia, setActivePinia } from 'pinia'
+import { ref, unref } from 'vue'
 import NotificationBell from '../NotificationBell.vue'
+import { useAuthStore } from '@/stores/auth'
+import type { UserInfo } from '@/api/types/user'
 
-// Mock @tanstack/vue-query before the component is imported
 const mockInvalidateQueries = vi.fn()
 const mockMutate = vi.fn()
+const queryKeyCalls: unknown[][] = []
 
-vi.mock('@tanstack/vue-query', () => ({
-  useQueryClient: () => ({ invalidateQueries: mockInvalidateQueries }),
-  useQuery: ({ queryKey }: { queryKey: string[] }) => {
-    if (queryKey.includes('unreadCount')) {
-      return { data: ref({ data: { data: 3 } }) }
-    }
-    return { data: ref({ data: { data: { records: [] } } }) }
-  },
-  useMutation: ({ mutationFn, onSuccess }: { mutationFn: () => void; onSuccess: () => void }) => ({
-    mutate: () => {
-      mockMutate()
-      onSuccess()
+function createUser(id: number): UserInfo {
+  return {
+    id,
+    username: `user-${id}`,
+    realName: `User ${id}`,
+    email: `user${id}@example.com`,
+    phone: '13800138000',
+    role: 'student',
+    department: 'Computer Science',
+    creditScore: 100,
+    status: 'active',
+    createdAt: '2026-01-01T00:00:00',
+    permissions: [],
+  }
+}
+
+// Mock @tanstack/vue-query before the component is imported
+vi.mock('@tanstack/vue-query', async () => {
+  const actual = await vi.importActual<typeof import('@tanstack/vue-query')>('@tanstack/vue-query')
+  return {
+    ...actual,
+    useQueryClient: () => ({
+      invalidateQueries: mockInvalidateQueries,
+    }),
+    useQuery: ({ queryKey }: { queryKey: unknown[] }) => {
+      const resolvedQueryKey = unref(queryKey) as unknown[]
+      queryKeyCalls.push(resolvedQueryKey)
+      if (resolvedQueryKey.includes('unreadCount')) {
+        return { data: ref({ data: { data: 3 } }) }
+      }
+      return { data: ref({ data: { data: { records: [] } } }) }
     },
-  }),
-}))
+    useMutation: ({ onSuccess }: { onSuccess: () => void }) => ({
+      mutate: () => {
+        mockMutate()
+        onSuccess()
+      },
+    }),
+  }
+})
 
 vi.mock('@/api/modules/notification', () => ({
   getNotifications: vi.fn(),
   getUnreadCount: vi.fn(),
+  markNotificationRead: vi.fn(),
   markAllNotificationsRead: vi.fn(),
 }))
 
 vi.mock('@/utils/date', () => ({
-  getRelativeTime: (date: string) => '刚刚',
+  getRelativeTime: () => '刚刚',
 }))
+
+vi.mock('vue-router', async () => {
+  const actual = await vi.importActual<typeof import('vue-router')>('vue-router')
+  return {
+    ...actual,
+    useRouter: () => ({ push: vi.fn() }),
+    RouterLink: {
+      name: 'RouterLink',
+      template: '<a><slot /></a>',
+      props: ['to'],
+    },
+  }
+})
 
 // Mock naive-ui components
 vi.mock('naive-ui', () => ({
@@ -75,6 +117,18 @@ vi.mock('@vicons/ionicons5', () => ({
     name: 'NotificationsOutline',
     template: '<svg />',
   },
+  CalendarOutline: {
+    name: 'CalendarOutline',
+    template: '<svg />',
+  },
+  CheckmarkDoneOutline: {
+    name: 'CheckmarkDoneOutline',
+    template: '<svg />',
+  },
+  HardwareChipOutline: {
+    name: 'HardwareChipOutline',
+    template: '<svg />',
+  },
 }))
 
 function createWrapper() {
@@ -84,6 +138,9 @@ function createWrapper() {
 describe('NotificationBell', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    queryKeyCalls.length = 0
+    setActivePinia(createPinia())
+    useAuthStore().setUser(createUser(101))
   })
 
   describe('rendering', () => {
@@ -120,6 +177,14 @@ describe('NotificationBell', () => {
     })
   })
 
+  describe('notification isolation', () => {
+    it('includes current userId in notification query keys', () => {
+      createWrapper()
+      expect(queryKeyCalls).toContainEqual(['notifications', 101, 'unreadCount'])
+      expect(queryKeyCalls).toContainEqual(['notifications', 101, 'list'])
+    })
+  })
+
   describe('empty notifications state', () => {
     it('shows empty message when notifications list is empty', () => {
       const wrapper = createWrapper()
@@ -140,7 +205,7 @@ describe('NotificationBell', () => {
       expect(markAllReadBtn).toBeTruthy()
       await markAllReadBtn!.trigger('click')
       expect(mockMutate).toHaveBeenCalled()
-      expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ['notifications'] })
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ['notifications', 101] })
     })
   })
 })

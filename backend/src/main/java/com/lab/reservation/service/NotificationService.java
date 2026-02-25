@@ -8,7 +8,14 @@ public interface NotificationService {
     /**
      * Get paginated notifications for the current user.
      */
-    PageResult<NotificationVO> getNotifications(Long userId, int page, int size);
+    default PageResult<NotificationVO> getNotifications(Long userId, int page, int size) {
+        return getNotifications(userId, page, size, null, null);
+    }
+
+    /**
+     * Get paginated notifications for the current user with optional filters.
+     */
+    PageResult<NotificationVO> getNotifications(Long userId, int page, int size, String type, Boolean read);
 
     /**
      * Get unread notification count for the current user.

@@ -21,10 +21,12 @@ import { useAuthStore } from '@/stores/auth'
 import { ROLE_ADMIN } from '@/constants/roles'
 import { NOTIFICATION_TEXT, type NotificationType } from '@/constants/notification'
 import { useRouter } from 'vue-router'
+import { notificationKeys } from '@/api/query-keys'
 
 const router = useRouter()
 const authStore = useAuthStore()
 const queryClient = useQueryClient()
+const currentUserId = computed(() => authStore.user?.id ?? null)
 
 const NOTIFICATION_TYPE_ICONS: Record<NotificationType, typeof NotificationsOutline> = {
   reservation: CalendarOutline,
@@ -41,14 +43,16 @@ const NOTIFICATION_TYPE_BG: Record<NotificationType, string> = {
 }
 
 const { data: unreadResponse } = useQuery({
-  queryKey: ['notifications', 'unreadCount'],
+  queryKey: computed(() => notificationKeys.unreadCount(currentUserId.value)),
   queryFn: () => getUnreadCount(),
+  enabled: computed(() => currentUserId.value !== null),
   refetchInterval: 30000,
 })
 
 const { data: notifResponse } = useQuery({
-  queryKey: ['notifications', 'list'],
+  queryKey: computed(() => notificationKeys.list(currentUserId.value)),
   queryFn: () => getNotifications({ page: 1, size: 10 }),
+  enabled: computed(() => currentUserId.value !== null),
 })
 
 const unreadCount = computed(() => unreadResponse.value?.data?.data ?? 0)
@@ -57,14 +61,14 @@ const notifications = computed(() => notifResponse.value?.data?.data?.records ??
 const { mutate: markAllRead } = useMutation({
   mutationFn: () => markAllNotificationsRead(),
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['notifications'] })
+    queryClient.invalidateQueries({ queryKey: notificationKeys.root(currentUserId.value) })
   },
 })
 
 const { mutate: markRead } = useMutation({
   mutationFn: markNotificationRead,
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ['notifications'] })
+    queryClient.invalidateQueries({ queryKey: notificationKeys.root(currentUserId.value) })
   },
 })
 

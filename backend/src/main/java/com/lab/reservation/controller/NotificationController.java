@@ -23,9 +23,13 @@ public class NotificationController {
     @GetMapping
     public Result<PageResult<NotificationVO>> getNotifications(
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") int page,
-            @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") int size) {
+            @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") int size,
+            @Parameter(description = "通知类型过滤(reservation/review/usage/system)")
+            @RequestParam(required = false) String type,
+            @Parameter(description = "是否已读过滤")
+            @RequestParam(required = false) Boolean read) {
         Long userId = SecurityUtil.getCurrentUserId();
-        return Result.success(notificationService.getNotifications(userId, page, size));
+        return Result.success(notificationService.getNotifications(userId, page, size, type, read));
     }
 
     @Operation(summary = "获取未读通知数量", description = "返回当前用户的未读通知数量")

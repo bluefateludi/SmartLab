@@ -38,6 +38,9 @@ class OrderServiceImplTest {
     @Mock
     private EquipmentMapper equipmentMapper;
 
+    @Mock
+    private NotificationProjector notificationProjector;
+
     @InjectMocks
     private OrderServiceImpl orderService;
 
@@ -166,5 +169,6 @@ class OrderServiceImplTest {
                 "Submitted".equals(event.getComment()) &&
                 event.getTimestamp() != null
         ));
+        verify(notificationProjector).project(any(OrderEvent.class));
     }
 }

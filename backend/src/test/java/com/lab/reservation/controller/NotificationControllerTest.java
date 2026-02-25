@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.Collections;
 
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -47,9 +48,13 @@ class NotificationControllerTest {
 
     @BeforeEach
     void setUp() {
+        authenticateAs(USER_ID, "student01");
+    }
+
+    private void authenticateAs(Long userId, String username) {
         User user = new User();
-        user.setId(USER_ID);
-        user.setUsername("student01");
+        user.setId(userId);
+        user.setUsername(username);
         user.setRole("student");
         user.setStatus("active");
         LoginUser loginUser = new LoginUser(user);
@@ -81,7 +86,7 @@ class NotificationControllerTest {
         PageResult<NotificationVO> pageResult = new PageResult<>(
                 Arrays.asList(vo1, vo2), 2, 1, 10, 1);
 
-        when(notificationService.getNotifications(eq(USER_ID), eq(1), eq(10)))
+        when(notificationService.getNotifications(eq(USER_ID), eq(1), eq(10), isNull(), isNull()))
                 .thenReturn(pageResult);
 
         mockMvc.perform(get("/notifications")
@@ -106,7 +111,7 @@ class NotificationControllerTest {
         PageResult<NotificationVO> pageResult = new PageResult<>(
                 Collections.emptyList(), 0, 1, 10, 0);
 
-        when(notificationService.getNotifications(eq(USER_ID), eq(1), eq(10)))
+        when(notificationService.getNotifications(eq(USER_ID), eq(1), eq(10), isNull(), isNull()))
                 .thenReturn(pageResult);
 
         mockMvc.perform(get("/notifications"))
@@ -123,7 +128,7 @@ class NotificationControllerTest {
         PageResult<NotificationVO> pageResult = new PageResult<>(
                 Collections.emptyList(), 15, 2, 5, 3);
 
-        when(notificationService.getNotifications(eq(USER_ID), eq(2), eq(5)))
+        when(notificationService.getNotifications(eq(USER_ID), eq(2), eq(5), isNull(), isNull()))
                 .thenReturn(pageResult);
 
         mockMvc.perform(get("/notifications")
@@ -135,6 +140,44 @@ class NotificationControllerTest {
                 .andExpect(jsonPath("$.data.page").value(2))
                 .andExpect(jsonPath("$.data.size").value(5))
                 .andExpect(jsonPath("$.data.pages").value(3));
+    }
+
+    @Test
+    @DisplayName("GET /notifications - passes type/read filters to service")
+    void getNotifications_withFilters() throws Exception {
+        PageResult<NotificationVO> pageResult = new PageResult<>(
+                Collections.emptyList(), 0, 1, 10, 0);
+
+        when(notificationService.getNotifications(eq(USER_ID), eq(1), eq(10), eq("review"), eq(false)))
+                .thenReturn(pageResult);
+
+        mockMvc.perform(get("/notifications")
+                        .param("type", "review")
+                        .param("read", "false"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+
+        verify(notificationService).getNotifications(eq(USER_ID), eq(1), eq(10), eq("review"), eq(false));
+    }
+
+    @Test
+    @DisplayName("GET /notifications - query is isolated by current authenticated user")
+    void getNotifications_userIsolation() throws Exception {
+        PageResult<NotificationVO> emptyPage = new PageResult<>(
+                Collections.emptyList(), 0, 1, 10, 0);
+        when(notificationService.getNotifications(eq(1L), eq(1), eq(10), isNull(), isNull())).thenReturn(emptyPage);
+        when(notificationService.getNotifications(eq(2L), eq(1), eq(10), isNull(), isNull())).thenReturn(emptyPage);
+
+        authenticateAs(1L, "student01");
+        mockMvc.perform(get("/notifications"))
+                .andExpect(status().isOk());
+
+        authenticateAs(2L, "student02");
+        mockMvc.perform(get("/notifications"))
+                .andExpect(status().isOk());
+
+        verify(notificationService).getNotifications(eq(1L), eq(1), eq(10), isNull(), isNull());
+        verify(notificationService).getNotifications(eq(2L), eq(1), eq(10), isNull(), isNull());
     }
 
     // ---- GET /notifications/unread-count ----
@@ -183,5 +226,20 @@ class NotificationControllerTest {
                 .andExpect(jsonPath("$.code").value(200));
 
         verify(notificationService).markAllAsRead(eq(USER_ID));
+    }
+
+    @Test
+    @DisplayName("PUT /notifications/read-all - operation is isolated by current authenticated user")
+    void markAllAsRead_userIsolation() throws Exception {
+        authenticateAs(1L, "student01");
+        mockMvc.perform(put("/notifications/read-all"))
+                .andExpect(status().isOk());
+
+        authenticateAs(2L, "student02");
+        mockMvc.perform(put("/notifications/read-all"))
+                .andExpect(status().isOk());
+
+        verify(notificationService).markAllAsRead(eq(1L));
+        verify(notificationService).markAllAsRead(eq(2L));
     }
 }

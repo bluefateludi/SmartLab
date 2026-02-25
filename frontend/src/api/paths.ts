@@ -23,6 +23,11 @@ export const USER_API_PATHS = {
   myStats: '/users/my-stats',
 } as const
 
+export const USER_REVIEW_API_PATHS = {
+  pending: '/user-reviews/pending',
+  submit: '/user-reviews',
+} as const
+
 export const LAB_API_PATHS = {
   list: '/labs',
   detail: (id: number) => `/labs/${id}`,
@@ -70,5 +75,5 @@ export const NOTIFICATION_API_PATHS = {
   unreadCount: '/notifications/unread-count',
   markRead: (id: number) => `/notifications/${id}/read`,
   markAllRead: '/notifications/read-all',
+  subscriptions: '/notification-subscriptions',
 } as const
-
