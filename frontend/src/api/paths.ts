@@ -76,4 +76,5 @@ export const NOTIFICATION_API_PATHS = {
   markRead: (id: number) => `/notifications/${id}/read`,
   markAllRead: '/notifications/read-all',
   subscriptions: '/notification-subscriptions',
+  stream: '/notifications/stream',
 } as const

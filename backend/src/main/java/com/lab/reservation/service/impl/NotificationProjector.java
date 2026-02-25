@@ -3,6 +3,7 @@ package com.lab.reservation.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.lab.reservation.entity.*;
 import com.lab.reservation.mapper.*;
+import com.lab.reservation.service.NotificationSseService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -23,6 +24,7 @@ public class NotificationProjector {
     private final UserMapper userMapper;
     private final ReservationMapper reservationMapper;
     private final EquipmentMapper equipmentMapper;
+    private final NotificationSseService notificationSseService;
 
     @Async
     public void project(OrderEvent event) {
@@ -73,6 +75,7 @@ public class NotificationProjector {
             notification.setReadAt(null);
             try {
                 notificationMapper.insert(notification);
+                notificationSseService.push(recipientId);
             } catch (DuplicateKeyException ignored) {
                 // uk_notification_event_user enforces idempotency for repeated projection.
             }

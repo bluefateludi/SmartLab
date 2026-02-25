@@ -16,9 +16,11 @@ import {
 import Sidebar from '@/components/layout/Sidebar.vue'
 import Topbar from '@/components/layout/Topbar.vue'
 import { useOverlayScrollLock } from '@/composables/useOverlayScrollLock'
+import { useSseNotification } from '@/composables/useSseNotification'
 import { useAppStore } from '@/stores/app'
 
 const appStore = useAppStore()
+useSseNotification()
 const collapsed = computed({
   get: () => appStore.sidebarCollapsed,
   set: (value: boolean) => appStore.setSidebarCollapsed(value),
