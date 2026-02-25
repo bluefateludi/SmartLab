@@ -18,6 +18,7 @@ import { RESERVATION_STATUS_LABELS } from '@/constants/reservation'
 import { REVIEW_LIST_TEXT, REVIEW_STATUS_TAG_TYPES } from '@/constants/review'
 import { useScrollAnimation } from '@/composables/useScrollAnimation'
 import { useOverlayScrollLock } from '@/composables/useOverlayScrollLock'
+import { reviewKeys, reservationKeys, orderKeys } from '@/api/query-keys'
 
 const router = useRouter()
 const message = useMessage()
@@ -84,7 +85,9 @@ const { mutate: doSubmitReview, isPending: submitting } = useMutation({
     showModal.value = false
     reviewTarget.value = null
     reviewComment.value = ''
-    queryClient.invalidateQueries({ queryKey: ['reviews'] })
+    queryClient.invalidateQueries({ queryKey: [...reviewKeys.root] })
+    queryClient.invalidateQueries({ queryKey: [...reservationKeys.root] })
+    queryClient.invalidateQueries({ queryKey: [...orderKeys.root] })
   },
   onError: () => {
     message.error(REVIEW_LIST_TEXT.message.operationFailed)

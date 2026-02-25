@@ -61,6 +61,8 @@ const { data: pageData, isLoading, isError } = useQuery({
   queryKey: ['user-reviews', queryParams],
   queryFn: () => getUserReviewList(queryParams.value).then((r) => r.data.data),
   placeholderData: (prev: unknown) => prev,
+  refetchInterval: 30000,
+  refetchIntervalInBackground: false,
 })
 
 const users = computed(() => pageData.value?.records ?? [])

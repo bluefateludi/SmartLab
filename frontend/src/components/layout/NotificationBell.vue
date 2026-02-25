@@ -46,14 +46,12 @@ const { data: unreadResponse } = useQuery({
   queryKey: computed(() => notificationKeys.unreadCount(currentUserId.value)),
   queryFn: () => getUnreadCount(),
   enabled: computed(() => currentUserId.value !== null),
-  refetchInterval: 60000,
 })
 
 const { data: notifResponse } = useQuery({
   queryKey: computed(() => notificationKeys.list(currentUserId.value)),
   queryFn: () => getNotifications({ page: 1, size: 10 }),
   enabled: computed(() => currentUserId.value !== null),
-  refetchInterval: 60000,
 })
 
 const unreadCount = computed(() => unreadResponse.value?.data?.data ?? 0)

@@ -78,7 +78,6 @@ const { data: unreadResponse } = useQuery({
   queryKey: computed(() => notificationKeys.unreadCount(currentUserId.value)),
   queryFn: () => getUnreadCount(),
   enabled: computed(() => currentUserId.value !== null),
-  refetchInterval: 30000,
 })
 
 const allNotifications = computed(() => pageData.value?.records ?? [])

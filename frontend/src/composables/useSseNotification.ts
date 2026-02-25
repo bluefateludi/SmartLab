@@ -1,12 +1,20 @@
 import { watch, computed, onUnmounted } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useAuthStore } from '@/stores/auth'
-import { notificationKeys } from '@/api/query-keys'
+import {
+  notificationKeys,
+  reservationKeys,
+  orderKeys,
+  reviewKeys,
+  dashboardKeys,
+} from '@/api/query-keys'
 import { NOTIFICATION_API_PATHS } from '@/api/paths'
 
 const INITIAL_DELAY_MS = 1000
 const MAX_DELAY_MS = 60000
+const SLOW_RECONNECT_MS = 60000
 const MAX_CONSECUTIVE_FAILURES = 5
+const DEBOUNCE_MS = 300
 
 let eventSource: EventSource | null = null
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
@@ -29,6 +37,21 @@ export function useSseNotification() {
   const queryClient = useQueryClient()
   const currentUserId = computed(() => authStore.user?.id ?? null)
 
+  let debounceTimer: ReturnType<typeof setTimeout> | null = null
+
+  function invalidateAll() {
+    queryClient.invalidateQueries({ queryKey: notificationKeys.root(currentUserId.value) })
+    queryClient.invalidateQueries({ queryKey: [...reservationKeys.root] })
+    queryClient.invalidateQueries({ queryKey: [...orderKeys.root] })
+    queryClient.invalidateQueries({ queryKey: [...reviewKeys.root] })
+    queryClient.invalidateQueries({ queryKey: [...dashboardKeys.root] })
+  }
+
+  function debouncedInvalidateAll() {
+    if (debounceTimer) clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(invalidateAll, DEBOUNCE_MS)
+  }
+
   function connectSse() {
     if (!authStore.accessToken) return
     disconnectSse()
@@ -37,9 +60,7 @@ export function useSseNotification() {
     const url = `${baseUrl}${NOTIFICATION_API_PATHS.stream}?token=${encodeURIComponent(authStore.accessToken)}`
     eventSource = new EventSource(url)
 
-    eventSource.addEventListener('notification', () => {
-      queryClient.invalidateQueries({ queryKey: notificationKeys.root(currentUserId.value) })
-    })
+    eventSource.addEventListener('notification', debouncedInvalidateAll)
 
     eventSource.onopen = () => {
       resetBackoff()
@@ -50,7 +71,10 @@ export function useSseNotification() {
       consecutiveFailures++
 
       if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
-        resetBackoff()
+        reconnectTimer = setTimeout(() => {
+          resetBackoff()
+          connectSse()
+        }, SLOW_RECONNECT_MS)
         return
       }
 
@@ -60,6 +84,10 @@ export function useSseNotification() {
   }
 
   function disconnectSse() {
+    if (debounceTimer) {
+      clearTimeout(debounceTimer)
+      debounceTimer = null
+    }
     if (reconnectTimer) {
       clearTimeout(reconnectTimer)
       reconnectTimer = null
