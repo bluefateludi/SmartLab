@@ -21,6 +21,12 @@ vi.mock('@/api/modules/reservation', () => ({
   createReservation: (...args: unknown[]) => mockCreateReservation(...args),
 }))
 
+const mockInvalidateQueries = vi.fn()
+
+vi.mock('@tanstack/vue-query', () => ({
+  useQueryClient: () => ({ invalidateQueries: mockInvalidateQueries }),
+}))
+
 const validParams: ReservationCreateParams = {
   equipmentId: 1,
   date: '2026-03-01',
