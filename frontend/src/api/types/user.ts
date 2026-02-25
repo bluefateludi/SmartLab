@@ -10,7 +10,7 @@ export interface UserInfo {
   role: UserRole
   department: string
   creditScore: number
-  status: 'active' | 'disabled'
+  status: 'pending' | 'active' | 'disabled'
   createdAt: string
   permissions?: string[]
 }

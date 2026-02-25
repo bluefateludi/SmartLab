@@ -1,6 +1,7 @@
 package com.lab.reservation.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.lab.reservation.common.ErrorCode;
 import com.lab.reservation.common.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -46,7 +47,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
                     if (!userDetails.isEnabled()) {
-                        sendError(response, 1002, "账号已被禁用");
+                        sendNonActiveError(response, userDetails);
                         return;
                     }
 
@@ -76,5 +77,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(objectMapper.writeValueAsString(Result.error(code, message)));
+    }
+
+    private void sendNonActiveError(HttpServletResponse response, UserDetails userDetails) throws IOException {
+        if (userDetails instanceof LoginUser) {
+            String status = ((LoginUser) userDetails).getUser().getStatus();
+            if ("pending".equals(status)) {
+                sendError(response, ErrorCode.USER_PENDING_APPROVAL.getCode(),
+                        ErrorCode.USER_PENDING_APPROVAL.getMessage());
+                return;
+            }
+        }
+        sendError(response, ErrorCode.USER_DISABLED.getCode(), ErrorCode.USER_DISABLED.getMessage());
     }
 }

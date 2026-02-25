@@ -19,10 +19,13 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+
+    private static final Set<String> ALLOWED_REGISTER_ROLES = Set.of("student", "teacher");
 
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
@@ -37,7 +40,11 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessException(ErrorCode.USER_LOGIN_FAILED);
         }
 
-        if ("disabled".equals(user.getStatus())) {
+        if ("pending".equals(user.getStatus())) {
+            throw new BusinessException(ErrorCode.USER_PENDING_APPROVAL);
+        }
+
+        if (!"active".equals(user.getStatus())) {
             throw new BusinessException(ErrorCode.USER_DISABLED);
         }
 
@@ -65,11 +72,15 @@ public class AuthServiceImpl implements AuthService {
         user.setRealName(request.getRealName());
         user.setEmail(request.getEmail());
         user.setPhone(request.getPhone());
-        user.setRole(request.getRole().toLowerCase());
+        String role = request.getRole() != null ? request.getRole().toLowerCase() : "student";
+        if (!ALLOWED_REGISTER_ROLES.contains(role)) {
+            role = "student";
+        }
+        user.setRole(role);
         user.setDepartment(request.getDepartment());
         user.setStudentId(request.getStudentId());
         user.setCreditScore(100);
-        user.setStatus("active");
+        user.setStatus("pending");
         userMapper.insert(user);
     }
 
@@ -86,7 +97,7 @@ public class AuthServiceImpl implements AuthService {
 
         Long userId = jwtUtil.getUserIdFromToken(refreshToken);
         User user = userMapper.selectById(userId);
-        if (user == null || "disabled".equals(user.getStatus())) {
+        if (user == null || !"active".equals(user.getStatus())) {
             throw new BusinessException(ErrorCode.UNAUTHORIZED);
         }
 

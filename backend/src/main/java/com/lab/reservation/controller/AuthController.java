@@ -28,7 +28,7 @@ public class AuthController {
         return Result.success(authService.login(request));
     }
 
-    @Operation(summary = "用户注册", description = "注册新用户账号，需提供用户名、密码、真实姓名、邮箱、手机号等信息")
+    @Operation(summary = "用户注册", description = "注册新用户账号后状态为待审核，需管理员审核通过后方可登录")
     @PostMapping("/register")
     public Result<Void> register(@RequestBody @Valid AuthDTO.RegisterRequest request) {
         authService.register(request);

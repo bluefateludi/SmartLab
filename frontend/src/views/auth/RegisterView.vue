@@ -85,7 +85,7 @@ async function handleSubmit() {
       department: model.department,
       studentId: showStudentId.value ? model.studentId : undefined,
     })
-    message.success('注册成功，请登录')
+    message.success('注册成功，待管理员审核后可登录')
     router.push('/login')
   } catch (error) {
     message.error(error instanceof Error ? error.message : '注册失败')
@@ -105,7 +105,7 @@ async function handleSubmit() {
             <span class="text-black text-2xl font-black">C</span>
           </div>
           <h2 class="text-2xl font-black uppercase tracking-tight text-white">Join Us</h2>
-          <p class="text-white/70 mt-2 text-sm font-mono leading-relaxed">注册即可预约实验室设备</p>
+          <p class="text-white/70 mt-2 text-sm font-mono leading-relaxed">注册后需管理员审核</p>
         </div>
         <div class="space-y-4">
           <div class="flex items-start gap-3">
@@ -123,7 +123,7 @@ async function handleSubmit() {
             </div>
             <div>
               <p class="font-black text-sm text-white">快速上手</p>
-              <p class="text-white/60 text-xs font-mono">注册后即可浏览与预约</p>
+              <p class="text-white/60 text-xs font-mono">审核通过后即可登录使用</p>
             </div>
           </div>
           <div class="flex items-start gap-3">

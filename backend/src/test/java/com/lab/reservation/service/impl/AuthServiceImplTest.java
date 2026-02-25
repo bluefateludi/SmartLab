@@ -123,6 +123,21 @@ class AuthServiceImplTest {
         assertEquals(ErrorCode.USER_DISABLED.getCode(), ex.getCode());
     }
 
+    @Test
+    @DisplayName("login - pending user throws USER_PENDING_APPROVAL")
+    void login_pendingUser() {
+        activeUser.setStatus("pending");
+        AuthDTO.LoginRequest request = new AuthDTO.LoginRequest();
+        request.setUsername("testuser");
+        request.setPassword("password123");
+
+        when(userMapper.selectOne(any())).thenReturn(activeUser);
+        when(passwordEncoder.matches("password123", "encoded_password")).thenReturn(true);
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> authService.login(request));
+        assertEquals(ErrorCode.USER_PENDING_APPROVAL.getCode(), ex.getCode());
+    }
+
     // ---- register ----
 
     @Test
@@ -147,7 +162,7 @@ class AuthServiceImplTest {
                 "newuser".equals(user.getUsername()) &&
                 "encoded_new".equals(user.getPassword()) &&
                 "student".equals(user.getRole()) &&
-                "active".equals(user.getStatus()) &&
+                "pending".equals(user.getStatus()) &&
                 user.getCreditScore() == 100
         ));
     }
@@ -168,6 +183,73 @@ class AuthServiceImplTest {
 
         BusinessException ex = assertThrows(BusinessException.class, () -> authService.register(request));
         assertEquals(ErrorCode.USERNAME_EXISTS.getCode(), ex.getCode());
+    }
+
+    @Test
+    @DisplayName("register - admin role is rejected and forced to student")
+    void register_adminRoleForcedToStudent() {
+        AuthDTO.RegisterRequest request = new AuthDTO.RegisterRequest();
+        request.setUsername("attacker");
+        request.setPassword("password123");
+        request.setRealName("Attacker");
+        request.setEmail("attacker@example.com");
+        request.setPhone("13900139001");
+        request.setRole("admin");
+        request.setDepartment("CS");
+        request.setStudentId("2024999");
+
+        when(userMapper.selectCount(any())).thenReturn(0L);
+        when(passwordEncoder.encode("password123")).thenReturn("encoded_pw");
+        when(userMapper.insert(any(User.class))).thenReturn(1);
+
+        assertDoesNotThrow(() -> authService.register(request));
+        verify(userMapper).insert(argThat(user ->
+                "student".equals(user.getRole())
+        ));
+    }
+
+    @Test
+    @DisplayName("register - teacher role is allowed")
+    void register_teacherRoleAllowed() {
+        AuthDTO.RegisterRequest request = new AuthDTO.RegisterRequest();
+        request.setUsername("teacher1");
+        request.setPassword("password123");
+        request.setRealName("Teacher");
+        request.setEmail("teacher@example.com");
+        request.setPhone("13900139002");
+        request.setRole("TEACHER");
+        request.setDepartment("Physics");
+
+        when(userMapper.selectCount(any())).thenReturn(0L);
+        when(passwordEncoder.encode("password123")).thenReturn("encoded_pw");
+        when(userMapper.insert(any(User.class))).thenReturn(1);
+
+        assertDoesNotThrow(() -> authService.register(request));
+        verify(userMapper).insert(argThat(user ->
+                "teacher".equals(user.getRole())
+        ));
+    }
+
+    @Test
+    @DisplayName("register - unknown role is forced to student")
+    void register_unknownRoleForcedToStudent() {
+        AuthDTO.RegisterRequest request = new AuthDTO.RegisterRequest();
+        request.setUsername("unknown");
+        request.setPassword("password123");
+        request.setRealName("Unknown");
+        request.setEmail("unknown@example.com");
+        request.setPhone("13900139003");
+        request.setRole("superuser");
+        request.setDepartment("CS");
+
+        when(userMapper.selectCount(any())).thenReturn(0L);
+        when(passwordEncoder.encode("password123")).thenReturn("encoded_pw");
+        when(userMapper.insert(any(User.class))).thenReturn(1);
+
+        assertDoesNotThrow(() -> authService.register(request));
+        verify(userMapper).insert(argThat(user ->
+                "student".equals(user.getRole())
+        ));
     }
 
     // ---- refreshToken ----
@@ -216,6 +298,22 @@ class AuthServiceImplTest {
     @DisplayName("refreshToken - disabled user throws UNAUTHORIZED")
     void refreshToken_disabledUser() {
         activeUser.setStatus("disabled");
+        Claims claims = mock(Claims.class);
+        when(claims.get("type", String.class)).thenReturn("refresh");
+
+        when(jwtUtil.validateToken("valid_refresh")).thenReturn(true);
+        when(jwtUtil.parseToken("valid_refresh")).thenReturn(claims);
+        when(jwtUtil.getUserIdFromToken("valid_refresh")).thenReturn(1L);
+        when(userMapper.selectById(1L)).thenReturn(activeUser);
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> authService.refreshToken("valid_refresh"));
+        assertEquals(ErrorCode.UNAUTHORIZED.getCode(), ex.getCode());
+    }
+
+    @Test
+    @DisplayName("refreshToken - pending user throws UNAUTHORIZED")
+    void refreshToken_pendingUser() {
+        activeUser.setStatus("pending");
         Claims claims = mock(Claims.class);
         when(claims.get("type", String.class)).thenReturn("refresh");
 

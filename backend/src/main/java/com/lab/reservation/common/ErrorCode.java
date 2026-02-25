@@ -12,11 +12,13 @@ public enum ErrorCode {
     NOT_FOUND(404, "请求的资源不存在"),
     INTERNAL_ERROR(500, "服务器内部错误"),
 
-    // User module 1001-1004
+    // User module 1001-1006
     USER_LOGIN_FAILED(1001, "用户名或密码错误"),
     USER_DISABLED(1002, "账号已被禁用"),
     CAPTCHA_ERROR(1003, "验证码错误"),
     USERNAME_EXISTS(1004, "用户名已存在"),
+    USER_PENDING_APPROVAL(1005, "账号待管理员审核"),
+    USER_REVIEW_STATUS_INVALID(1006, "仅待审核用户可执行审核操作"),
 
     // Equipment module 2001-2003
     EQUIPMENT_NOT_FOUND(2001, "设备不存在"),

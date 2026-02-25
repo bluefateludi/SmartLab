@@ -1,6 +1,6 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios'
 import type { ApiResponse } from './types/common'
-import { getErrorMessage } from '@/utils/error-codes'
+import { BusinessError, getErrorMessage } from '@/utils/error-codes'
 import { useAuthStore } from '@/stores/auth'
 import { AUTH_NON_REFRESH_PATHS } from './paths'
 
@@ -41,7 +41,7 @@ client.interceptors.response.use(
   (response) => {
     const data = response.data as ApiResponse
     if (data.code !== undefined && data.code !== 0 && data.code !== 200) {
-      return Promise.reject(new Error(data.message || getErrorMessage(data.code)))
+      return Promise.reject(new BusinessError(data.code, data.message || getErrorMessage(data.code)))
     }
     return response
   },

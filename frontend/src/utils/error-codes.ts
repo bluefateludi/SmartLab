@@ -18,6 +18,8 @@ const ERROR_MESSAGES: Record<number, string> = {
   1002: '账号已被禁用',
   1003: '验证码错误',
   1004: '用户名已存在',
+  1005: '账号待管理员审核',
+  1006: '仅待审核用户可执行审核操作',
 
   2001: '设备不存在',
   2002: '设备当前不可用',
@@ -31,6 +33,14 @@ const ERROR_MESSAGES: Record<number, string> = {
 
   4001: '实验室不存在',
   4002: '实验室已关闭',
+}
+
+export class BusinessError extends Error {
+  code: number
+  constructor(code: number, message?: string) {
+    super(message || ERROR_MESSAGES[code] || '未知错误')
+    this.code = code
+  }
 }
 
 export function getErrorMessage(code: number): string {

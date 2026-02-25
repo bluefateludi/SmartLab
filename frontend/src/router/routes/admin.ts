@@ -85,6 +85,12 @@ const adminRoutes: RouteRecordRaw[] = [
         meta: { title: '用户管理' },
       },
       {
+        path: 'user-reviews',
+        name: 'UserReview',
+        component: () => import('@/views/user/UserReviewView.vue'),
+        meta: { title: '用户审核' },
+      },
+      {
         path: 'users/:id/credit',
         name: 'CreditManage',
         component: () => import('@/views/user/CreditManageView.vue'),

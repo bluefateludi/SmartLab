@@ -26,7 +26,7 @@ public class UserVO {
     private String department;
     @Schema(description = "信用积分", example = "100")
     private Integer creditScore;
-    @Schema(description = "账号状态(active/disabled)", example = "active")
+    @Schema(description = "账号状态(active/pending/disabled)", example = "active")
     private String status;
     @Schema(description = "创建时间", example = "2026-01-01 00:00:00")
     private String createdAt;

@@ -29,6 +29,19 @@ const commonRoutes: RouteRecordRaw[] = [
     ],
   },
   {
+    path: '/pending-approval',
+    component: () => import('@/layouts/BlankLayout.vue'),
+    meta: { guest: true, scrollMode: SCROLL_MODE.WINDOW_SCROLL },
+    children: [
+      {
+        path: '',
+        name: 'PendingApproval',
+        component: () => import('@/views/auth/PendingApprovalView.vue'),
+        meta: { title: '账号审核中', guest: true },
+      },
+    ],
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: () => import('@/layouts/BlankLayout.vue'),

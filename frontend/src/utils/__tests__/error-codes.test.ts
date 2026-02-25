@@ -43,6 +43,14 @@ describe('getErrorMessage', () => {
     it('returns message for 1004 (username exists)', () => {
       expect(getErrorMessage(1004)).toBe('\u7528\u6237\u540d\u5df2\u5b58\u5728')
     })
+
+    it('returns message for 1005 (pending review)', () => {
+      expect(getErrorMessage(1005)).toBe('\u8d26\u53f7\u5f85\u7ba1\u7406\u5458\u5ba1\u6838')
+    })
+
+    it('returns message for 1006 (review status invalid)', () => {
+      expect(getErrorMessage(1006)).toBe('\u4ec5\u5f85\u5ba1\u6838\u7528\u6237\u53ef\u6267\u884c\u5ba1\u6838\u64cd\u4f5c')
+    })
   })
 
   describe('business error codes - equipment module', () => {

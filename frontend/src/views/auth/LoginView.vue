@@ -11,12 +11,14 @@ import {
   type FormRules,
 } from 'naive-ui'
 import { CalendarOutline, ShieldCheckmarkOutline, PulseOutline } from '@vicons/ionicons5'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
+import { BusinessError } from '@/utils/error-codes'
 
 const formRef = ref<FormInst | null>(null)
 const loading = ref(false)
 const { login } = useAuth()
+const router = useRouter()
 
 const model = reactive({
   username: '',
@@ -38,8 +40,10 @@ async function handleSubmit() {
   loading.value = true
   try {
     await login({ username: model.username, password: model.password })
-  } catch {
-    // error handled in useAuth
+  } catch (error) {
+    if (error instanceof BusinessError && error.code === 1005) {
+      router.push('/pending-approval')
+    }
   } finally {
     loading.value = false
   }
