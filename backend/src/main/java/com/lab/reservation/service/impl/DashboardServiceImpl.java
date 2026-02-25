@@ -9,6 +9,7 @@ import com.lab.reservation.mapper.UserMapper;
 import com.lab.reservation.service.DashboardService;
 import com.lab.reservation.vo.DashboardVO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -25,30 +26,25 @@ public class DashboardServiceImpl implements DashboardService {
     private final UserMapper userMapper;
 
     @Override
+    @Cacheable(cacheNames = "dashboardStatistics", key = "'global'")
     public DashboardVO getStatistics() {
         DashboardVO vo = new DashboardVO();
 
-        // Equipment counts
-        Long totalEquipment = equipmentMapper.selectCount(null);
-        vo.setTotalEquipment(totalEquipment != null ? totalEquipment : 0);
+        // Single equipment query: derive total/available/status/category in-memory
+        List<Equipment> equipmentSnapshot = equipmentMapper.selectList(
+                new LambdaQueryWrapper<Equipment>()
+                        .select(Equipment::getStatus, Equipment::getCategory));
+        if (equipmentSnapshot == null) equipmentSnapshot = Collections.emptyList();
 
-        Long availableEquipment = equipmentMapper.selectCount(
-                new LambdaQueryWrapper<Equipment>().eq(Equipment::getStatus, "available"));
-        vo.setAvailableEquipment(availableEquipment != null ? availableEquipment : 0);
-
-        // Equipment by status
-        List<Equipment> allEquipment = equipmentMapper.selectList(
-                new LambdaQueryWrapper<Equipment>().select(Equipment::getStatus));
-        Map<String, Long> statusMap = allEquipment.stream()
+        Map<String, Long> statusMap = equipmentSnapshot.stream()
                 .collect(Collectors.groupingBy(
                         e -> e.getStatus() != null ? e.getStatus() : "unknown",
                         Collectors.counting()));
         vo.setEquipmentByStatus(statusMap);
+        vo.setTotalEquipment(statusMap.values().stream().mapToLong(Long::longValue).sum());
+        vo.setAvailableEquipment(statusMap.getOrDefault("available", 0L));
 
-        // Equipment by category
-        List<Equipment> allEquipmentWithCategory = equipmentMapper.selectList(
-                new LambdaQueryWrapper<Equipment>().select(Equipment::getCategory));
-        Map<String, Long> categoryMap = allEquipmentWithCategory.stream()
+        Map<String, Long> categoryMap = equipmentSnapshot.stream()
                 .filter(e -> e.getCategory() != null)
                 .collect(Collectors.groupingBy(Equipment::getCategory, Collectors.counting()));
         List<DashboardVO.CategoryItem> categoryItems = categoryMap.entrySet().stream()

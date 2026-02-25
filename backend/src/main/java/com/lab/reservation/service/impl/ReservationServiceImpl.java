@@ -29,7 +29,13 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -76,9 +82,7 @@ public class ReservationServiceImpl implements ReservationService {
         wrapper.orderByDesc(Reservation::getCreatedAt);
 
         Page<Reservation> result = reservationMapper.selectPage(pageParam, wrapper);
-        List<ReservationVO> records = result.getRecords().stream()
-                .map(this::toVO)
-                .collect(Collectors.toList());
+        List<ReservationVO> records = toVOList(result.getRecords());
 
         return new PageResult<>(records, result.getTotal(), result.getCurrent(),
                 result.getSize(), result.getPages());
@@ -97,7 +101,7 @@ public class ReservationServiceImpl implements ReservationService {
             throw new BusinessException(ErrorCode.FORBIDDEN);
         }
 
-        return toVO(reservation);
+        return buildReservationVO(reservation);
     }
 
     @Override
@@ -187,7 +191,7 @@ public class ReservationServiceImpl implements ReservationService {
         // Create order event
         orderService.addEvent(reservation.getId(), "submit", user.getRealName(), "提交预约申请");
 
-        return toVO(reservation);
+        return buildReservationVO(reservation);
     }
 
     @Override
@@ -236,7 +240,7 @@ public class ReservationServiceImpl implements ReservationService {
         } catch (DuplicateKeyException ex) {
             throw new BusinessException(ErrorCode.TIME_SLOT_CONFLICT);
         }
-        return toVO(reservation);
+        return buildReservationVO(reservation);
     }
 
     @Override
@@ -413,7 +417,41 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
-    private ReservationVO toVO(Reservation reservation) {
+    private ReservationVO buildReservationVO(Reservation reservation) {
+        return toVOList(Collections.singletonList(reservation)).get(0);
+    }
+
+    private List<ReservationVO> toVOList(List<Reservation> reservations) {
+        if (reservations == null || reservations.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        Set<Long> userIds = new LinkedHashSet<>();
+        Set<Long> equipmentIds = new LinkedHashSet<>();
+        for (Reservation r : reservations) {
+            if (r.getUserId() != null) userIds.add(r.getUserId());
+            if (r.getReviewerId() != null) userIds.add(r.getReviewerId());
+            if (r.getEquipmentId() != null) equipmentIds.add(r.getEquipmentId());
+        }
+
+        Map<Long, User> userMap = userIds.isEmpty() ? Collections.emptyMap()
+                : userMapper.selectBatchIds(userIds).stream()
+                    .collect(Collectors.toMap(User::getId, Function.identity(), (a, b) -> a));
+        Map<Long, Equipment> equipMap = equipmentIds.isEmpty() ? Collections.emptyMap()
+                : equipmentMapper.selectBatchIds(equipmentIds).stream()
+                    .collect(Collectors.toMap(Equipment::getId, Function.identity(), (a, b) -> a));
+        Set<Long> labIds = equipMap.values().stream()
+                .map(Equipment::getLabId).filter(Objects::nonNull)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Map<Long, Lab> labMap = labIds.isEmpty() ? Collections.emptyMap()
+                : labMapper.selectBatchIds(labIds).stream()
+                    .collect(Collectors.toMap(Lab::getId, Function.identity(), (a, b) -> a));
+
+        return reservations.stream().map(r -> toVO(r, userMap, equipMap, labMap)).collect(Collectors.toList());
+    }
+
+    private ReservationVO toVO(Reservation reservation, Map<Long, User> userMap,
+                               Map<Long, Equipment> equipMap, Map<Long, Lab> labMap) {
         ReservationVO vo = new ReservationVO();
         vo.setId(reservation.getId());
         vo.setUserId(reservation.getUserId());
@@ -430,35 +468,18 @@ public class ReservationServiceImpl implements ReservationService {
         vo.setCreatedAt(ConvertUtil.formatDateTime(reservation.getCreatedAt()));
         vo.setUpdatedAt(ConvertUtil.formatDateTime(reservation.getUpdatedAt()));
 
-        // Enrich user name
-        if (reservation.getUserId() != null) {
-            User user = userMapper.selectById(reservation.getUserId());
-            if (user != null) {
-                vo.setUserName(user.getRealName());
-            }
+        User user = reservation.getUserId() != null ? userMap.get(reservation.getUserId()) : null;
+        if (user != null) vo.setUserName(user.getRealName());
+
+        Equipment equipment = reservation.getEquipmentId() != null ? equipMap.get(reservation.getEquipmentId()) : null;
+        if (equipment != null) {
+            vo.setEquipmentName(equipment.getName());
+            Lab lab = equipment.getLabId() != null ? labMap.get(equipment.getLabId()) : null;
+            if (lab != null) vo.setLabName(lab.getName());
         }
 
-        // Enrich equipment name and lab name
-        if (reservation.getEquipmentId() != null) {
-            Equipment equipment = equipmentMapper.selectById(reservation.getEquipmentId());
-            if (equipment != null) {
-                vo.setEquipmentName(equipment.getName());
-                if (equipment.getLabId() != null) {
-                    Lab lab = labMapper.selectById(equipment.getLabId());
-                    if (lab != null) {
-                        vo.setLabName(lab.getName());
-                    }
-                }
-            }
-        }
-
-        // Enrich reviewer name
-        if (reservation.getReviewerId() != null) {
-            User reviewer = userMapper.selectById(reservation.getReviewerId());
-            if (reviewer != null) {
-                vo.setReviewerName(reviewer.getRealName());
-            }
-        }
+        User reviewer = reservation.getReviewerId() != null ? userMap.get(reservation.getReviewerId()) : null;
+        if (reviewer != null) vo.setReviewerName(reviewer.getRealName());
 
         return vo;
     }

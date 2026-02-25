@@ -5,20 +5,21 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import java.util.List;
+import javax.annotation.PreDestroy;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
 public class NotificationSseServiceImpl implements NotificationSseService {
 
-    private final Map<Long, List<SseEmitter>> emitters = new ConcurrentHashMap<>();
+    private static final long SSE_TIMEOUT_MS = 300_000L;
+
+    private final Map<Long, Set<SseEmitter>> emitters = new ConcurrentHashMap<>();
     private final ScheduledExecutorService heartbeatScheduler =
             Executors.newSingleThreadScheduledExecutor(r -> {
                 Thread t = new Thread(r, "sse-heartbeat");
@@ -26,31 +27,16 @@ public class NotificationSseServiceImpl implements NotificationSseService {
                 return t;
             });
 
+    public NotificationSseServiceImpl() {
+        heartbeatScheduler.scheduleAtFixedRate(this::sendHeartbeatToAll, 30, 30, TimeUnit.SECONDS);
+    }
+
     @Override
     public SseEmitter subscribe(Long userId) {
-        SseEmitter emitter = new SseEmitter(300_000L);
-        emitters.computeIfAbsent(userId, k -> new CopyOnWriteArrayList<>()).add(emitter);
+        SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
+        emitters.computeIfAbsent(userId, k -> ConcurrentHashMap.newKeySet()).add(emitter);
 
-        // Schedule heartbeat every 30s to keep connection alive through reverse proxies
-        ScheduledFuture<?> heartbeat = heartbeatScheduler.scheduleAtFixedRate(() -> {
-            try {
-                emitter.send(SseEmitter.event().comment("heartbeat"));
-            } catch (Exception e) {
-                // emitter is dead; onCompletion/onError callback will handle cleanup
-            }
-        }, 30, 30, TimeUnit.SECONDS);
-
-        Runnable cleanup = () -> {
-            heartbeat.cancel(false);
-            List<SseEmitter> list = emitters.get(userId);
-            if (list != null) {
-                list.remove(emitter);
-                if (list.isEmpty()) {
-                    // Atomic conditional remove: only removes if the value is still the same empty list instance
-                    emitters.remove(userId, list);
-                }
-            }
-        };
+        Runnable cleanup = () -> removeEmitter(userId, emitter);
         emitter.onCompletion(cleanup);
         emitter.onTimeout(cleanup);
         emitter.onError(e -> cleanup.run());
@@ -60,22 +46,46 @@ public class NotificationSseServiceImpl implements NotificationSseService {
 
     @Override
     public void push(Long userId) {
-        List<SseEmitter> list = emitters.get(userId);
-        if (list == null || list.isEmpty()) {
-            return;
-        }
-        for (SseEmitter emitter : list) {
+        Set<SseEmitter> userEmitters = emitters.get(userId);
+        if (userEmitters == null || userEmitters.isEmpty()) return;
+        for (SseEmitter emitter : userEmitters) {
             try {
                 emitter.send(SseEmitter.event().name("notification").data("new"));
             } catch (Exception e) {
-                log.warn("Failed to push SSE event to userId={}: {}", userId, e.getMessage());
-                list.remove(emitter);
-                try {
-                    emitter.complete();
-                } catch (Exception ignored) {
-                    // already completed or timed out
-                }
+                log.warn("Failed to push SSE to userId={}: {}", userId, e.getMessage());
+                removeEmitter(userId, emitter);
+                safeComplete(emitter);
             }
         }
+    }
+
+    private void sendHeartbeatToAll() {
+        emitters.forEach((userId, userEmitters) -> {
+            for (SseEmitter emitter : userEmitters) {
+                try {
+                    emitter.send(SseEmitter.event().comment("heartbeat"));
+                } catch (Exception e) {
+                    removeEmitter(userId, emitter);
+                    safeComplete(emitter);
+                }
+            }
+        });
+    }
+
+    private void removeEmitter(Long userId, SseEmitter emitter) {
+        Set<SseEmitter> userEmitters = emitters.get(userId);
+        if (userEmitters != null) {
+            userEmitters.remove(emitter);
+            if (userEmitters.isEmpty()) emitters.remove(userId, userEmitters);
+        }
+    }
+
+    private void safeComplete(SseEmitter emitter) {
+        try { emitter.complete(); } catch (Exception ignored) {}
+    }
+
+    @PreDestroy
+    public void shutdown() {
+        heartbeatScheduler.shutdown();
     }
 }
