@@ -377,13 +377,30 @@ function getUserInitial(name: string): string {
               </div>
               <!-- Content Card -->
               <div class="flex-1 pb-4">
-                <p class="text-sm font-black text-nb">{{ reservation.equipmentName }}</p>
-                <p class="text-xs text-nb-secondary mt-0.5 font-mono">
-                  {{ reservation.startTime }} - {{ reservation.endTime }} | {{ reservation.userName }}
-                </p>
-                <NTag :type="statusTagType(reservation.status)" size="small" class="mt-1.5" :bordered="false">
-                  {{ statusLabel(reservation.status) }}
-                </NTag>
+                <div class="border-2 border-nb rounded-none p-3 bg-surface">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm font-black text-nb">{{ reservation.equipmentName }}</p>
+                    <NTag :type="statusTagType(reservation.status)" size="small" :bordered="false">
+                      {{ statusLabel(reservation.status) }}
+                    </NTag>
+                  </div>
+                  <div class="flex items-center gap-3 mt-1.5 text-xs text-nb-secondary font-mono flex-wrap">
+                    <span>{{ reservation.startTime }} - {{ reservation.endTime }}</span>
+                    <span class="border-l border-nb pl-3">{{ reservation.labName }}</span>
+                    <span class="border-l border-nb pl-3">{{ reservation.userName }}</span>
+                    <span v-if="reservation.participants" class="border-l border-nb pl-3">{{ reservation.participants }}人参与</span>
+                  </div>
+                  <p v-if="reservation.purpose" class="text-xs text-nb-secondary/70 mt-1.5 font-mono">
+                    用途：{{ reservation.purpose }}
+                  </p>
+                  <p v-if="reservation.remark" class="text-xs text-nb-secondary/70 mt-1 font-mono truncate">
+                    备注：{{ reservation.remark }}
+                  </p>
+                  <p v-if="reservation.reviewerName" class="text-xs text-nb-secondary/70 mt-1 font-mono">
+                    审核人：{{ reservation.reviewerName }}
+                    <span v-if="reservation.reviewComment"> · {{ reservation.reviewComment }}</span>
+                  </p>
+                </div>
               </div>
             </div>
           </div>

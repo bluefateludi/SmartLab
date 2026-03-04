@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, h, watch, type Component } from 'vue'
-import { NIcon, NDrawer, NDrawerContent } from 'naive-ui'
+import { computed, ref, watch } from 'vue'
+import { NDrawer, NDrawerContent } from 'naive-ui'
 import { useBreakpoints, breakpointsTailwind } from '@vueuse/core'
 import {
   GridOutline,
@@ -62,20 +62,16 @@ function handleToggleSidebar() {
   }
 }
 
-function renderIcon(icon: Component) {
-  return () => h(NIcon, null, { default: () => h(icon) })
-}
-
 const menuOptions = [
-  { label: '管理面板', key: '/admin/dashboard', icon: renderIcon(GridOutline) },
-  { label: '实验室管理', key: '/admin/labs', icon: renderIcon(FlaskOutline) },
-  { label: '设备管理', key: '/admin/equipment', icon: renderIcon(HardwareChipOutline) },
-  { label: '预约审核', key: '/admin/reviews', icon: renderIcon(CheckmarkDoneOutline) },
-  { label: '预约规则', key: '/admin/rules', icon: renderIcon(ShieldCheckmarkOutline) },
-  { label: '设备状态', key: '/admin/usage', icon: renderIcon(PulseOutline) },
-  { label: '用户管理', key: '/admin/users', icon: renderIcon(PeopleOutline) },
-  { label: '用户审核', key: '/admin/user-reviews', icon: renderIcon(PersonAddOutline) },
-  { label: '消息通知', key: '/admin/notifications', icon: renderIcon(NotificationsOutline) },
+  { label: '管理面板', key: '/admin/dashboard', icon: GridOutline },
+  { label: '实验室管理', key: '/admin/labs', icon: FlaskOutline },
+  { label: '设备管理', key: '/admin/equipment', icon: HardwareChipOutline },
+  { label: '预约审核', key: '/admin/reviews', icon: CheckmarkDoneOutline },
+  { label: '预约规则', key: '/admin/rules', icon: ShieldCheckmarkOutline },
+  { label: '设备状态', key: '/admin/usage', icon: PulseOutline },
+  { label: '用户管理', key: '/admin/users', icon: PeopleOutline },
+  { label: '用户审核', key: '/admin/user-reviews', icon: PersonAddOutline },
+  { label: '消息通知', key: '/admin/notifications', icon: NotificationsOutline },
 ]
 </script>
 

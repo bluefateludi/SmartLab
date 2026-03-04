@@ -64,12 +64,27 @@ const {
 const isLoading = computed(() => reservationLoading.value || orderLoading.value)
 const hasError = computed(() => reservationError.value || reservationId.value <= 0)
 
+const effectiveStatus = computed<ReservationStatus | undefined>(() => {
+  const r = reservation.value
+  if (!r) return undefined
+  const status = r.status
+  if (status !== 'approved' && status !== 'in-use') return status
+
+  const now = new Date()
+  const startDt = new Date(`${r.date}T${r.startTime}:00`)
+  const endDt = new Date(`${r.date}T${r.endTime}:00`)
+
+  if (now >= endDt) return 'completed'
+  if (now >= startDt) return 'in-use'
+  return status
+})
+
 function isReviewOrderStepStatus(status: ReservationStatus): status is ReviewOrderStepStatus {
   return (REVIEW_ORDER_STEP_STATUS as readonly string[]).includes(status)
 }
 
 const orderSteps = computed(() => {
-  const status = reservation.value?.status
+  const status = effectiveStatus.value
   const currentIdx =
     status && isReviewOrderStepStatus(status)
       ? REVIEW_ORDER_STEP_STATUS.indexOf(status)
@@ -110,7 +125,7 @@ const statusBarColor = computed(() => {
     completed: 'bg-[#00b4d8]',
     'in-use': 'bg-[#06d6a0]',
   }
-  return colorMap[reservation.value?.status ?? ''] ?? 'bg-surface-alt'
+  return colorMap[effectiveStatus.value ?? ''] ?? 'bg-surface-alt'
 })
 
 interface InfoItem {
