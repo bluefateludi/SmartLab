@@ -502,3 +502,58 @@ test('S13 regression: 不同用户会话通知内容不同', async ({ page, brow
   }
 })
 
+test('S13 regression: WS 场景下学生通知推送不会污染管理员会话', async ({ page, browser }) => {
+  const state = createNotificationState({
+    initialNotifications: [
+      {
+        userId: ADMIN_USER.id,
+        notifications: [
+          {
+            id: 8201,
+            title: '管理员初始通知',
+            content: '仅管理员会话可见',
+            type: 'system',
+            read: false,
+            reservationId: null,
+            createdAt: '2026-03-07T07:50:00.000Z',
+          },
+        ],
+      },
+    ],
+  })
+
+  await bindIsolationMockApis(page, state, ADMIN_USER)
+  await page.goto('/admin/notifications')
+  await expect(page.getByRole('heading', { name: '消息通知' })).toBeVisible()
+  await expect(page.getByText('管理员初始通知')).toBeVisible()
+  await expect(page.getByText('学生 WS 推送通知')).toHaveCount(0)
+
+  appendNotificationForUser(state, STUDENT_A_USER.id, {
+    title: '学生 WS 推送通知',
+    content: '仅学生会话应接收',
+    type: 'review',
+    read: false,
+    reservationId: 4501,
+    createdAt: '2026-03-07T08:00:00.000Z',
+  })
+  await expect.poll(() => unreadCountForUser(state, STUDENT_A_USER.id)).toBe(1)
+
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '消息通知' })).toBeVisible()
+  await expect(page.getByText('管理员初始通知')).toBeVisible()
+  await expect(page.getByText('学生 WS 推送通知')).toHaveCount(0)
+
+  const studentContext = await browser.newContext({ baseURL: E2E_BASE_URL })
+  try {
+    const studentPage = await studentContext.newPage()
+    await bindIsolationMockApis(studentPage, state, STUDENT_A_USER)
+
+    await studentPage.goto('/notifications')
+    await expect(studentPage.getByRole('heading', { name: '消息通知' })).toBeVisible()
+    await expect(studentPage.getByText('学生 WS 推送通知')).toBeVisible()
+    await expect(studentPage.getByText('仅学生会话应接收')).toBeVisible()
+    await expect(studentPage.getByText('管理员初始通知')).toHaveCount(0)
+  } finally {
+    await studentContext.close()
+  }
+})
