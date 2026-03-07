@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { reactive, computed } from 'vue'
+import { reactive, computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { NInput, NIcon, NPagination, NResult } from 'naive-ui'
+import { NInput, NIcon, NPagination, NResult, NModal, NForm, NFormItem, useMessage, type FormInst, type FormRules } from 'naive-ui'
 import {
   SearchOutline,
   PeopleOutline,
@@ -14,13 +14,14 @@ import {
   ChevronForwardOutline,
 } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
-import { getUserList } from '@/api/modules/user'
+import { getUserList, resetUserPassword } from '@/api/modules/user'
 import type { UserInfo } from '@/api/types/user'
 import type { UserRole } from '@/constants/roles'
 import { refDebounced } from '@vueuse/core'
 import { useScrollAnimation } from '@/composables/useScrollAnimation'
 
 const router = useRouter()
+const message = useMessage()
 useScrollAnimation()
 
 // -- Role config --
@@ -106,6 +107,107 @@ const totalStudents = computed(() => studentData.value?.total ?? 0)
 
 const hasActiveFilters = computed(() => query.role !== null || debouncedKeyword.value)
 
+const resetPasswordFormRef = ref<FormInst | null>(null)
+const showResetPasswordModal = ref(false)
+const resettingPassword = ref(false)
+const generatedTemporaryPassword = ref('')
+const generatedTemporaryPasswordActive = ref(false)
+const resetPasswordModel = reactive({
+  userId: null as number | null,
+  username: '',
+  realName: '',
+  newPassword: '',
+  confirmPassword: '',
+})
+
+const resetPasswordRules: FormRules = {
+  newPassword: [
+    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { min: 6, message: '密码至少 6 个字符', trigger: 'blur' },
+  ],
+  confirmPassword: [
+    { required: true, message: '请确认新密码', trigger: 'blur' },
+    {
+      validator: (_rule, value: string) =>
+        value === resetPasswordModel.newPassword ? true : new Error('两次密码不一致'),
+      trigger: 'blur',
+    },
+  ],
+}
+
+function resetResetPasswordModel() {
+  resetPasswordModel.userId = null
+  resetPasswordModel.username = ''
+  resetPasswordModel.realName = ''
+  resetPasswordModel.newPassword = ''
+  resetPasswordModel.confirmPassword = ''
+  generatedTemporaryPassword.value = ''
+  generatedTemporaryPasswordActive.value = false
+}
+
+function openResetPassword(user: UserInfo) {
+  resetPasswordModel.userId = user.id
+  resetPasswordModel.username = user.username
+  resetPasswordModel.realName = user.realName
+  resetPasswordModel.newPassword = ''
+  resetPasswordModel.confirmPassword = ''
+  generatedTemporaryPassword.value = ''
+  generatedTemporaryPasswordActive.value = false
+  showResetPasswordModal.value = true
+}
+
+function closeResetPasswordModal() {
+  showResetPasswordModal.value = false
+  resetResetPasswordModel()
+}
+
+function generateTemporaryPasswordValue(length = 12): string {
+  const characters = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
+  const randomValues = new Uint32Array(length)
+
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(randomValues)
+  } else {
+    for (let index = 0; index < length; index += 1) {
+      randomValues[index] = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER)
+    }
+  }
+
+  return Array.from(randomValues, (value) => characters[value % characters.length]).join('')
+}
+
+function applyGeneratedTemporaryPassword(password: string) {
+  resetPasswordModel.newPassword = password
+  resetPasswordModel.confirmPassword = password
+  generatedTemporaryPassword.value = password
+  generatedTemporaryPasswordActive.value = true
+}
+
+function isGeneratedTemporaryPassword(): boolean {
+  return generatedTemporaryPasswordActive.value
+    && generatedTemporaryPassword.value.length > 0
+    && resetPasswordModel.newPassword === generatedTemporaryPassword.value
+    && resetPasswordModel.confirmPassword === generatedTemporaryPassword.value
+}
+
+function handleGenerateTemporaryPassword() {
+  applyGeneratedTemporaryPassword(generateTemporaryPasswordValue())
+  message.success('已生成临时密码')
+}
+
+async function copyPasswordToClipboard(password: string): Promise<boolean> {
+  if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+    return false
+  }
+
+  try {
+    await navigator.clipboard.writeText(password)
+    return true
+  } catch {
+    return false
+  }
+}
+
 // -- Helpers --
 function getUserInitial(name: string): string {
   return name ? name.charAt(0) : '?'
@@ -144,6 +246,44 @@ function getFilterButtonClass(value: string | null): string {
   if (value === 'teacher') return `${roleConfig.teacher.activeBg} ${roleConfig.teacher.activeText} border-4 border-nb nb-shadow-4`
   if (value === 'student') return `${roleConfig.student.activeBg} ${roleConfig.student.activeText} border-4 border-nb nb-shadow-4`
   return 'bg-[#06d6a0] text-black border-4 border-nb nb-shadow-4'
+}
+
+async function handleResetPassword() {
+  try {
+    await resetPasswordFormRef.value?.validate()
+  } catch {
+    return
+  }
+
+  if (resetPasswordModel.userId == null) {
+    return
+  }
+
+  const passwordToCopy = resetPasswordModel.newPassword
+  const temporary = isGeneratedTemporaryPassword()
+
+  resettingPassword.value = true
+  try {
+    await resetUserPassword(resetPasswordModel.userId, {
+      newPassword: passwordToCopy,
+      temporary,
+    })
+
+    const copied = await copyPasswordToClipboard(passwordToCopy)
+    if (copied) {
+      message.success(temporary ? '临时密码已重置并复制到剪贴板' : '新密码已重置并复制到剪贴板')
+      closeResetPasswordModal()
+      return
+    }
+
+    message.error(temporary
+      ? '临时密码已重置，但自动复制失败，请先手动复制当前密码'
+      : '新密码已重置，但自动复制失败，请先手动复制当前密码')
+  } catch (error) {
+    message.error(error instanceof Error ? error.message : '重置密码失败')
+  } finally {
+    resettingPassword.value = false
+  }
 }
 </script>
 
@@ -327,6 +467,10 @@ function getFilterButtonClass(value: string | null): string {
         <!-- Info Rows -->
         <div class="space-y-2.5 text-sm font-mono">
           <div class="flex items-center gap-2">
+            <span class="w-14 text-right text-nb-secondary flex-shrink-0 font-black uppercase text-xs">账号</span>
+            <span class="text-nb truncate flex-1 min-w-0">{{ user.username || '-' }}</span>
+          </div>
+          <div class="flex items-center gap-2">
             <span class="w-14 text-right text-nb-secondary flex-shrink-0 font-black uppercase text-xs">
               <NIcon :size="14" class="inline-block align-text-bottom"><BusinessOutline /></NIcon>
               院系
@@ -360,15 +504,24 @@ function getFilterButtonClass(value: string | null): string {
           </div>
         </div>
 
-        <!-- Action Button -->
-        <button
-          class="mt-4 w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-none border-4 border-nb text-sm font-black uppercase transition-all bg-[#ffbe0b] text-black nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]"
-          @click.stop="goCredit(user.id)"
-        >
-          <NIcon :size="16"><StarOutline /></NIcon>
-          信用管理
-          <NIcon :size="14" class="ml-auto"><ChevronForwardOutline /></NIcon>
-        </button>
+        <!-- Action Buttons -->
+        <div class="mt-4 grid grid-cols-1 gap-3">
+          <button
+            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-none border-4 border-nb text-sm font-black uppercase transition-all bg-[#ffbe0b] text-black nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]"
+            @click.stop="goCredit(user.id)"
+          >
+            <NIcon :size="16"><StarOutline /></NIcon>
+            信用管理
+            <NIcon :size="14" class="ml-auto"><ChevronForwardOutline /></NIcon>
+          </button>
+          <button
+            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-none border-4 border-nb text-sm font-black uppercase transition-all bg-[#00b4d8] text-white nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]"
+            @click.stop="openResetPassword(user)"
+          >
+            重置密码
+            <NIcon :size="14" class="ml-auto"><ChevronForwardOutline /></NIcon>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -391,5 +544,57 @@ function getFilterButtonClass(value: string | null): string {
         @update:page="(p) => { query.page = p }"
       />
     </div>
+
+    <NModal v-model:show="showResetPasswordModal" :auto-focus="false" transform-origin="center" class="max-w-md">
+      <div class="bg-surface border-4 border-nb rounded-none nb-shadow-8">
+        <div class="bg-[#00b4d8] border-b-4 border-nb px-6 py-3">
+          <h3 class="font-black text-white uppercase tracking-wide">重置用户密码</h3>
+        </div>
+        <div class="p-6 space-y-4">
+          <div class="border-4 border-nb bg-surface-alt p-3 font-mono text-sm">
+            <p><span class="font-black">用户：</span>{{ resetPasswordModel.realName || '-' }}</p>
+            <p><span class="font-black">账号：</span>{{ resetPasswordModel.username || '-' }}</p>
+          </div>
+          <NForm ref="resetPasswordFormRef" :model="resetPasswordModel" :rules="resetPasswordRules" label-placement="top">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <p class="text-xs font-mono text-nb-secondary">可手动设置密码，或一键生成临时密码。</p>
+              <button
+                type="button"
+                class="bg-[#ffbe0b] text-black border-4 border-nb rounded-none px-4 py-2 font-black uppercase text-xs nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+                @click="handleGenerateTemporaryPassword"
+              >
+                生成临时密码
+              </button>
+            </div>
+            <p v-if="isGeneratedTemporaryPassword()" class="mb-3 border-2 border-nb bg-[#06d6a0]/20 px-3 py-2 text-xs font-mono text-nb">
+              当前输入为系统生成的临时密码，重置成功后会自动复制到剪贴板。
+            </p>
+            <NFormItem path="newPassword" label="新密码">
+              <NInput v-model:value="resetPasswordModel.newPassword" type="password" show-password-on="click" placeholder="请输入至少 6 位的新密码" />
+            </NFormItem>
+            <NFormItem path="confirmPassword" label="确认新密码">
+              <NInput v-model:value="resetPasswordModel.confirmPassword" type="password" show-password-on="click" placeholder="请再次输入新密码" />
+            </NFormItem>
+            <div class="flex gap-3 justify-end">
+              <button
+                type="button"
+                class="bg-surface text-nb border-4 border-nb rounded-none px-5 py-2 font-black uppercase text-sm nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+                @click="closeResetPasswordModal"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                class="bg-[#00b4d8] text-white border-4 border-nb rounded-none px-5 py-2 font-black uppercase text-sm nb-shadow-4 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all disabled:opacity-50"
+                :disabled="resettingPassword"
+                @click="handleResetPassword"
+              >
+                {{ resettingPassword ? '重置中...' : '确认重置' }}
+              </button>
+            </div>
+          </NForm>
+        </div>
+      </div>
+    </NModal>
   </div>
 </template>

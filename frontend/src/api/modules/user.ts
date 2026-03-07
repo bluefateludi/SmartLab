@@ -23,6 +23,10 @@ export function changePassword(params: { oldPassword: string; newPassword: strin
   return client.put<ApiResponse<void>>(USER_API_PATHS.password, params)
 }
 
+export function resetUserPassword(id: number, params: { newPassword: string; temporary?: boolean }) {
+  return client.put<ApiResponse<void>>(USER_API_PATHS.adminPassword(id), params)
+}
+
 export function getCreditRecords(userId: number, params: PageParams) {
   return client.get<PageResponse<CreditRecord>>(USER_API_PATHS.credits(userId), { params })
 }

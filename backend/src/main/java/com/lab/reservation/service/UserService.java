@@ -10,6 +10,7 @@ public interface UserService {
     UserVO updateUser(Long id, UserVO params);
     UserVO updateProfile(Long userId, String realName, String email, String phone);
     void changePassword(Long userId, String oldPassword, String newPassword);
+    void resetPassword(Long adminId, Long userId, String newPassword, boolean temporary);
     UserVO updateAvatar(Long userId, String avatarUrl);
     UserStatsVO getUserStats(Long userId);
 }

@@ -18,6 +18,7 @@ export const USER_API_PATHS = {
   detail: (id: number) => `/users/${id}`,
   profile: '/users/profile',
   password: '/users/password',
+  adminPassword: (id: number) => `/users/${id}/password`,
   avatar: '/users/avatar',
   credits: (userId: number) => `/users/${userId}/credits`,
   myStats: '/users/my-stats',

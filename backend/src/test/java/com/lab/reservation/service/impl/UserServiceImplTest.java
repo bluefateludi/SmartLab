@@ -6,8 +6,10 @@ import com.lab.reservation.common.ErrorCode;
 import com.lab.reservation.common.PageResult;
 import com.lab.reservation.entity.Reservation;
 import com.lab.reservation.entity.User;
+import com.lab.reservation.entity.UserPasswordResetRecord;
 import com.lab.reservation.mapper.ReservationMapper;
 import com.lab.reservation.mapper.UserMapper;
+import com.lab.reservation.mapper.UserPasswordResetRecordMapper;
 import com.lab.reservation.vo.UserStatsVO;
 import com.lab.reservation.vo.UserVO;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +39,9 @@ class UserServiceImplTest {
     private ReservationMapper reservationMapper;
 
     @Mock
+    private UserPasswordResetRecordMapper userPasswordResetRecordMapper;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     @InjectMocks
@@ -58,8 +63,6 @@ class UserServiceImplTest {
         testUser.setCreditScore(100);
         testUser.setStatus("active");
     }
-
-    // ---- getUserList ----
 
     @Test
     @DisplayName("getUserList - returns paginated results")
@@ -95,8 +98,6 @@ class UserServiceImplTest {
         assertEquals(1, result.getRecords().size());
     }
 
-    // ---- getUser ----
-
     @Test
     @DisplayName("getUser - success")
     void getUser_success() {
@@ -117,8 +118,6 @@ class UserServiceImplTest {
         BusinessException ex = assertThrows(BusinessException.class, () -> userService.getUser(999L));
         assertEquals(ErrorCode.NOT_FOUND.getCode(), ex.getCode());
     }
-
-    // ---- updateUser ----
 
     @Test
     @DisplayName("updateUser - success with partial update")
@@ -149,8 +148,6 @@ class UserServiceImplTest {
         BusinessException ex = assertThrows(BusinessException.class, () -> userService.updateUser(999L, params));
         assertEquals(ErrorCode.NOT_FOUND.getCode(), ex.getCode());
     }
-
-    // ---- updateProfile ----
 
     @Test
     @DisplayName("updateProfile - success")
@@ -189,8 +186,6 @@ class UserServiceImplTest {
         assertEquals("test@example.com", result.getEmail());
     }
 
-    // ---- changePassword ----
-
     @Test
     @DisplayName("changePassword - success")
     void changePassword_success() {
@@ -224,7 +219,57 @@ class UserServiceImplTest {
         assertEquals(ErrorCode.NOT_FOUND.getCode(), ex.getCode());
     }
 
-    // ---- getUserStats ----
+    @Test
+    @DisplayName("resetPassword - generated temporary password records audit")
+    void resetPassword_generatedTemporaryPassword() {
+        when(userMapper.selectById(1L)).thenReturn(testUser);
+        when(passwordEncoder.encode("temp123456")).thenReturn("encoded_temp");
+        when(userMapper.updateById(any(User.class))).thenReturn(1);
+        when(userPasswordResetRecordMapper.insert(any(UserPasswordResetRecord.class))).thenReturn(1);
+
+        assertDoesNotThrow(() -> userService.resetPassword(99L, 1L, "temp123456", true));
+        verify(userMapper).updateById(argThat(user -> "encoded_temp".equals(user.getPassword())));
+        verify(userPasswordResetRecordMapper).insert(argThat(record ->
+                record.getUserId().equals(1L)
+                        && record.getAdminId().equals(99L)
+                        && "generated-temp-password".equals(record.getAction())));
+    }
+
+    @Test
+    @DisplayName("resetPassword - manual reset records audit")
+    void resetPassword_manual() {
+        when(userMapper.selectById(1L)).thenReturn(testUser);
+        when(passwordEncoder.encode("manual123")).thenReturn("encoded_manual");
+        when(userMapper.updateById(any(User.class))).thenReturn(1);
+        when(userPasswordResetRecordMapper.insert(any(UserPasswordResetRecord.class))).thenReturn(1);
+
+        assertDoesNotThrow(() -> userService.resetPassword(88L, 1L, "manual123", false));
+        verify(userPasswordResetRecordMapper).insert(argThat(record ->
+                record.getUserId().equals(1L)
+                        && record.getAdminId().equals(88L)
+                        && "manual-reset-password".equals(record.getAction())));
+    }
+
+    @Test
+    @DisplayName("resetPassword - invalid new password throws BAD_REQUEST")
+    void resetPassword_invalidPassword() {
+        when(userMapper.selectById(1L)).thenReturn(testUser);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> userService.resetPassword(99L, 1L, "123", false));
+        assertEquals(400, ex.getCode());
+        assertEquals("新密码至少 6 个字符", ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("resetPassword - user not found throws NOT_FOUND")
+    void resetPassword_userNotFound() {
+        when(userMapper.selectById(999L)).thenReturn(null);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> userService.resetPassword(99L, 999L, "temp123456", true));
+        assertEquals(ErrorCode.NOT_FOUND.getCode(), ex.getCode());
+    }
 
     @Test
     @DisplayName("getUserStats - returns correct stats")

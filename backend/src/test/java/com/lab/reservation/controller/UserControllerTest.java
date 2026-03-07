@@ -190,6 +190,22 @@ class UserControllerTest {
     }
 
     @Test
+    @DisplayName("PUT /users/{id}/password - 200")
+    void resetPassword_success() throws Exception {
+        Map<String, Object> body = new HashMap<>();
+        body.put("newPassword", "temp123456");
+        body.put("temporary", true);
+
+        mockMvc.perform(put("/users/2/password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+
+        verify(userService).resetPassword(1L, 2L, "temp123456", true);
+    }
+
+    @Test
     @DisplayName("GET /users/{userId}/credits - 200")
     void getCreditRecords_success() throws Exception {
         CreditRecordVO vo = new CreditRecordVO();

@@ -7,7 +7,9 @@ import com.lab.reservation.common.ErrorCode;
 import com.lab.reservation.common.PageResult;
 import com.lab.reservation.entity.Reservation;
 import com.lab.reservation.entity.User;
+import com.lab.reservation.entity.UserPasswordResetRecord;
 import com.lab.reservation.mapper.ReservationMapper;
+import com.lab.reservation.mapper.UserPasswordResetRecordMapper;
 import com.lab.reservation.mapper.UserMapper;
 import com.lab.reservation.service.UserService;
 import com.lab.reservation.util.ConvertUtil;
@@ -28,6 +30,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserMapper userMapper;
     private final ReservationMapper reservationMapper;
+    private final UserPasswordResetRecordMapper userPasswordResetRecordMapper;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -126,6 +129,28 @@ public class UserServiceImpl implements UserService {
 
         user.setPassword(passwordEncoder.encode(newPassword));
         userMapper.updateById(user);
+    }
+
+    @Override
+    public void resetPassword(Long adminId, Long userId, String newPassword, boolean temporary) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND);
+        }
+
+        if (newPassword == null || newPassword.trim().length() < 6) {
+            throw new BusinessException(400, "新密码至少 6 个字符");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userMapper.updateById(user);
+
+        UserPasswordResetRecord record = new UserPasswordResetRecord();
+        record.setUserId(userId);
+        record.setAdminId(adminId);
+        record.setAction(temporary ? "generated-temp-password" : "manual-reset-password");
+        record.setComment(temporary ? "管理员生成临时密码并重置用户密码" : "管理员手动设置新密码");
+        userPasswordResetRecordMapper.insert(record);
     }
 
     @Override

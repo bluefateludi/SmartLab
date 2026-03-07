@@ -87,6 +87,18 @@ public class UserController {
         return Result.success();
     }
 
+    @Operation(summary = "重置用户密码(管理员)", description = "管理员为指定用户设置新密码，需要 ADMIN 角色")
+    @PutMapping("/{id}/password")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Result<Void> resetPassword(@Parameter(description = "用户ID") @PathVariable Long id,
+                                      @RequestBody Map<String, Object> body) {
+        Long adminId = SecurityUtil.getCurrentUserId();
+        String newPassword = (String) body.get("newPassword");
+        boolean temporary = Boolean.TRUE.equals(body.get("temporary"));
+        userService.resetPassword(adminId, id, newPassword, temporary);
+        return Result.success();
+    }
+
     @Operation(summary = "获取信用记录", description = "分页查询指定用户的信用积分变动记录")
     @GetMapping("/{userId}/credits")
     public Result<PageResult<CreditRecordVO>> getCreditRecords(
