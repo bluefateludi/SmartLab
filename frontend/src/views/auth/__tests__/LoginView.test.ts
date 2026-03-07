@@ -1,9 +1,9 @@
-import { mount } from '@vue/test-utils'
-import { ref } from 'vue'
+﻿import { mount } from '@vue/test-utils'
 import LoginView from '../LoginView.vue'
 
 const mockLogin = vi.fn()
 const mockPush = vi.fn()
+const mockMessageError = vi.fn()
 
 vi.mock('@/composables/useAuth', () => ({
   useAuth: () => ({ login: mockLogin }),
@@ -25,6 +25,7 @@ vi.mock('naive-ui', () => ({
   NButton: { name: 'NButton', props: ['type', 'block', 'loading'], emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' },
   NCheckbox: { name: 'NCheckbox', template: '<label><slot /></label>', props: ['checked'] },
   NIcon: { name: 'NIcon', template: '<i><slot /></i>', props: ['size', 'color'] },
+  useMessage: () => ({ error: mockMessageError }),
 }))
 
 vi.mock('@vicons/ionicons5', () => ({
@@ -81,4 +82,19 @@ describe('LoginView', () => {
     await vi.dynamicImportSettled()
     expect(mockPush).toHaveBeenCalledWith('/pending-approval')
   })
+
+  it('shows an error message when login fails with invalid credentials', async () => {
+    const { BusinessError } = await import('@/utils/error-codes')
+    mockLogin.mockRejectedValue(new BusinessError(1001, '用户名或密码错误'))
+    const wrapper = createWrapper()
+    const btn = wrapper.findAll('button').find(b => b.text().includes('登录'))
+
+    await btn!.trigger('click')
+    await Promise.resolve()
+
+    expect(mockMessageError).toHaveBeenCalledWith('用户名或密码错误')
+    expect(mockPush).not.toHaveBeenCalled()
+  })
 })
+
+

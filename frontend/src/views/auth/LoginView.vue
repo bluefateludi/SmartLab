@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive } from 'vue'
 import {
   NForm,
@@ -7,6 +7,7 @@ import {
   NButton,
   NCheckbox,
   NIcon,
+  useMessage,
   type FormInst,
   type FormRules,
 } from 'naive-ui'
@@ -19,6 +20,7 @@ const formRef = ref<FormInst | null>(null)
 const loading = ref(false)
 const { login } = useAuth()
 const router = useRouter()
+const message = useMessage()
 
 const model = reactive({
   username: '',
@@ -43,7 +45,9 @@ async function handleSubmit() {
   } catch (error) {
     if (error instanceof BusinessError && error.code === 1005) {
       router.push('/pending-approval')
+      return
     }
+    message.error(error instanceof Error ? error.message : '登录失败，请稍后重试')
   } finally {
     loading.value = false
   }
