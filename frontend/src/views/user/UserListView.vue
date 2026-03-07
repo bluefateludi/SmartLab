@@ -84,8 +84,9 @@ const { data: pageData, isLoading: loading, isError } = useQuery({
   placeholderData: (prev: unknown) => prev,
 })
 
-const users = computed(() => pageData.value?.records ?? [])
+const users = computed(() => (pageData.value?.records ?? []).filter(user => user.status !== 'pending'))
 const total = computed(() => pageData.value?.total ?? 0)
+const visibleUserCount = computed(() => users.value.length)
 
 // -- Stat queries (lightweight, size=1 just for totals) --
 const { data: allData } = useQuery({
@@ -380,7 +381,7 @@ async function handleResetPassword() {
 
     <!-- Results count -->
     <div class="text-sm font-mono text-nb-secondary">
-      找到 <strong class="text-nb font-black">{{ total }}</strong> 名用户
+      找到 <strong class="text-nb font-black">{{ visibleUserCount }}</strong> 名用户
     </div>
 
     <!-- Section 3: Error State -->

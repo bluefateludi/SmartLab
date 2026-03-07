@@ -1,5 +1,6 @@
 package com.lab.reservation.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lab.reservation.common.BusinessException;
 import com.lab.reservation.common.ErrorCode;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -96,6 +98,26 @@ class UserServiceImplTest {
 
         assertNotNull(result);
         assertEquals(1, result.getRecords().size());
+    }
+
+    @Test
+    @DisplayName("getUserList - excludes pending users")
+    void getUserList_excludesPendingUsers() {
+        Page<User> page = new Page<>(1, 10);
+        page.setRecords(Collections.singletonList(testUser));
+        page.setTotal(1);
+        page.setPages(1);
+
+        when(userMapper.selectPage(any(Page.class), any())).thenReturn(page);
+
+        userService.getUserList(1, 10, null, null);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<LambdaQueryWrapper<User>> wrapperCaptor = ArgumentCaptor.forClass((Class) LambdaQueryWrapper.class);
+        verify(userMapper).selectPage(any(Page.class), wrapperCaptor.capture());
+
+        LambdaQueryWrapper<User> wrapper = wrapperCaptor.getValue();
+        assertFalse(wrapper.getExpression().getNormal().isEmpty());
     }
 
     @Test

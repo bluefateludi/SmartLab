@@ -37,6 +37,7 @@ public class UserServiceImpl implements UserService {
     public PageResult<UserVO> getUserList(int page, int size, String keyword, String role) {
         Page<User> pageParam = new Page<>(page, size);
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.ne(User::getStatus, "pending");
 
         if (keyword != null && !keyword.isEmpty()) {
             wrapper.and(w -> w.like(User::getUsername, keyword)

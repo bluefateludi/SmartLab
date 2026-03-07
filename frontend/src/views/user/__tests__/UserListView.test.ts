@@ -9,12 +9,20 @@ const {
   mockMessageSuccess,
   mockMessageError,
   mockClipboardWriteText,
+  mockUsersState,
 } = vi.hoisted(() => ({
   mockPush: vi.fn(),
   mockResetUserPassword: vi.fn(),
   mockMessageSuccess: vi.fn(),
   mockMessageError: vi.fn(),
   mockClipboardWriteText: vi.fn().mockResolvedValue(undefined),
+  mockUsersState: {
+    records: [{ id: 1, username: 'stu1', realName: '张三', role: 'student', department: '计算机', creditScore: 100, status: 'active', email: 'a@b.com' }],
+    total: 1,
+    page: 1,
+    size: 10,
+    pages: 1,
+  },
 }))
 
 vi.mock('@/composables/useScrollAnimation', () => ({ useScrollAnimation: vi.fn() }))
@@ -35,13 +43,7 @@ vi.mock('@tanstack/vue-query', async () => {
   return {
     ...actual,
     useQuery: () => ({
-      data: ref({
-        records: [{ id: 1, username: 'stu1', realName: '张三', role: 'student', department: '计算机', creditScore: 100, status: 'active', email: 'a@b.com' }],
-        total: 1,
-        page: 1,
-        size: 10,
-        pages: 1,
-      }),
+      data: ref(mockUsersState),
       isLoading: ref(false),
       isError: ref(false),
     }),
@@ -79,6 +81,13 @@ describe('UserListView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     setActivePinia(createPinia())
+    Object.assign(mockUsersState, {
+      records: [{ id: 1, username: 'stu1', realName: '张三', role: 'student', department: '计算机', creditScore: 100, status: 'active', email: 'a@b.com' }],
+      total: 1,
+      page: 1,
+      size: 10,
+      pages: 1,
+    })
     Object.defineProperty(window.navigator, 'clipboard', {
       configurable: true,
       value: { writeText: mockClipboardWriteText },
@@ -90,6 +99,24 @@ describe('UserListView', () => {
     expect(wrapper.text()).toContain('张三')
     expect(wrapper.text()).toContain('账号')
     expect(wrapper.text()).toContain('重置密码')
+  })
+
+  it('hides pending users from the management list', () => {
+    Object.assign(mockUsersState, {
+      records: [
+        { id: 1, username: 'stu1', realName: '张三', role: 'student', department: '计算机', creditScore: 100, status: 'active', email: 'a@b.com' },
+        { id: 2, username: 'pending1', realName: '待审核用户', role: 'student', department: '自动化', creditScore: 100, status: 'pending', email: 'p@b.com' },
+      ],
+      total: 2,
+      page: 1,
+      size: 10,
+      pages: 1,
+    })
+
+    const wrapper = mount(UserListView)
+    expect(wrapper.text()).toContain('张三')
+    expect(wrapper.text()).not.toContain('待审核用户')
+    expect(wrapper.text()).toContain('找到 1 名用户')
   })
 
   it('renders search input', () => {
