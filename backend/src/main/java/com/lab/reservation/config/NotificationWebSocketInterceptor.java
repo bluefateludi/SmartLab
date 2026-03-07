@@ -1,5 +1,7 @@
 package com.lab.reservation.config;
 
+import com.lab.reservation.entity.User;
+import com.lab.reservation.mapper.UserMapper;
 import com.lab.reservation.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.server.ServerHttpRequest;
@@ -19,6 +21,7 @@ public class NotificationWebSocketInterceptor implements HandshakeInterceptor {
     public static final String ATTR_USER_ID = "userId";
 
     private final JwtUtil jwtUtil;
+    private final UserMapper userMapper;
 
     @Override
     public boolean beforeHandshake(
@@ -34,6 +37,8 @@ public class NotificationWebSocketInterceptor implements HandshakeInterceptor {
             if (!"access".equals(jwtUtil.getTokenType(token))) return false;
             Long userId = jwtUtil.getUserIdFromToken(token);
             if (userId == null) return false;
+            User user = userMapper.selectById(userId);
+            if (user == null || !"active".equals(user.getStatus())) return false;
             attributes.put(ATTR_USER_ID, userId);
             return true;
         } catch (Exception e) {

@@ -49,6 +49,7 @@ public class SecurityConfig {
                 .antMatchers("/auth/login", "/auth/register", "/auth/refresh").permitAll()
                 .antMatchers("/uploads/**").permitAll()
                 .antMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                .antMatchers("/notifications/ws", "/notifications/ws/**").permitAll()
                 .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .anyRequest().authenticated()
             .and()

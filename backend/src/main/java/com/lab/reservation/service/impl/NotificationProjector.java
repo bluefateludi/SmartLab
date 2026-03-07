@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.lab.reservation.entity.*;
 import com.lab.reservation.mapper.*;
 import com.lab.reservation.service.NotificationSseService;
+import com.lab.reservation.service.NotificationWsService;
+import com.lab.reservation.vo.NotificationVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -11,8 +13,10 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @Component
@@ -21,12 +25,12 @@ public class NotificationProjector {
 
     private final NotificationMapper notificationMapper;
     private final NotificationSubscriptionMapper notificationSubscriptionMapper;
-    private final UserMapper userMapper;
     private final ReservationMapper reservationMapper;
     private final EquipmentMapper equipmentMapper;
     private final NotificationSseService notificationSseService;
+    private final NotificationWsService notificationWsService;
 
-    @Async
+    @Async("notificationExecutor")
     public void project(OrderEvent event) {
         try {
             doProject(event);
@@ -76,64 +80,30 @@ public class NotificationProjector {
             try {
                 notificationMapper.insert(notification);
                 notificationSseService.push(recipientId);
+                notificationWsService.push(recipientId, toVO(notification));
             } catch (DuplicateKeyException ignored) {
                 // uk_notification_event_user enforces idempotency for repeated projection.
             }
         }
     }
 
-    /**
-     * Resolve all recipient user IDs for a given event action using batch queries
-     * to avoid N+1 subscription lookups.
-     */
     private Set<Long> resolveRecipients(Long ownerId, String action) {
-        // 1. Fetch all active admin users (single query)
-        LambdaQueryWrapper<User> adminQuery = new LambdaQueryWrapper<User>()
-                .eq(User::getRole, "admin")
-                .eq(User::getStatus, "active");
-        List<User> admins = userMapper.selectList(adminQuery);
-        List<Long> adminIds = admins.stream().map(User::getId).collect(Collectors.toList());
-
-        // 2. Collect all candidate user IDs for batch subscription lookup
-        Set<Long> candidateIds = new LinkedHashSet<>();
-        if (ownerId != null) {
-            candidateIds.add(ownerId);
-        }
-        candidateIds.addAll(adminIds);
-
-        if (candidateIds.isEmpty()) {
+        if (ownerId == null) {
             return Collections.emptySet();
         }
 
-        // 3. Batch-fetch subscriptions for all candidates in one IN query
-        LambdaQueryWrapper<NotificationSubscription> subQuery = new LambdaQueryWrapper<NotificationSubscription>()
-                .in(NotificationSubscription::getUserId, candidateIds)
-                .eq(NotificationSubscription::getEventType, action);
-        List<NotificationSubscription> subscriptions = notificationSubscriptionMapper.selectList(subQuery);
-
-        // Index subscriptions by userId for O(1) lookup
-        Map<Long, NotificationSubscription> subByUserId = new HashMap<>();
-        for (NotificationSubscription sub : subscriptions) {
-            subByUserId.put(sub.getUserId(), sub);
-        }
-
-        // 4. Determine recipients based on subscription state
         Set<Long> recipients = new LinkedHashSet<>();
+        LambdaQueryWrapper<NotificationSubscription> subQuery = new LambdaQueryWrapper<NotificationSubscription>()
+                .eq(NotificationSubscription::getUserId, ownerId)
+                .eq(NotificationSubscription::getEventType, action);
 
-        // Owner: included by default (no subscription record = enabled)
-        if (ownerId != null) {
-            NotificationSubscription ownerSub = subByUserId.get(ownerId);
-            if (ownerSub == null || Boolean.TRUE.equals(ownerSub.getEnabled())) {
-                recipients.add(ownerId);
-            }
-        }
-
-        // Admins: excluded by default (no subscription record = not subscribed)
-        for (Long adminId : adminIds) {
-            NotificationSubscription adminSub = subByUserId.get(adminId);
-            if (adminSub != null && Boolean.TRUE.equals(adminSub.getEnabled())) {
-                recipients.add(adminId);
-            }
+        List<NotificationSubscription> subscriptions = notificationSubscriptionMapper.selectList(subQuery);
+        NotificationSubscription ownerSub = subscriptions.stream()
+                .filter(sub -> ownerId.equals(sub.getUserId()))
+                .findFirst()
+                .orElse(null);
+        if (ownerSub == null || Boolean.TRUE.equals(ownerSub.getEnabled())) {
+            recipients.add(ownerId);
         }
 
         return recipients;
@@ -149,7 +119,17 @@ public class NotificationProjector {
     }
 
     private String normalizeAction(String action) {
-        return action == null ? null : action.trim();
+        if (action == null) {
+            return null;
+        }
+        String normalized = action.trim();
+        if ("auto-check-in".equals(normalized)) {
+            return "check-in";
+        }
+        if ("auto-check-out".equals(normalized)) {
+            return "check-out";
+        }
+        return normalized;
     }
 
     private String mapActionToType(String action) {
@@ -308,5 +288,17 @@ public class NotificationProjector {
             return value;
         }
         return value.substring(0, maxLength - 3) + "...";
+    }
+
+    private NotificationVO toVO(Notification notification) {
+        NotificationVO vo = new NotificationVO();
+        vo.setId(notification.getId());
+        vo.setTitle(notification.getTitle());
+        vo.setContent(notification.getContent());
+        vo.setType(notification.getType());
+        vo.setRead(notification.getReadAt() != null);
+        vo.setReservationId(notification.getReservationId());
+        vo.setCreatedAt(notification.getCreatedAt());
+        return vo;
     }
 }
