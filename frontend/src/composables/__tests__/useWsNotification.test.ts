@@ -102,6 +102,7 @@ describe('useWsNotification', () => {
   it('connects WebSocket when access token exists', async () => {
     const authStore = useAuthStore()
     authStore.accessToken = 'test-token'
+    authStore.setUser(createUser(101))
 
     vi.resetModules()
     const { useWsNotification } = await import('../useWsNotification')
@@ -109,6 +110,18 @@ describe('useWsNotification', () => {
 
     expect(webSocketInstances.length).toBeGreaterThanOrEqual(1)
     expect(webSocketInstances[0].url).toContain('/notifications/ws?token=test-token')
+  })
+
+  it('does not connect when access token exists but user not ready', async () => {
+    const authStore = useAuthStore()
+    authStore.accessToken = 'test-token'
+    authStore.user = null
+
+    vi.resetModules()
+    const { useWsNotification } = await import('../useWsNotification')
+    useWsNotification()
+
+    expect(webSocketInstances).toHaveLength(0)
   })
 
   it('updates notification cache and invalidates queries after receiving notification message', async () => {
@@ -159,6 +172,7 @@ describe('useWsNotification', () => {
   it('closes websocket and reconnects after onerror', async () => {
     const authStore = useAuthStore()
     authStore.accessToken = 'test-token'
+    authStore.setUser(createUser(102))
 
     vi.resetModules()
     const { useWsNotification } = await import('../useWsNotification')

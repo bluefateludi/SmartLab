@@ -287,7 +287,7 @@ export function useWsNotification() {
   }
 
   function connectWebSocket() {
-    if (!authStore.accessToken) return
+    if (!authStore.accessToken || currentUserId.value === null) return
 
     disconnectWebSocket()
 
@@ -332,9 +332,9 @@ export function useWsNotification() {
   }
 
   watch(
-    () => authStore.accessToken,
-    (token) => {
-      if (token) {
+    () => [authStore.accessToken, currentUserId.value] as const,
+    ([token, userId]) => {
+      if (token && userId !== null) {
         resetBackoff()
         connectWebSocket()
       } else {
@@ -344,7 +344,7 @@ export function useWsNotification() {
     },
   )
 
-  if (authStore.accessToken) {
+  if (authStore.accessToken && currentUserId.value !== null) {
     connectWebSocket()
   }
 
