@@ -69,8 +69,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (StringUtils.hasText(bearer) && bearer.startsWith("Bearer ")) {
             return bearer.substring(7);
         }
-        // SSE (EventSource) cannot set headers; accept token via query param only for SSE stream endpoints
-        if (request.getRequestURI().endsWith("/notifications/stream")) {
+        // SSE/EventSource and browser WS handshake cannot reliably carry Authorization headers.
+        // Allow token via query param for notification realtime endpoints.
+        String requestUri = request.getRequestURI();
+        if (requestUri.endsWith("/notifications/stream") || requestUri.endsWith("/notifications/ws")) {
             String queryToken = request.getParameter("token");
             if (StringUtils.hasText(queryToken)) {
                 return queryToken;

@@ -42,6 +42,8 @@ public class NotificationWsServiceImpl implements NotificationWsService {
 
     @Override
     public void push(Long userId, NotificationVO payload) {
+        if (userId == null || payload == null) return;
+
         Set<WebSocketSession> sessions = sessionsByUser.get(userId);
         if (sessions == null || sessions.isEmpty()) return;
 
@@ -59,7 +61,9 @@ public class NotificationWsServiceImpl implements NotificationWsService {
         TextMessage textMessage = new TextMessage(json);
         for (WebSocketSession session : sessions) {
             try {
-                session.sendMessage(textMessage);
+                synchronized (session) {
+                    session.sendMessage(textMessage);
+                }
             } catch (Exception e) {
                 log.warn("Failed to push WS to userId={}: {}", userId, e.getMessage());
                 unregister(userId, session);
