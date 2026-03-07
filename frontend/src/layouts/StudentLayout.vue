@@ -22,7 +22,7 @@ import {
 import NotificationBell from '@/components/layout/NotificationBell.vue'
 import SearchBar from '@/components/common/SearchBar.vue'
 import { useAuth } from '@/composables/useAuth'
-import { useSseNotification } from '@/composables/useSseNotification'
+import { useWsNotification } from '@/composables/useWsNotification'
 import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
 
@@ -30,7 +30,7 @@ const router = useRouter()
 const { logout } = useAuth()
 const appStore = useAppStore()
 const authStore = useAuthStore()
-useSseNotification()
+useWsNotification()
 
 const renderIcon = (icon: Component) => () => h(NIcon, null, { default: () => h(icon) })
 
