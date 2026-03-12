@@ -29,6 +29,19 @@ CREATE TABLE IF NOT EXISTS sys_user (
     INDEX idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- 用户审核记录表
+CREATE TABLE IF NOT EXISTS user_review_record (
+    id           BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    user_id      BIGINT       NOT NULL,
+    reviewer_id  BIGINT       NOT NULL,
+    action       VARCHAR(20)  NOT NULL COMMENT 'approve/reject',
+    comment      VARCHAR(500) DEFAULT NULL,
+    created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_user_review_user (user_id),
+    INDEX idx_user_review_reviewer (reviewer_id),
+    INDEX idx_user_review_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 实验室表
 CREATE TABLE IF NOT EXISTS lab (
     id              BIGINT       AUTO_INCREMENT PRIMARY KEY,
