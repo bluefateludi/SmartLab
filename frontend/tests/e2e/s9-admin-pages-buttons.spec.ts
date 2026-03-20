@@ -38,7 +38,7 @@ test('S9 smoke: 规则页面操作按钮可点击且可筛选禁用规则', asyn
   await expect(page.getByRole('button', { name: '保存' })).toBeVisible()
   await page.getByRole('button', { name: '取消' }).click()
 
-  const firstRuleCard = page.locator('.card-hover-lift').first()
+  const firstRuleCard = page.locator('[data-e2e="hover-card"]').first()
   await firstRuleCard.getByRole('button', { name: '编辑' }).click()
   await expect(page.getByText('编辑规则')).toBeVisible()
   await page.getByRole('button', { name: '取消' }).click()
@@ -48,8 +48,8 @@ test('S9 smoke: 规则页面操作按钮可点击且可筛选禁用规则', asyn
   await page.getByRole('button', { name: '取消' }).click()
 
   await page.getByRole('button', { name: '已禁用' }).click()
-  const disabledRuleCard = page.locator('.card-hover-lift', { hasText: '学生晚间预约限制' })
-  const enabledRuleCard = page.locator('.card-hover-lift', { hasText: '通用预约规则' })
+  const disabledRuleCard = page.locator('[data-e2e="hover-card"]', { hasText: '学生晚间预约限制' })
+  const enabledRuleCard = page.locator('[data-e2e="hover-card"]', { hasText: '通用预约规则' })
 
   await expect(disabledRuleCard).toHaveCount(1)
   await expect(disabledRuleCard.getByText('已禁用')).toBeVisible()

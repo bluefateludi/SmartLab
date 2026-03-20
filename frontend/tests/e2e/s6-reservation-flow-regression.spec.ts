@@ -56,8 +56,8 @@ test.describe('R4/E3 mobile', () => {
     await calendarPage.selectSlot('10:00-11:00')
 
     const nextButtons = visibleNextStepButton(calendarPage)
-    await expect(nextButtons).toHaveCount(2)
-    await calendarPage.clickNextStep('last')
+    await expect(nextButtons).toHaveCount(1)
+    await calendarPage.clickNextStep()
     await expect(page).toHaveURL(/\/reservation\/submit\?/)
   })
 
@@ -66,7 +66,7 @@ test.describe('R4/E3 mobile', () => {
 
     await calendarPage.selectSlot('09:00-10:00')
     await calendarPage.selectSlot('10:00-11:00')
-    await expect(visibleNextStepButton(calendarPage)).toHaveCount(2)
+    await expect(visibleNextStepButton(calendarPage)).toHaveCount(1)
 
     await switchToAnotherDate(calendarPage)
     await expect(visibleNextStepButton(calendarPage)).toHaveCount(0)

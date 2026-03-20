@@ -30,7 +30,7 @@ export class ReservationSubmitPage {
   }
 
   header(): Locator {
-    return this.page.locator('.n-card-header__main', { hasText: '提交预约' })
+    return this.page.getByRole('heading', { name: '提交预约' })
   }
 
   summary(range: string | RegExp): Locator {
@@ -66,7 +66,7 @@ export class ReservationSubmitPage {
   }
 
   async expectLoaded() {
-    await expect(this.header()).toHaveCount(1)
+    await expect(this.header()).toBeVisible()
   }
 
   async fillPurpose(value: string) {

@@ -19,6 +19,10 @@ export class ReservationCalendarPage {
     return this.page.getByTestId(`slot-${range}`)
   }
 
+  availableSlots(): Locator {
+    return this.page.locator('[data-testid^="slot-"]:not([disabled])')
+  }
+
   gapHint(): Locator {
     return this.page.getByText(GAP_HINT_TEXT)
   }
@@ -53,6 +57,11 @@ export class ReservationCalendarPage {
 
   async selectSlot(range: string) {
     await this.slot(range).click()
+  }
+
+  async selectFirstAvailableSlot() {
+    await expect(this.availableSlots().first()).toBeVisible()
+    await this.availableSlots().first().click()
   }
 
   async clickNextStep(position: 'first' | 'last' = 'first') {

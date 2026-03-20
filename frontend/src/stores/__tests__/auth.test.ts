@@ -9,6 +9,10 @@ vi.mock('@/api/modules/auth', () => ({
   logout: vi.fn().mockResolvedValue({}),
 }))
 
+vi.mock('@/query-client', () => ({
+  clearNotificationQueryCache: vi.fn(),
+}))
+
 // Mock the router
 vi.mock('@/router', () => ({
   default: { push: vi.fn() },
@@ -102,6 +106,16 @@ describe('useAuthStore', () => {
       const userWithoutPerms = { ...mockUser, permissions: undefined }
       store.setUser(userWithoutPerms)
       expect(store.permissions).toEqual([])
+    })
+
+    it('clears notification cache when user changes', async () => {
+      const { clearNotificationQueryCache } = await import('@/query-client')
+      const store = useAuthStore()
+
+      store.setUser(mockUser)
+      store.setUser({ ...mockUser, id: 2, username: 'another-user' })
+
+      expect(clearNotificationQueryCache).toHaveBeenCalledTimes(1)
     })
   })
 
@@ -197,6 +211,7 @@ describe('useAuthStore', () => {
   describe('logout', () => {
     it('clears auth state and navigates to login', async () => {
       const router = (await import('@/router')).default
+      const { clearNotificationQueryCache } = await import('@/query-client')
       const store = useAuthStore()
       store.setTokens('access', 'refresh')
       store.setUser(mockUser)
@@ -208,6 +223,7 @@ describe('useAuthStore', () => {
       expect(store.permissions).toEqual([])
       expect(sessionStorage.getItem('access_token')).toBeNull()
       expect(router.push).toHaveBeenCalledWith('/login')
+      expect(clearNotificationQueryCache).toHaveBeenCalled()
     })
 
     it('does not redirect when redirect is false', async () => {
