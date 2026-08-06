@@ -1,10 +1,10 @@
 spring:
   datasource:
-    username: root
-    password: root123
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root123}
 
 jwt:
-  secret: lab-reservation-dev-secret-key-must-be-at-least-256-bits-long-for-hs256
+  secret: ${JWT_SECRET:lab-reservation-dev-secret-key-must-be-at-least-256-bits-long-for-hs256}
 
 mybatis-plus:
   configuration:

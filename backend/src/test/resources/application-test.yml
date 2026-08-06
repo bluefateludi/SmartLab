@@ -2,6 +2,6 @@ upload:
   path: ./test-uploads/
 
 jwt:
-  secret: lab-reservation-secret-key-must-be-at-least-256-bits-long-for-hs256
+  secret: ${JWT_SECRET:lab-reservation-secret-key-must-be-at-least-256-bits-long-for-hs256}
   access-token-expiration: 3600000
   refresh-token-expiration: 604800000
