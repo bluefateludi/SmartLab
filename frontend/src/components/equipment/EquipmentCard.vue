@@ -45,6 +45,7 @@ const categoryColor = computed(() =>
         v-if="equipment.image"
         :src="equipment.image"
         :alt="equipment.name"
+        loading="lazy"
         class="w-full h-full object-cover"
       />
       <EquipmentPlaceholder v-else :category="equipment.category" />

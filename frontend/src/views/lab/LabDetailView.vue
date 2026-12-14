@@ -200,18 +200,17 @@ function handleEquipDetail(id: number) {
 
       <!-- B. Hero Card -->
       <div class="scroll-reveal bg-surface border-4 border-nb rounded-none overflow-hidden nb-shadow-6">
-        <!-- Color top bar -->
-        <div class="h-32 lg:h-40 bg-[#8338ec] relative overflow-hidden border-b-4 border-nb">
+        <img
+          v-if="lab.image"
+          :src="lab.image"
+          :alt="lab.name"
+          class="w-full aspect-video max-h-80 object-cover border-b-4 border-nb"
+        />
+        <div v-else class="h-32 lg:h-40 bg-[#8338ec] relative overflow-hidden border-b-4 border-nb">
           <!-- Decorative elements -->
           <div class="absolute -top-4 -right-4 w-28 h-28 bg-[#ff006e] border-4 border-nb rounded-none rotate-[15deg]" />
           <div class="absolute -bottom-4 -left-4 w-24 h-24 bg-[#ffbe0b] border-4 border-nb rounded-none rotate-[-10deg]" />
           <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-[#06d6a0] border-4 border-nb rounded-none rotate-[45deg]" />
-          <img
-            v-if="lab.image"
-            :src="lab.image"
-            :alt="lab.name"
-            class="absolute inset-0 w-full h-full object-cover opacity-30"
-          />
         </div>
         <!-- Content area -->
         <div class="p-6 lg:p-8">

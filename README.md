@@ -14,21 +14,49 @@
 
 准备 JDK 17 或 21、Maven 3.9、Node.js 22、npm 和 MySQL 8。以下命令从仓库根目录开始执行。
 
-### 1. 初始化空库
+### 1. 初始化演示库
 
-在项目根目录用 PowerShell 打开 MySQL 客户端。
+首次克隆后，在仓库根目录用 PowerShell 执行下面的命令，按提示输入本机 MySQL 密码。需要安装 MySQL 客户端并将 `mysql` 加入 PATH。
 
 ```powershell
-mysql --default-character-set=utf8mb4 -u root -p
+.\scripts\init-demo.ps1 -User root -Port 3306
 ```
 
-在 MySQL 提示符中依次执行下列命令。演示数据依赖空库的自增编号，已有数据库请跳过初始化，避免重复导入。
+脚本在本机创建或使用空的 `lab_reservation`，检查图片、创建表、导入演示数据。已有表时会停止，避免覆盖已有记录。端口按实际情况填写，后端连接地址要使用同一端口。数据库只需初始化一次。
+
+| 首次导入内容 | 数量 |
+| --- | --- |
+| 管理员、教师、学生 | 4 个账号 |
+| 实验室与设备 | 5 间实验室、20 台设备，每条记录均有图片 |
+| 预约与规则 | 8 条预约、3 条规则 |
+| 设备使用与信用变动 | 2 条使用记录、1 条信用记录 |
+| 操作时间线与消息 | 18 个事件、16 条通知、9 项订阅设置 |
+
+[图片目录与生成说明](guide/images.md)列出了全部 25 张 AI 生成的教学示意图。图片存储在 `frontend/public/images/`，数据库保存站点路径。无需手动上传，构建时 Vite 会将它们复制到 `dist/images/`。仪器外观请以实际设备为准。
+
+<details>
+<summary>已有旧版 SmartLab 数据库，只补缺失的图片</summary>
+
+从仓库根目录打开 MySQL 客户端，例如 `mysql --default-character-set=utf8mb4 -u root -p`，在客户端执行下列命令。脚本只为匹配的演示设备和实验室补空白图片，保留自行上传的图片、账号和预约记录。
+
+```sql
+SOURCE backend/src/main/resources/migrations/2026-12-14-demo-images.sql
+```
+
+</details>
+
+<details>
+<summary>不使用 PowerShell 时，手动初始化新库</summary>
+
+从仓库根目录打开 MySQL 客户端，使用 UTF-8 连接，仅在全新空库按顺序执行下列命令。与上面的 PowerShell 初始化方式二选一。
 
 ```sql
 SOURCE backend/src/main/resources/schema.sql
 SOURCE backend/src/main/resources/migrations/2026-03-07-create-user-password-reset-record.sql
 SOURCE backend/src/main/resources/data.sql
 ```
+
+</details>
 
 ### 2. 启动后端
 

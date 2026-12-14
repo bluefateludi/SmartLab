@@ -153,12 +153,12 @@ const infoCards = computed(() => {
         class="scroll-reveal bg-surface border-2 md:border-4 border-nb rounded-none overflow-hidden nb-shadow-6"
       >
         <!-- Top image banner -->
-        <div class="relative h-56 lg:h-72 overflow-hidden border-b-2 md:border-b-4 border-nb">
+        <div class="relative h-56 lg:h-80 bg-[#e6edf7] overflow-hidden border-b-2 md:border-b-4 border-nb">
           <img
             v-if="equipment.image"
             :src="equipment.image"
             :alt="equipment.name"
-            class="w-full h-full object-cover"
+            class="w-full h-full object-contain"
           />
           <EquipmentPlaceholder v-else :category="equipment.category" />
           <!-- Status badge overlay -->

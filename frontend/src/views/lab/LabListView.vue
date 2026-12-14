@@ -310,11 +310,13 @@ const formRules = {
           @click="navigateToLab(lab)"
         >
           <!-- Card Top: Color Block / Image -->
-          <div class="relative h-36 overflow-hidden border-b-4 border-nb">
-            <div
+          <div class="relative aspect-video overflow-hidden border-b-4 border-nb">
+            <img
               v-if="lab.image"
-              class="absolute inset-0 bg-cover bg-center"
-              :style="{ backgroundImage: `url(${lab.image})` }"
+              :src="lab.image"
+              :alt="lab.name"
+              loading="lazy"
+              class="absolute inset-0 w-full h-full object-cover"
             />
             <div
               v-else

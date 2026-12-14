@@ -179,11 +179,11 @@ async function handleSubmit() {
         <div>
           <h3 class="text-sm font-black text-nb uppercase tracking-wider mb-4 font-mono bg-[#ffbe0b] border-2 border-nb rounded-none inline-block px-3 py-1">设备图片</h3>
           <div
-            class="w-48 h-36 rounded-none border-2 md:border-4 border-dashed border-nb hover:border-[#ff006e] transition-colors cursor-pointer flex items-center justify-center overflow-hidden relative group"
+            class="w-56 aspect-video rounded-none border-2 md:border-4 border-dashed border-nb hover:border-[#ff006e] transition-colors cursor-pointer flex items-center justify-center overflow-hidden relative group"
             @click="fileInputRef?.click()"
           >
             <template v-if="imagePreview">
-              <img :src="imagePreview" class="w-full h-full object-cover" />
+              <img :src="imagePreview" alt="设备图片预览" class="w-full h-full object-contain" />
               <div class="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <NIcon :size="24" color="#fff"><ImageOutline /></NIcon>
                 <span class="text-xs text-white mt-1 font-mono font-bold uppercase">更换图片</span>
@@ -193,7 +193,7 @@ async function handleSubmit() {
               <div class="flex flex-col items-center">
                 <NIcon :size="32" class="text-nb-muted"><ImageOutline /></NIcon>
                 <span class="text-xs font-mono font-bold text-nb-muted mt-2 uppercase">点击上传图片</span>
-                <span class="text-xs font-mono text-nb-muted mt-0.5">支持 JPG、PNG，最大 10MB</span>
+                <span class="text-xs font-mono text-nb-muted mt-0.5">支持 JPG、PNG、GIF、WebP，最大 10MB</span>
               </div>
             </template>
           </div>

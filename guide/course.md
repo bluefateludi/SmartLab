@@ -30,6 +30,9 @@ flowchart LR
 
 ## 课堂演示
 
+新库导入后，`teacher1` 可查看数据采集器和分析天平的预约，`student1` 可查看已完成的函数信号发生器使用记录，`student2` 可查看已归还的偏光显微镜及对应的信用分变化。上述数据均为虚构样例。每台设备和实验室都配有[示意图](images.md)。
+
+
 1. 用 `student1` 登录，在首页查看预约记录和信用分，进入「找实验室」并选择「电子系统实验室」。
 2. 打开「四通道数字示波器」，选择未来开放且未被占用的时段，填写实验用途后提交。若演示账号已达到预约上限，可改用 `student2`。
 3. 用另一个浏览器配置文件登录 `admin`，在「预约审核」按申请人、设备、日期和时段找到刚提交的记录，核对后审批。
@@ -41,4 +44,4 @@ flowchart LR
 - [前端标题](../frontend/.env) 供浏览器、登录页和导航栏共用。修改后重启 Vite。
 - [品牌组件](../frontend/src/components/common/BrandMark.vue) 使用[应用图标](../frontend/public/smartlab.svg)。登录与注册共用[访客布局](../frontend/src/layouts/BlankLayout.vue)。
 - [后端工程](../backend/pom.xml) 和 [Swagger 配置](../backend/src/main/java/com/lab/reservation/config/SwaggerConfig.java) 分别控制构建产物与 API 展示名称。
-- [初始化脚本](../backend/src/main/resources/data.sql) 提供 4 个账号、5 间实验室、20 台设备和 5 条示例预约。预约日期相对导入当天生成，后续状态可能随操作和定时任务变化。调整已导入的数据时，优先使用管理页面。
+- [初始化脚本](../backend/src/main/resources/data.sql) 提供 4 个账号、5 间实验室、20 台设备和 8 条示例预约。预约日期相对导入当天生成，后续状态可能随操作和定时任务变化。调整已导入的数据时，优先使用管理页面。
