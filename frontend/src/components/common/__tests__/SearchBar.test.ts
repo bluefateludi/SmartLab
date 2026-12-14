@@ -72,7 +72,7 @@ describe('SearchBar', () => {
   describe('rendering', () => {
     it('renders the search trigger element', () => {
       const wrapper = createWrapper()
-      expect(wrapper.text()).toContain('Cmd+K')
+      expect(wrapper.text()).toContain('Ctrl / ⌘ K')
     })
 
     it('renders the search placeholder text', () => {

@@ -92,7 +92,7 @@ test('R11 regression: 学生端搜索弹层关闭与路由切换后仍可滚动'
   await expect(page.getByRole('heading', { name: '实验设备' })).toBeVisible()
   await ensureWindowCanScroll(page)
 
-  await page.getByText('搜索设备 (Cmd+K)').click()
+  await page.getByText('搜索设备 (Ctrl / ⌘ K)').click()
   await expect(page.getByPlaceholder('搜索设备或实验室...')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByPlaceholder('搜索设备或实验室...')).toHaveCount(0)

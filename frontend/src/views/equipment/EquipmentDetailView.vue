@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EquipmentPlaceholder from '@/components/equipment/EquipmentPlaceholder.vue'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { NButton, NIcon, NSpin, NResult, useMessage, useDialog } from 'naive-ui'
@@ -159,11 +160,7 @@ const infoCards = computed(() => {
             :alt="equipment.name"
             class="w-full h-full object-cover"
           />
-          <div v-else class="w-full h-full bg-[#8338ec] relative">
-            <div class="absolute top-6 right-8 w-32 h-32 bg-[#ffbe0b] border-2 md:border-4 border-nb rounded-none rotate-12" />
-            <div class="absolute bottom-4 left-6 w-24 h-24 bg-[#ff006e] border-2 md:border-4 border-nb rounded-none -rotate-6" />
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-[#00b4d8] border-2 md:border-4 border-nb rounded-none" />
-          </div>
+          <EquipmentPlaceholder v-else :category="equipment.category" />
           <!-- Status badge overlay -->
           <div class="absolute top-4 right-4">
             <StatusBadge :status="equipment.status" />

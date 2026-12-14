@@ -12,10 +12,10 @@
     </parent>
 
     <groupId>com.lab</groupId>
-    <artifactId>reservation</artifactId>
+    <artifactId>smartlab-backend</artifactId>
     <version>1.0.0</version>
-    <name>lab-reservation</name>
-    <description>Campus Lab Equipment Reservation System</description>
+    <name>SmartLab</name>
+    <description>智约实验室 SmartLab · 实验室设备预约管理服务</description>
 
     <properties>
         <java.version>17</java.version>

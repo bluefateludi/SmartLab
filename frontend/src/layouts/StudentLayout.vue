@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BrandMark from '@/components/common/BrandMark.vue'
 import { h, type Component } from 'vue'
 import { useRouter } from 'vue-router'
 import {
@@ -72,30 +73,29 @@ function navigateTo(path: string) {
   <div class="student-layout-root bg-background font-mono">
     <NLayoutHeader
       bordered
-      class="h-16 flex items-center justify-between px-4 md:px-12 bg-surface border-b-4 border-nb sticky top-0 z-50"
+      class="min-h-16 flex items-center justify-between px-3 xl:px-9 bg-surface border-b border-nb sticky top-0 z-50"
     >
-      <div class="flex items-center gap-2 cursor-pointer shrink-0" @click="navigateTo('/dashboard')">
-        <div class="h-8 w-8 rounded-none bg-[#ff006e] border-2 md:border-4 border-nb nb-shadow-3" />
-        <span class="font-black text-xl uppercase text-nb tracking-tight hidden sm:block">CampusLab</span>
-      </div>
+      <RouterLink to="/dashboard" class="shrink-0 text-nb">
+        <BrandMark />
+      </RouterLink>
 
-      <nav class="hidden md:flex flex-1 justify-center gap-6 text-sm font-black uppercase text-nb">
-        <a
+      <nav class="hidden lg:flex flex-1 justify-center gap-1 xl:gap-3 text-sm font-semibold text-nb">
+        <RouterLink
           v-for="item in navItems"
           :key="item.path"
-          class="cursor-pointer px-3 py-1 border-2 border-transparent transition-all hover:border-nb hover:bg-[#ffbe0b] hover:shadow-[2px_2px_0px_0px_var(--nb-shadow)] hover:translate-x-[-1px] hover:translate-y-[-1px]"
-          :class="$route.path === item.path ? 'border-nb bg-[#00b4d8] text-white nb-shadow-2' : ''"
-          @click="navigateTo(item.path)"
+          :to="item.path"
+          class="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-surface-alt"
+          active-class="bg-surface-alt text-[var(--brand-link)]"
         >
           {{ item.label }}
-        </a>
+        </RouterLink>
       </nav>
 
-      <div class="flex items-center gap-3 md:gap-5 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-3 shrink-0">
         <SearchBar />
 
-        <div class="flex items-center gap-2 md:gap-3 border-l-4 border-nb pl-3 md:pl-4">
-          <NButton text circle @click="appStore.toggleDark" class="border-2 border-nb rounded-none nb-shadow-2 hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all">
+        <div class="flex items-center gap-1 sm:gap-3 sm:border-l border-nb sm:pl-3">
+          <NButton text circle @click="appStore.toggleDark" aria-label="切换主题">
             <template #icon>
               <NIcon size="20">
                 <MoonOutline v-if="!appStore.isDark" />
@@ -108,10 +108,10 @@ function navigateTo(path: string) {
 
           <NDropdown :options="userOptions" placement="bottom-end" trigger="click" @select="handleUserAction">
             <NAvatar
-              :round="false"
+              round
               size="medium"
               :src="authStore.user?.avatar"
-              class="cursor-pointer border-2 md:border-4 border-nb nb-shadow-3 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+              class="cursor-pointer !bg-primary"
             >
               <template v-if="!authStore.user?.avatar">
                 {{ authStore.user?.realName?.charAt(0) ?? 'U' }}
@@ -122,7 +122,7 @@ function navigateTo(path: string) {
       </div>
     </NLayoutHeader>
 
-    <main class="w-full px-4 md:px-6 lg:px-12 py-8 pb-24 md:pb-8 bg-transparent">
+    <main class="w-full max-w-[1480px] mx-auto px-4 md:px-6 lg:px-12 py-8 pb-24 lg:pb-8 bg-transparent">
       <RouterView v-slot="{ Component: viewComponent }">
         <transition name="fade-slide" mode="out-in">
           <component :is="viewComponent" />
@@ -131,13 +131,13 @@ function navigateTo(path: string) {
     </main>
 
     <!-- Mobile Bottom Navigation -->
-    <nav class="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-surface border-t-4 border-nb safe-area-pb">
+    <nav class="fixed bottom-0 left-0 right-0 z-50 lg:hidden bg-surface border-t border-nb safe-area-pb">
       <div class="flex items-center justify-around h-16">
         <button
           v-for="item in navItems"
           :key="item.path"
           class="flex flex-col items-center justify-center gap-1 flex-1 h-full font-black uppercase text-xs transition-all"
-          :class="$route.path === item.path ? 'text-white bg-[#ff006e]' : 'text-nb hover:bg-[#ffbe0b]'"
+          :class="$route.path === item.path ? 'text-white bg-primary' : 'text-nb hover:bg-surface-alt'"
           @click="navigateTo(item.path)"
         >
           <NIcon :size="22"><component :is="item.icon" /></NIcon>

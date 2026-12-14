@@ -43,13 +43,13 @@ const commonRoutes: RouteRecordRaw[] = [
   },
   {
     path: '/:pathMatch(.*)*',
-    name: 'NotFound',
     component: () => import('@/layouts/BlankLayout.vue'),
     meta: { scrollMode: SCROLL_MODE.WINDOW_SCROLL },
     children: [
       {
         path: '',
         component: () => import('@/views/auth/LoginView.vue'),
+        name: 'NotFound',
         meta: { title: '页面未找到' },
       },
     ],

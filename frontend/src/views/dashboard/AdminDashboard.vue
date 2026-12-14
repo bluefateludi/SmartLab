@@ -179,12 +179,12 @@ const statusLabel = (status: ReservationStatus): string => {
 
 // -- Quick actions --
 const quickActions = [
-  { label: '预约审核', desc: '处理待审核预约', icon: CheckmarkDoneOutline, route: '/admin/reviews', color: 'bg-[#ffbe0b] text-black' },
-  { label: '添加设备', desc: '录入新设备信息', icon: AddOutline, route: '/admin/equipment/create', color: 'bg-[#06d6a0] text-black' },
-  { label: '实验室管理', desc: '管理实验室信息', icon: FlaskOutline, route: '/admin/labs', color: 'bg-[#00b4d8] text-black' },
-  { label: '预约规则', desc: '配置预约规则', icon: SettingsOutline, route: '/admin/rules', color: 'bg-[#8338ec] text-white' },
-  { label: '设备状态', desc: '实时设备监控', icon: PulseOutline, route: '/admin/usage', color: 'bg-[#ff006e] text-white' },
-  { label: '用户管理', desc: '管理系统用户', icon: PeopleOutline, route: '/admin/users', color: 'bg-[#00b4d8] text-black' },
+  { label: '预约审核', desc: '处理待审核预约', icon: CheckmarkDoneOutline, route: '/admin/reviews' },
+  { label: '添加设备', desc: '录入新设备信息', icon: AddOutline, route: '/admin/equipment/create' },
+  { label: '实验室管理', desc: '管理实验室信息', icon: FlaskOutline, route: '/admin/labs' },
+  { label: '预约规则', desc: '配置预约规则', icon: SettingsOutline, route: '/admin/rules' },
+  { label: '设备状态', desc: '实时设备监控', icon: PulseOutline, route: '/admin/usage' },
+  { label: '用户管理', desc: '管理系统用户', icon: PeopleOutline, route: '/admin/users' },
 ]
 
 function getUserInitial(name: string): string {
@@ -193,7 +193,7 @@ function getUserInitial(name: string): string {
 </script>
 
 <template>
-  <div class="p-4 lg:p-8 space-y-6 font-mono">
+  <div class="max-w-[1440px] mx-auto space-y-6 font-mono">
     <!-- Loading State -->
     <div v-if="isLoading" class="flex items-center justify-center min-h-[60vh]">
       <NSpin size="large" />
@@ -203,89 +203,46 @@ function getUserInitial(name: string): string {
     <NResult v-else-if="hasError" status="error" title="数据加载失败" description="请检查网络连接后刷新页面" />
 
     <template v-else>
-      <!-- Section 1: Welcome Header -->
-      <div class="bg-[#ffbe0b] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-6 md:p-8 animate-fade-in-up">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-2xl md:text-4xl font-black uppercase text-black tracking-tight">
-              {{ greeting }}，{{ authStore.user?.realName ?? '管理员' }}
-            </h1>
-            <p class="mt-2 text-black/70 text-sm md:text-base font-mono">
-              欢迎回到管理控制台，以下是今日概览
-            </p>
-          </div>
-          <div class="hidden sm:flex items-center gap-4">
-            <span class="text-sm font-bold text-black/70">{{ displayDate }}</span>
-            <div class="w-14 h-14 rounded-none bg-black text-[#ffbe0b] flex flex-col items-center justify-center border-2 border-nb">
-              <span class="text-xs font-black leading-none uppercase">{{ displayMonth }}</span>
-              <span class="text-lg font-black leading-tight">{{ displayDay }}</span>
-            </div>
+      <header class="dashboard-banner">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold">{{ greeting }}，{{ authStore.user?.realName ?? '管理员' }}</h1>
+          <p class="mt-2 text-blue-100">欢迎回到管理控制台，以下是今日概览</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="text-sm text-blue-100">{{ displayDate }}</span>
+          <div class="hidden sm:grid place-items-center rounded-lg bg-[#ffce60] text-[#142c5e] w-14 h-14 font-bold">
+            <span class="text-xs">{{ displayMonth }}</span>
+            <span class="text-xl">{{ displayDay }}</span>
           </div>
         </div>
-      </div>
+      </header>
 
-      <!-- Section 2: Quick Stats Row -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-        <!-- Pending Reviews -->
-        <div class="bg-[#ff006e] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[-1deg]">
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-xs md:text-sm font-bold text-black/80 uppercase">待审核</p>
-              <p class="text-3xl md:text-5xl font-black text-black mt-1">{{ pendingReviewCount }}</p>
-            </div>
-            <div class="w-10 h-10 md:w-12 md:h-12 rounded-none bg-black flex items-center justify-center">
-              <NIcon :component="CheckmarkDoneOutline" :size="24" class="text-[#ff006e]" />
-            </div>
-          </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+        <div class="dashboard-stat">
+          <NIcon :component="CheckmarkDoneOutline" :size="24" />
+          <div><p>待审核</p><strong>{{ pendingReviewCount }}</strong></div>
         </div>
-
-        <!-- Total Equipment -->
-        <div class="bg-[#06d6a0] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[1deg]">
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-xs md:text-sm font-bold text-black/80 uppercase">设备总数</p>
-              <p class="text-3xl md:text-5xl font-black text-black mt-1">{{ totalEquipment }}</p>
-            </div>
-            <div class="w-10 h-10 md:w-12 md:h-12 rounded-none bg-black flex items-center justify-center">
-              <NIcon :component="HardwareChipOutline" :size="24" class="text-[#06d6a0]" />
-            </div>
-          </div>
+        <div class="dashboard-stat">
+          <NIcon :component="HardwareChipOutline" :size="24" />
+          <div><p>设备总数</p><strong>{{ totalEquipment }}</strong></div>
         </div>
-
-        <!-- Today Reservations -->
-        <div class="bg-[#00b4d8] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[-1deg]">
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-xs md:text-sm font-bold text-black/80 uppercase">今日预约</p>
-              <p class="text-3xl md:text-5xl font-black text-black mt-1">{{ todayReservationCount }}</p>
-            </div>
-            <div class="w-10 h-10 md:w-12 md:h-12 rounded-none bg-black flex items-center justify-center">
-              <NIcon :component="CalendarOutline" :size="24" class="text-[#00b4d8]" />
-            </div>
-          </div>
+        <div class="dashboard-stat">
+          <NIcon :component="CalendarOutline" :size="24" />
+          <div><p>今日预约</p><strong>{{ todayReservationCount }}</strong></div>
         </div>
-
-        <!-- Registered Users -->
-        <div class="bg-[#8338ec] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[1deg]">
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-xs md:text-sm font-bold text-white/90 uppercase">注册用户</p>
-              <p class="text-3xl md:text-5xl font-black text-white mt-1">{{ totalUsers }}</p>
-            </div>
-            <div class="w-10 h-10 md:w-12 md:h-12 rounded-none bg-black flex items-center justify-center">
-              <NIcon :component="PeopleOutline" :size="24" class="text-[#8338ec]" />
-            </div>
-          </div>
+        <div class="dashboard-stat">
+          <NIcon :component="PeopleOutline" :size="24" />
+          <div><p>注册用户</p><strong>{{ totalUsers }}</strong></div>
         </div>
       </div>
 
       <!-- Section 3: Pending Review Alert -->
       <div
         v-if="pendingReviewCount > 0"
-        class="bg-[#ffbe0b] border-2 md:border-4 border-nb nb-shadow-4 rounded-none p-4 md:p-6 flex items-center justify-between animate-fade-in-up"
+        class="bg-[#fff2cd] rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between animate-fade-in-up"
       >
         <div class="flex items-center gap-4">
-          <div class="w-10 h-10 md:w-12 md:h-12 rounded-none bg-black flex items-center justify-center">
+          <div class="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-[#163571] flex items-center justify-center">
             <NIcon :component="AlertCircleOutline" :size="24" class="text-[#ffbe0b]" />
           </div>
           <div>
@@ -293,7 +250,7 @@ function getUserInitial(name: string): string {
             <p class="text-sm text-black/70 mt-0.5 font-mono">请及时处理，避免影响用户体验</p>
           </div>
         </div>
-        <NButton type="warning" secondary @click="router.push('/admin/reviews')">
+        <NButton type="primary" @click="router.push('/admin/reviews')">
           立即处理
           <template #icon>
             <NIcon :component="ChevronForwardOutline" />
@@ -304,17 +261,17 @@ function getUserInitial(name: string): string {
       <!-- Section 4: Two-Column Content Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
         <!-- Left: Equipment Status Donut Chart -->
-        <div class="bg-surface border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6">
+        <div class="bg-surface border border-nb rounded-xl p-4 md:p-6">
           <h2 class="text-base md:text-lg font-black text-nb uppercase mb-6">设备状态分布</h2>
 
           <div class="flex justify-center mb-6">
             <div class="relative w-48 h-48">
               <div
-                class="w-full h-full rounded-none border-2 md:border-4 border-nb animate-ring-draw"
+                class="w-full h-full rounded-full animate-ring-draw"
                 :style="donutStyle"
               />
               <div class="absolute inset-0 flex items-center justify-center">
-                <div class="w-28 h-28 rounded-none bg-surface border-2 border-nb flex flex-col items-center justify-center">
+                <div class="w-28 h-28 rounded-full bg-surface flex flex-col items-center justify-center">
                   <span class="text-3xl font-black text-nb">{{ totalEquipment }}</span>
                   <span class="text-xs font-bold text-nb-secondary uppercase">总设备</span>
                 </div>
@@ -326,10 +283,10 @@ function getUserInitial(name: string): string {
             <div
               v-for="status in (['available', 'in-use', 'maintenance', 'scrapped'] as EquipmentStatus[])"
               :key="status"
-              class="flex items-center gap-2 px-3 py-2 rounded-none border-2 border-nb bg-surface"
+              class="flex items-center gap-2 px-3 py-2 rounded-lg border border-nb bg-surface"
             >
               <span
-                class="w-3 h-3 rounded-none flex-shrink-0 border border-nb"
+                class="w-3 h-3 rounded-full flex-shrink-0 border border-nb"
                 :style="{ backgroundColor: statusColors[status] }"
               />
               <span class="text-xs md:text-sm font-bold text-nb">{{ statusLabels[status] }}</span>
@@ -339,7 +296,7 @@ function getUserInitial(name: string): string {
         </div>
 
         <!-- Right: Today's Schedule Timeline -->
-        <div class="bg-surface border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6">
+        <div class="bg-surface border border-nb rounded-xl p-4 md:p-6">
           <h2 class="text-base md:text-lg font-black text-nb uppercase mb-6">今日日程</h2>
 
           <div v-if="todayReservationRecords.length === 0" class="flex flex-col items-center justify-center py-12 text-nb-secondary">
@@ -361,7 +318,7 @@ function getUserInitial(name: string): string {
               <!-- Dot + Line -->
               <div class="flex flex-col items-center">
                 <div
-                  class="w-3 h-3 rounded-none border-2 border-nb flex-shrink-0 mt-1.5"
+                  class="w-3 h-3 rounded-lg border border-nb flex-shrink-0 mt-1.5"
                   :class="{
                     'bg-[#06d6a0]': reservation.status === 'approved' || reservation.status === 'completed',
                     'bg-[#ffbe0b]': reservation.status === 'pending',
@@ -377,7 +334,7 @@ function getUserInitial(name: string): string {
               </div>
               <!-- Content Card -->
               <div class="flex-1 pb-4">
-                <div class="border-2 border-nb rounded-none p-3 bg-surface">
+                <div class="border border-nb rounded-lg p-3 bg-surface">
                   <div class="flex items-center justify-between gap-2">
                     <p class="text-sm font-black text-nb">{{ reservation.equipmentName }}</p>
                     <NTag :type="statusTagType(reservation.status)" size="small" :bordered="false">
@@ -408,7 +365,7 @@ function getUserInitial(name: string): string {
       </div>
 
       <!-- Section 5: Recent Activity Feed -->
-      <div class="bg-surface border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6">
+      <div class="bg-surface border border-nb rounded-xl p-4 md:p-6">
         <h2 class="text-base md:text-lg font-black text-nb uppercase mb-4">近期动态</h2>
 
         <div v-if="recentActivity.length === 0" class="text-center py-8 text-nb-secondary text-sm font-bold">
@@ -423,7 +380,7 @@ function getUserInitial(name: string): string {
             :class="`stagger-${idx + 1}`"
           >
             <!-- User Avatar -->
-            <div class="w-10 h-10 rounded-none bg-[#8338ec] border-2 border-nb flex items-center justify-center flex-shrink-0">
+            <div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
               <span class="text-sm font-black text-white">{{ getUserInitial(item.userName) }}</span>
             </div>
             <!-- Description -->
@@ -451,27 +408,18 @@ function getUserInitial(name: string): string {
       <div>
         <h2 class="text-base md:text-lg font-black text-nb uppercase mb-4">快捷操作</h2>
         <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-          <div
-            v-for="(action, idx) in quickActions"
+          <button
+            v-for="action in quickActions"
             :key="action.label"
-            class="border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6 cursor-pointer hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all animate-fade-in-up"
-            :class="[
-              `stagger-${idx + 1}`,
-              idx === 0 ? 'bg-[#ffbe0b]' : '',
-              idx === 1 ? 'bg-[#06d6a0]' : '',
-              idx === 2 ? 'bg-[#00b4d8]' : '',
-              idx === 3 ? 'bg-[#8338ec]' : '',
-              idx === 4 ? 'bg-[#ff006e]' : '',
-              idx === 5 ? 'bg-[#ffbe0b]' : '',
-            ]"
+            class="flex flex-wrap items-center gap-3 bg-surface border border-nb rounded-xl p-4 text-left cursor-pointer hover:border-primary"
             @click="router.push(action.route)"
           >
-            <div class="w-10 h-10 md:w-12 md:h-12 rounded-none border-2 border-nb bg-black flex items-center justify-center mb-3">
-              <NIcon :component="action.icon" :size="24" class="text-white" />
-            </div>
-            <p class="font-black text-black uppercase">{{ action.label }}</p>
-            <p class="text-xs md:text-sm text-black/70 mt-0.5 font-mono">{{ action.desc }}</p>
-          </div>
+            <NIcon :component="action.icon" :size="24" class="text-[var(--brand-link)]" />
+            <span>
+              <strong class="text-nb">{{ action.label }}</strong>
+              <span class="block text-sm text-nb-secondary">{{ action.desc }}</span>
+            </span>
+          </button>
         </div>
       </div>
     </template>

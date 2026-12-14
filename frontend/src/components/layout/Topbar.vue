@@ -66,7 +66,7 @@ function handleUserAction(key: string) {
 <template>
   <NLayoutHeader
     bordered
-    class="h-16 flex items-center justify-between px-4 md:px-6 bg-surface border-b-4 border-nb sticky top-0 z-10 font-mono"
+    class="min-h-16 flex items-center justify-between px-4 md:px-6 bg-surface border-b border-nb sticky top-0 z-10 font-mono"
   >
     <div class="flex items-center gap-4">
       <NButton text @click="emit('toggle-sidebar')">
@@ -91,7 +91,7 @@ function handleUserAction(key: string) {
         text
         circle
         @click="appStore.toggleDark"
-        class="border-2 border-nb rounded-none nb-shadow-2 hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+        aria-label="切换主题"
       >
         <template #icon>
           <NIcon size="20">
@@ -104,13 +104,13 @@ function handleUserAction(key: string) {
       <NotificationBell />
 
       <NDropdown :options="userOptions" placement="bottom-end" trigger="click" @select="handleUserAction">
-        <div class="flex items-center gap-2 cursor-pointer px-3 py-1.5 border-2 md:border-4 border-nb bg-[#06d6a0] rounded-none nb-shadow-3 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all">
+        <div class="flex items-center gap-2 cursor-pointer px-3 py-1.5 bg-surface-alt rounded-lg">
           <NAvatar :round="false" size="small" :src="authStore.user?.avatar">
             <template v-if="!authStore.user?.avatar">
               {{ authStore.user?.realName?.charAt(0) ?? 'U' }}
             </template>
           </NAvatar>
-          <span class="text-sm font-black text-black uppercase hidden sm:block">
+          <span class="text-sm font-black text-nb hidden sm:block">
             {{ authStore.user?.realName ?? '用户' }}
           </span>
         </div>

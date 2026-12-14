@@ -12,6 +12,7 @@ import type { Equipment } from '@/api/types/equipment'
 import ReservationCard from '@/components/reservation/ReservationCard.vue'
 import EquipmentCard from '@/components/equipment/EquipmentCard.vue'
 
+const title = import.meta.env.VITE_APP_TITLE
 const router = useRouter()
 const authStore = useAuthStore()
 
@@ -47,59 +48,33 @@ function handleReservationDetail(id: number) {
 
 <template>
   <div class="space-y-5 font-mono">
-    <!-- Hero / Welcome Section -->
-    <div class="bg-[#00b4d8] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-4 md:p-6">
-      <div class="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 class="text-2xl md:text-4xl font-black uppercase text-black">
-            {{ authStore.user?.realName ?? '同学' }}，你好！
-          </h1>
-          <p class="text-black/70 mt-1 font-mono text-sm md:text-base">欢迎使用校园实验室设备预约系统</p>
-        </div>
-        <div class="flex items-center gap-6">
-          <div class="text-center">
-            <div class="w-16 h-16 md:w-20 md:h-20 rounded-none border-2 md:border-4 border-nb bg-surface flex flex-col items-center justify-center">
-              <span class="text-2xl md:text-3xl font-black text-nb">{{ authStore.user?.creditScore ?? 100 }}</span>
-              <span class="text-[10px] font-bold text-nb-secondary uppercase">积分</span>
-            </div>
-            <p class="text-xs text-black/70 mt-1 font-bold">信用积分</p>
-          </div>
-          <NButton type="primary" ghost class="!text-black !border-[var(--nb-border)] !border-2 !rounded-none !font-black !uppercase !bg-[#ffbe0b] hover:!translate-x-[2px] hover:!translate-y-[2px] !transition-all nb-shadow-3 hover:!shadow-none" @click="router.push('/equipment')">
-            <template #icon><NIcon><AddOutline /></NIcon></template>
-            预约设备
-          </NButton>
-        </div>
+    <header class="dashboard-banner">
+      <div>
+        <p class="mb-2 text-sm text-blue-100">{{ title }} · 预约中心</p>
+        <h1 class="text-2xl md:text-3xl font-bold">{{ authStore.user?.realName ?? '同学' }}，你好！</h1>
       </div>
-    </div>
+      <div class="flex items-center gap-6">
+        <div class="text-sm text-blue-100">
+          信用积分 <strong class="text-2xl text-white ml-1">{{ authStore.user?.creditScore ?? 100 }}</strong>
+        </div>
+        <button class="flex items-center gap-2 rounded-lg bg-[#ffce60] text-[#142c5e] px-4 py-3 font-bold hover:bg-[#ffdf90] cursor-pointer" @click="router.push('/equipment')">
+          <NIcon><AddOutline /></NIcon>预约设备
+        </button>
+      </div>
+    </header>
 
-    <!-- Stat Cards Row -->
-    <div class="grid grid-cols-3 gap-4">
-      <div class="animate-fade-in-up stagger-1 bg-[#ffbe0b] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-3 md:p-4 flex items-center gap-3 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[-1deg]">
-        <div class="w-10 h-10 rounded-none bg-black flex items-center justify-center text-[#ffbe0b]">
-          <NIcon size="22"><CalendarOutline /></NIcon>
-        </div>
-        <div>
-          <div class="text-2xl md:text-3xl font-black text-black">{{ reserveData?.total ?? 0 }}</div>
-          <div class="text-xs font-bold text-black/70 uppercase">总预约数</div>
-        </div>
+    <div class="grid grid-cols-3 gap-2 md:gap-4">
+      <div class="dashboard-stat">
+        <NIcon size="24" class="hidden sm:block"><CalendarOutline /></NIcon>
+        <div><p>总预约数</p><strong>{{ reserveData?.total ?? 0 }}</strong></div>
       </div>
-      <div class="animate-fade-in-up stagger-2 bg-[#ff006e] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-3 md:p-4 flex items-center gap-3 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[1deg]">
-        <div class="w-10 h-10 rounded-none bg-black flex items-center justify-center text-[#ff006e]">
-          <NIcon size="22"><TimeOutline /></NIcon>
-        </div>
-        <div>
-          <div class="text-2xl md:text-3xl font-black text-black">{{ pendingCount }}</div>
-          <div class="text-xs font-bold text-black/70 uppercase">待审核</div>
-        </div>
+      <div class="dashboard-stat">
+        <NIcon size="24" class="hidden sm:block"><TimeOutline /></NIcon>
+        <div><p>近期待审核</p><strong>{{ pendingCount }}</strong></div>
       </div>
-      <div class="animate-fade-in-up stagger-3 bg-[#06d6a0] border-2 md:border-4 border-nb nb-shadow-4 md:nb-shadow-6 rounded-none p-3 md:p-4 flex items-center gap-3 hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all rotate-[-1deg]">
-        <div class="w-10 h-10 rounded-none bg-black flex items-center justify-center text-[#06d6a0]">
-          <NIcon size="22"><CheckmarkCircleOutline /></NIcon>
-        </div>
-        <div>
-          <div class="text-2xl md:text-3xl font-black text-black">{{ approvedCount }}</div>
-          <div class="text-xs font-bold text-black/70 uppercase">已通过</div>
-        </div>
+      <div class="dashboard-stat">
+        <NIcon size="24" class="hidden sm:block"><CheckmarkCircleOutline /></NIcon>
+        <div><p>近期已通过</p><strong>{{ approvedCount }}</strong></div>
       </div>
     </div>
 
@@ -116,10 +91,10 @@ function handleReservationDetail(id: number) {
         </div>
         <div v-if="myReservations.length" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div v-for="(r, i) in myReservations" :key="r.id" class="animate-fade-in-up" :style="{ animationDelay: `${(i + 1) * 50}ms` }">
-            <ReservationCard :reservation="r" @detail="handleReservationDetail" />
+            <ReservationCard hide-cancel :reservation="r" @detail="handleReservationDetail" />
           </div>
         </div>
-        <div v-else class="flex flex-col items-center py-8 border-2 md:border-4 border-nb rounded-none bg-surface nb-shadow-4">
+        <div v-else class="flex flex-col items-center py-8 border border-nb rounded-xl bg-surface">
           <div class="w-14 h-14 rounded-none bg-[#ffbe0b] border-2 border-nb flex items-center justify-center mb-3">
             <NIcon size="28" color="#000"><CalendarOutline /></NIcon>
           </div>
@@ -138,7 +113,7 @@ function handleReservationDetail(id: number) {
             <EquipmentCard :equipment="e" @book="handleBookEquipment" @detail="(id) => router.push(`/equipment/${id}`)" />
           </div>
         </div>
-        <div v-else class="flex flex-col items-center py-8 border-2 md:border-4 border-nb rounded-none bg-surface nb-shadow-4">
+        <div v-else class="flex flex-col items-center py-8 border border-nb rounded-xl bg-surface">
           <div class="w-14 h-14 rounded-none bg-[#06d6a0] border-2 border-nb flex items-center justify-center mb-3">
             <NIcon size="28" color="#000"><HardwareChipOutline /></NIcon>
           </div>
@@ -148,15 +123,9 @@ function handleReservationDetail(id: number) {
       </section>
     </NSpin>
 
-    <!-- Tips Banner -->
-    <div class="animate-fade-in-up stagger-6 bg-[#8338ec] border-2 md:border-4 border-nb nb-shadow-4 rounded-none p-4 flex items-start gap-3 rotate-[0.5deg]">
-      <div class="w-8 h-8 rounded-none bg-black flex items-center justify-center text-[#8338ec] shrink-0 mt-0.5">
-        <NIcon size="18"><InformationCircleOutline /></NIcon>
-      </div>
-      <div class="text-sm">
-        <p class="font-black text-white uppercase mb-1">使用提示</p>
-        <p class="text-white/80 font-mono">保持良好的信用积分可享受更多预约权限。请按时使用已预约的设备，取消预约请提前操作。</p>
-      </div>
-    </div>
+    <aside class="flex items-center gap-3 rounded-xl bg-surface-alt p-4 text-sm text-nb-secondary">
+      <NIcon size="20"><InformationCircleOutline /></NIcon>
+      请按时使用和归还设备。如需取消预约，请先确认该设备的取消时限。
+    </aside>
   </div>
 </template>

@@ -70,7 +70,7 @@ describe('LoginView', () => {
     const wrapper = createWrapper()
     expect(wrapper.find('form').exists()).toBe(true)
     expect(wrapper.findAll('input').length).toBeGreaterThanOrEqual(1)
-    expect(wrapper.text()).toContain('Login')
+    expect(wrapper.text()).toContain('账号登录')
   })
 
   it('renders register link', () => {

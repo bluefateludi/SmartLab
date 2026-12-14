@@ -4,6 +4,8 @@ server:
     context-path: /api
 
 spring:
+  application:
+    name: smartlab-backend
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
   datasource:

@@ -51,7 +51,7 @@ describe('Sidebar', () => {
   describe('rendering', () => {
     it('renders the sidebar with branding', async () => {
       const wrapper = await createWrapper()
-      expect(wrapper.text()).toContain('LabAdmin')
+      expect(wrapper.text()).toContain('智约实验室 SmartLab')
     })
 
     it('renders menu items', async () => {
@@ -61,7 +61,7 @@ describe('Sidebar', () => {
 
     it('renders the branding logo block', async () => {
       const wrapper = await createWrapper()
-      expect(wrapper.find('.bg-\\[\\#ff006e\\]').exists()).toBe(true)
+      expect(wrapper.get('header img').attributes('src')).toBe('/smartlab.svg')
     })
 
     it('renders group labels when expanded', async () => {
@@ -73,12 +73,12 @@ describe('Sidebar', () => {
   describe('collapsed state', () => {
     it('hides branding text when collapsed', async () => {
       const wrapper = await createWrapper(true)
-      expect(wrapper.text()).not.toContain('LabAdmin')
+      expect(wrapper.text()).not.toContain('智约实验室 SmartLab')
     })
 
     it('shows branding text when expanded', async () => {
       const wrapper = await createWrapper(false)
-      expect(wrapper.text()).toContain('LabAdmin')
+      expect(wrapper.text()).toContain('智约实验室 SmartLab')
     })
 
     it('hides group labels when collapsed', async () => {
@@ -88,16 +88,16 @@ describe('Sidebar', () => {
   })
 
   describe('styling', () => {
-    it('applies neo-brutalist border styling', async () => {
+    it('separates the sidebar from the content', async () => {
       const wrapper = await createWrapper()
       const aside = wrapper.find('aside')
-      expect(aside.classes()).toContain('border-r-4')
+      expect(aside.classes()).toContain('border-r')
       expect(aside.classes()).toContain('border-nb')
     })
 
-    it('renders the yellow header background', async () => {
-      const wrapper = await createWrapper()
-      expect(wrapper.find('.bg-\\[\\#ffbe0b\\]').exists()).toBe(true)
+    it('keeps an accessible brand name when collapsed', async () => {
+      const wrapper = await createWrapper(true)
+      expect(wrapper.get('header img').attributes('alt')).toBe('智约实验室 SmartLab')
     })
   })
 

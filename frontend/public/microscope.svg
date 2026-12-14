@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 334" fill="none">
+  <defs>
+    <linearGradient id="metal">
+      <stop stop-color="#88baff"/><stop offset=".35" stop-color="white"/><stop offset="1" stop-color="#c0dbff"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#528ce3"/><stop offset="1" stop-color="#123778"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#b6daff" opacity=".5">
+    <circle cx="200" cy="166" r="145" stroke-dasharray="2 6"/>
+    <circle cx="200" cy="166" r="125"/>
+    <path d="M22 166h356M200 8v316" stroke-dasharray="8 5"/>
+    <path d="M25 39h20m-10-10v20m320 241h20m-10-10v20M23 299h66m224-260h64"/>
+  </g>
+  <ellipse cx="196" cy="299" rx="127" ry="13" fill="#09255d" opacity=".45"/>
+  <g stroke="#092b69" stroke-width="3" stroke-linejoin="round">
+    <path fill="url(#steel)" d="M105 270h181l13 15v12H91v-12z"/>
+    <path fill="url(#metal)" d="M111 258h155q25 0 33 27H91q2-20 20-27Z"/>
+    <path fill="#ffcf59" d="M115 268h42v9h-42z"/>
+    <path fill="#6098e2" d="M209 97C310 128 298 222 250 265h-58v-36q95-71-5-105Z"/>
+    <path fill="url(#metal)" d="M185 87c117 24 121 131 44 178h-46v-25c84-37 57-105-9-115Z"/>
+    <path fill="#113485" d="M118 199h119v12H118z"/>
+    <path fill="#c7e4ff" d="M104 192h131v9H104z"/>
+    <path fill="#accdf9" d="M142 257v-12l8-9h32l8 9v12z"/>
+    <ellipse cx="166" cy="236" rx="17" ry="5" fill="#ffce56"/>
+    <g transform="rotate(29 178 119)">
+      <path fill="url(#steel)" d="M163 20h30v56h-30z"/>
+      <rect x="157" y="15" width="42" height="15" rx="4" fill="#203f70"/>
+      <path fill="url(#metal)" d="M154 56h48v77h-48z"/>
+      <path fill="#ffcd4d" d="M154 61h48v9h-48z"/>
+      <rect x="157" y="130" width="15" height="34" rx="3" fill="url(#metal)"/>
+      <path fill="#a9ceff" d="m182 134 16 29 14-8-15-27Z"/>
+      <rect x="145" y="118" width="66" height="19" rx="7" fill="url(#steel)"/>
+    </g>
+    <circle cx="220" cy="122" r="26" fill="#224e9a"/>
+    <circle cx="220" cy="122" r="18" fill="url(#metal)"/>
+    <circle cx="220" cy="122" r="9" fill="#ffcb4b"/>
+    <circle cx="246" cy="212" r="17" fill="url(#steel)"/>
+    <circle cx="246" cy="212" r="9" fill="#c6e1ff"/>
+  </g>
+  <g stroke="#ffda75" stroke-width="2">
+    <path d="M134 189h61M224 122h80l24-24h39M138 188H67l-18 18H23"/>
+    <circle cx="367" cy="98" r="4" fill="#ffda75"/>
+    <circle cx="23" cy="206" r="4" fill="#ffda75"/>
+  </g>
+</svg>

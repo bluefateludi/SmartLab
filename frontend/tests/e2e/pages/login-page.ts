@@ -12,7 +12,7 @@ export class LoginPage {
   }
 
   heading(): Locator {
-    return this.page.getByRole('heading', { name: 'Login' })
+    return this.page.getByRole('heading', { name: '账号登录' })
   }
 
   loginButton(): Locator {
@@ -24,7 +24,7 @@ export class LoginPage {
   }
 
   async expectLoaded() {
-    await expect(this.page).toHaveTitle(/校园实验室设备预约系统/)
+    await expect(this.page).toHaveTitle(/智约实验室 SmartLab/)
     await expect(this.heading()).toBeVisible()
     await expect(this.loginButton()).toBeVisible()
   }

@@ -111,7 +111,7 @@ describe('RegisterView', () => {
   it('renders registration form and login link', () => {
     const wrapper = createWrapper()
     expect(wrapper.find('form').exists()).toBe(true)
-    expect(wrapper.text()).toContain('Sign Up')
+    expect(wrapper.text()).toContain('注册账号')
     expect(wrapper.text()).toContain('去登录')
   })
 

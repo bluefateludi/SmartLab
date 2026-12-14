@@ -91,13 +91,13 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="w-48 lg:w-64 hidden sm:block">
+  <div class="w-48 xl:w-60 hidden sm:block">
     <div
-      class="border-4 border-nb rounded-none bg-surface px-4 py-2 flex items-center gap-2 cursor-pointer font-mono text-sm hover:nb-shadow-4 hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all"
+      class="rounded-lg bg-surface-alt px-3 py-2 flex items-center gap-2 cursor-pointer text-sm hover:ring-1 hover:ring-primary"
       @click="openModal"
     >
       <NIcon class="text-nb"><SearchOutline /></NIcon>
-      <span class="text-nb-muted">搜索设备 (Cmd+K)</span>
+      <span class="text-nb-muted">搜索设备 (Ctrl / ⌘ K)</span>
     </div>
   </div>
 

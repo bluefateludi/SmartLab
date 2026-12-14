@@ -16,9 +16,9 @@ public class SwaggerConfig {
         String securitySchemeName = "bearerAuth";
         return new OpenAPI()
                 .info(new Info()
-                        .title("校园实验室设备预约系统 API")
+                        .title("智约实验室 SmartLab API")
                         .version("1.0")
-                        .description("Campus Lab Equipment Reservation System - RESTful API 文档"))
+                        .description("实验室与设备管理、预约审核、信用积分和消息通知接口"))
                 .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
                 .components(new Components()
                         .addSecuritySchemes(securitySchemeName, new SecurityScheme()

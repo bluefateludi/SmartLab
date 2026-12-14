@@ -46,6 +46,14 @@ function createWrapper(reservation: Reservation = createReservation()) {
 }
 
 describe('ReservationCard', () => {
+  it('keeps only the detail action on dashboard cards', () => {
+    const wrapper = mount(ReservationCard, {
+      props: { reservation: createReservation({ status: 'approved' }), hideCancel: true },
+    })
+    expect(wrapper.text()).not.toContain(RESERVATION_CARD_TEXT.cancel)
+    expect(wrapper.text()).toContain(RESERVATION_CARD_TEXT.detail)
+  })
+
   describe('rendering', () => {
     it('renders equipment name', () => {
       const wrapper = createWrapper()
